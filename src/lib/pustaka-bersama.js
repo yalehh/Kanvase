@@ -131,6 +131,7 @@ export async function bukaPemilihPustakaModal({ tabAwal = 'ikon', onPilihIkon, o
   let tab = tabAwal;
   let kueri = '';
   let kelompok = 'Semua';
+  let batasIkon = 120;
 
   const renderIsi = () => {
     const isi = backdrop.querySelector('#pm-isi');
@@ -144,21 +145,28 @@ export async function bukaPemilihPustakaModal({ tabAwal = 'ikon', onPilihIkon, o
         return cocokK && cocokG;
       });
       const grup = ['Semua', ...new Set((katalog.ikonStiker || []).map((i) => i.kategori || i.kelompok || 'Umum'))];
+      const tampil = daftar.slice(0, batasIkon);
       isi.innerHTML = `
         <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.6rem;">
           ${grup.map((g) => `<button type="button" class="chip ${kelompok === g ? 'aktif' : ''}" data-pm-grup="${g}">${g}</button>`).join('')}
         </div>
+        <div class="teks-sekunder" style="font-size:0.75rem; margin-bottom:0.4rem;">Menampilkan ${tampil.length} dari ${daftar.length} elemen SVG.</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:0.4rem; max-height:310px; overflow-y:auto;">
-          ${daftar.slice(0, 120).map((it) => `
+          ${tampil.map((it) => `
             <button type="button" class="btn btn-kecil" data-pm-ikon="${it.id}" style="flex-direction:column; padding:0.35rem; font-size:0.7rem;">
               ${buatSvgIkonDariEntri(it, 32, it.warnaDefault || '#E4572E')}
               <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:68px;">${bersihkanTeksHtml(it.nama)}</span>
             </button>
           `).join('')}
         </div>
+        ${daftar.length > batasIkon ? `<div style="margin-top:0.55rem; text-align:center;"><button type="button" class="btn btn-kecil btn-sekunder" id="pm-muat-ikon">Tampilkan 120 Elemen Lagi (${daftar.length - batasIkon} tersisa)</button></div>` : ''}
       `;
       isi.querySelectorAll('[data-pm-grup]').forEach((b) => {
-        b.addEventListener('click', () => { kelompok = b.dataset.pmGrup; renderIsi(); });
+        b.addEventListener('click', () => { kelompok = b.dataset.pmGrup; batasIkon = 120; renderIsi(); });
+      });
+      isi.querySelector('#pm-muat-ikon')?.addEventListener('click', () => {
+        batasIkon += 120;
+        renderIsi();
       });
       isi.querySelectorAll('[data-pm-ikon]').forEach((b) => {
         b.addEventListener('click', () => {

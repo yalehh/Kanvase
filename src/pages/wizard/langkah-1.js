@@ -3,6 +3,7 @@ import { ambilDataSinkron } from '../../lib/data-loader.js';
 import { panggilAI, cekApakahModeDemo } from '../../lib/ai.js';
 import { RiwayatSnapshot } from '../../lib/proyek.js';
 import { PRESET_LATAR } from '../../lib/renderer.js';
+import { renderOpsiPresetLatarGrouped } from '../../lib/latar/preset-latar.js';
 import { buatOpsiProyekCeritaEdukasi, buatOpsiProyekPelangi } from '../../lib/cerita-edukasi.js';
 import { tampilkanToast } from '../../components/toast.js';
 
@@ -154,7 +155,7 @@ export function renderLangkah1(kontainer, proyek, { tandaiUbah, perbaruiFooter }
           <div class="bidang">
             <label class="label-bidang" for="edu-latar">Latar Tetap</label>
             <select id="edu-latar" class="select">
-              ${PRESET_LATAR.map((l) => `<option value="${l.id}" ${(proyek.scenes?.[0]?.latar?.preset || 'halaman-setelah-hujan') === l.id ? 'selected' : ''}>${l.nama}</option>`).join('')}
+              ${renderOpsiPresetLatarGrouped(proyek.scenes?.[0]?.latar?.preset)}
             </select>
           </div>
         </div>

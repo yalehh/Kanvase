@@ -1,4 +1,5 @@
-// Perpustakaan Pose & Aksi: 42 pose dan siklus gerak dengan interpolasi sendi
+// Perpustakaan Pose & Aksi: 45 pose dasar + 16 aksi kurva easing, squash & stretch, telinga, & idle
+import { easeOutCubic, easeOutBounce, easeAnticipation, easeInOutSine } from './tokoh/animasi-aksi.js';
 
 export const POSE_LIST = [
   { id: 'berdiri', nama: 'Berdiri Santai', kategori: 'Dasar', sendi: { leher: 0, bahuKiri: 18, sikuKiri: 12, bahuKanan: -18, sikuKanan: -12, pinggulKiri: 4, lututKiri: 0, pinggulKanan: -4, lututKanan: 0, badanY: 0, badanRot: 0 } },
@@ -47,14 +48,25 @@ export const POSE_LIST = [
 
 export const AKSI_LIST = [
   { id: 'idle', nama: 'Diam Bernapas (Idle)' },
-  { id: 'jalan', nama: 'Siklus Jalan' },
-  { id: 'lari', nama: 'Siklus Lari' },
-  { id: 'melambai', nama: 'Melambai Berulang' },
-  { id: 'bicara', nama: 'Gerak Tangan Bicara' },
+  { id: 'jalan', nama: 'Jalan (Kiri/Kanan)' },
+  { id: 'lari', nama: 'Lari Cepat' },
+  { id: 'lompat', nama: 'Lompat (Squash & Stretch)' },
   { id: 'loncat', nama: 'Loncat Berulang' },
-  { id: 'tepuk-tangan', nama: 'Tepuk Tangan' },
+  { id: 'melambai', nama: 'Melambai Ramah' },
+  { id: 'menunjuk', nama: 'Menunjuk' },
+  { id: 'mengangguk', nama: 'Mengangguk Setuju' },
+  { id: 'menggeleng', nama: 'Menggeleng Tidak' },
+  { id: 'angkat-tangan', nama: 'Mengangkat Tangan' },
+  { id: 'duduk', nama: 'Duduk Santai' },
+  { id: 'membaca', nama: 'Membaca Buku' },
+  { id: 'mengetik', nama: 'Mengetik' },
+  { id: 'minum', nama: 'Minum' },
+  { id: 'tertawa', nama: 'Tertawa' },
+  { id: 'jatuh-barang', nama: 'Menjatuhkan Barang (Kaget)' },
+  { id: 'menari', nama: 'Menari Sederhana' },
   { id: 'berdansa', nama: 'Berdansa' },
-  { id: 'mengangguk', nama: 'Mengangguk Setuju' }
+  { id: 'tepuk-tangan', nama: 'Tepuk Tangan' },
+  { id: 'bicara', nama: 'Gerak Tangan Bicara' }
 ];
 
 export function ambilPose(id) {
@@ -72,58 +84,236 @@ export function interpolasiPose(poseA, poseB, t) {
   return hasil;
 }
 
-export function evaluasiPosePadaWaktu(poseId, aksiId = 'idle', waktu = 0, kecepatan = 1) {
-  const dasar = { ...ambilPose(poseId).sendi };
-  const w = waktu * (kecepatan || 1);
+export function evaluasiPosePadaWaktu(poseId, aksiId = 'idle', waktu = 0, kecepatan = 1, opsi = {}) {
+  const dasar = {
+    ...ambilPose(poseId).sendi,
+    telingaKiri: 0,
+    telingaKanan: 0,
+    squashX: 1,
+    stretchY: 1,
+    xOffset: 0,
+    barangJatuhY: 0,
+    barangJatuhRot: 0
+  };
 
-  // Gerak idle bernapas halus untuk semua tokoh
-  const napas = Math.sin(w * 2.4);
-  dasar.badanY += napas * 1.4;
+  if (opsi.kurangiGerak) {
+    return dasar;
+  }
 
+  const w = Math.max(0, waktu) * (kecepatan || 1);
+
+  // 1. IDLE ALAMI: Napas torso, gerak telinga sesekali, miring kepala periodik, goyang santai
+  const napas = Math.sin(w * 2.5);
+  dasar.badanY += napas * 1.3;
+  dasar.stretchY = 1 + napas * 0.02;
+  dasar.squashX = 1 - napas * 0.015;
+
+  // Kedut telinga beruang periodik tiap ~3.4 detik
+  const faseTelinga = w % 3.4;
+  if (faseTelinga < 0.45) {
+    const kedut = Math.sin((faseTelinga / 0.45) * Math.PI * 2) * 14;
+    dasar.telingaKiri = -kedut;
+    dasar.telingaKanan = kedut * 0.7;
+  }
+
+  // Kepala sesekali miring ringan saat idle
+  const faseKepala = w % 5.2;
+  if (faseKepala > 3.8) {
+    dasar.leher += Math.sin(((faseKepala - 3.8) / 1.4) * Math.PI) * 7;
+  }
+
+  // 2. 16 AKSI UTAMA DENGAN EASING + SQUASH & STRETCH
   if (aksiId === 'jalan' || (poseId === 'jalan' && aksiId === 'idle')) {
     const ayun = Math.sin(w * 6.5);
-    dasar.bahuKiri = ayun * 34;
-    dasar.bahuKanan = -ayun * 34;
-    dasar.pinggulKiri = -ayun * 28;
-    dasar.pinggulKanan = ayun * 28;
-    dasar.lututKiri = Math.max(0, Math.cos(w * 6.5) * 26);
-    dasar.lututKanan = Math.max(0, -Math.cos(w * 6.5) * 26);
-    dasar.badanY += Math.abs(ayun) * -4;
+    dasar.bahuKiri = ayun * 36;
+    dasar.bahuKanan = -ayun * 36;
+    dasar.sikuKiri = 18 + Math.max(0, ayun) * 14;
+    dasar.sikuKanan = -18 - Math.max(0, -ayun) * 14;
+    dasar.pinggulKiri = -ayun * 30;
+    dasar.pinggulKanan = ayun * 30;
+    dasar.lututKiri = Math.max(0, Math.cos(w * 6.5) * 28);
+    dasar.lututKanan = Math.max(0, -Math.cos(w * 6.5) * 28);
+    dasar.badanY += -Math.abs(ayun) * 4.5;
+    dasar.xOffset = Math.sin(w * 1.4) * 16;
+    dasar.stretchY = 1 + Math.abs(ayun) * 0.04;
+    dasar.squashX = 1 - Math.abs(ayun) * 0.02;
   } else if (aksiId === 'lari' || (poseId === 'lari' && aksiId === 'idle')) {
-    const ayun = Math.sin(w * 10);
-    dasar.bahuKiri = ayun * 55;
-    dasar.bahuKanan = -ayun * 55;
-    dasar.pinggulKiri = -ayun * 46;
-    dasar.pinggulKanan = ayun * 46;
-    dasar.lututKiri = Math.max(0, Math.cos(w * 10) * 50);
-    dasar.lututKanan = Math.max(0, -Math.cos(w * 10) * 50);
-    dasar.badanY += Math.abs(ayun) * -7;
+    const ayun = Math.sin(w * 11);
+    dasar.bahuKiri = ayun * 60;
+    dasar.bahuKanan = -ayun * 60;
+    dasar.sikuKiri = 65;
+    dasar.sikuKanan = -65;
+    dasar.pinggulKiri = -ayun * 48;
+    dasar.pinggulKanan = ayun * 48;
+    dasar.lututKiri = Math.max(0, Math.cos(w * 11) * 52);
+    dasar.lututKanan = Math.max(0, -Math.cos(w * 11) * 52);
+    dasar.badanRot = 12;
+    dasar.badanY += -Math.abs(ayun) * 7.5;
+    dasar.xOffset = Math.sin(w * 2.2) * 24;
+    dasar.stretchY = 1 + Math.abs(ayun) * 0.06;
+    dasar.squashX = 1 - Math.abs(ayun) * 0.04;
+  } else if (aksiId === 'lompat' || aksiId === 'loncat' || (poseId === 'loncat' && aksiId === 'idle')) {
+    const siklus = w % 1.2;
+    const f = siklus / 1.2;
+    if (f < 0.22) {
+      // Anticipation jongkok sebelum lompat
+      const k = easeOutCubic(f / 0.22);
+      dasar.badanY = k * 8;
+      dasar.squashX = 1 + k * 0.16;
+      dasar.stretchY = 1 - k * 0.14;
+      dasar.lututKiri = k * 34;
+      dasar.lututKanan = k * 34;
+      dasar.bahuKiri = 25 * (1 - k);
+      dasar.bahuKanan = -25 * (1 - k);
+    } else if (f < 0.72) {
+      // Melayang ke atas (stretch vertikal)
+      const udara = (f - 0.22) / 0.5;
+      const tinggi = Math.sin(udara * Math.PI);
+      dasar.badanY = -tinggi * 32;
+      dasar.stretchY = 1 + tinggi * 0.14;
+      dasar.squashX = 1 - tinggi * 0.09;
+      dasar.bahuKiri = 55 + tinggi * 95;
+      dasar.bahuKanan = -(55 + tinggi * 95);
+      dasar.lututKiri = tinggi * 38;
+      dasar.lututKanan = tinggi * 38;
+      dasar.telingaKiri = -tinggi * 12;
+      dasar.telingaKanan = tinggi * 12;
+    } else {
+      // Mendarat dengan bounce squash
+      const darat = (f - 0.72) / 0.28;
+      const pantul = 1 - easeOutBounce(darat);
+      dasar.badanY = pantul * 7;
+      dasar.squashX = 1 + pantul * 0.16;
+      dasar.stretchY = 1 - pantul * 0.14;
+    }
   } else if (aksiId === 'melambai' || (poseId === 'melambai' && aksiId === 'idle')) {
-    dasar.sikuKanan = -35 + Math.sin(w * 8) * 24;
+    const f = easeInOutSine(Math.min(1, w / 0.3));
+    dasar.bahuKanan = -18 - 128 * f;
+    dasar.sikuKanan = -35 + Math.sin(w * 8.5) * 26;
+    dasar.leher += -4;
+    dasar.badanRot = -3 + Math.sin(w * 4.2) * 2.5;
+  } else if (aksiId === 'menunjuk') {
+    const f = easeAnticipation(Math.min(1, w / 0.4));
+    dasar.bahuKanan = -18 - 78 * f;
+    dasar.sikuKanan = -6;
+    dasar.leher += -3;
+    dasar.badanRot = 4;
+  } else if (aksiId === 'mengangguk') {
+    dasar.leher = 4 + Math.sin(w * 7.5) * 14;
+    dasar.telingaKiri = -Math.sin(w * 7.5) * 8;
+    dasar.telingaKanan = Math.sin(w * 7.5) * 8;
+  } else if (aksiId === 'menggeleng') {
+    const geleng = Math.sin(w * 8.5);
+    dasar.leher = geleng * 12;
+    dasar.badanRot = -geleng * 4;
+    dasar.telingaKiri = -geleng * 10;
+    dasar.telingaKanan = -geleng * 10;
+  } else if (aksiId === 'angkat-tangan') {
+    const f = easeOutBounce(Math.min(1, w / 0.5));
+    dasar.bahuKiri = 18 + 134 * f;
+    dasar.bahuKanan = -18 - 134 * f;
+    dasar.sikuKiri = 14;
+    dasar.sikuKanan = -14;
+    dasar.badanY -= f * 4;
+    dasar.stretchY = 1 + f * 0.06;
+  } else if (aksiId === 'duduk') {
+    dasar.pinggulKiri = -82;
+    dasar.lututKiri = 82;
+    dasar.pinggulKanan = -78;
+    dasar.lututKanan = 78;
+    dasar.badanY += 16;
+    dasar.bahuKiri = 24;
+    dasar.bahuKanan = -24;
+    dasar.sikuKiri = 36;
+    dasar.sikuKanan = -36;
+  } else if (aksiId === 'membaca') {
+    dasar.leher = 14 + Math.sin(w * 2) * 3;
+    dasar.bahuKiri = 48;
+    dasar.sikuKiri = 74;
+    dasar.bahuKanan = -48;
+    dasar.sikuKanan = -74;
+    dasar.badanRot = 4;
+  } else if (aksiId === 'mengetik') {
+    const ketik = Math.sin(w * 16);
+    dasar.leher = 11;
+    dasar.bahuKiri = 50 + ketik * 6;
+    dasar.bahuKanan = -50 + ketik * 6;
+    dasar.sikuKiri = 84 - ketik * 14;
+    dasar.sikuKanan = -84 - ketik * 14;
+    dasar.badanRot = 5;
+  } else if (aksiId === 'minum') {
+    const fase = easeInOutSine((Math.sin(w * 2.4 - Math.PI / 2) + 1) / 2);
+    dasar.bahuKanan = -22 - fase * 92;
+    dasar.sikuKanan = -30 - fase * 88;
+    dasar.leher = -fase * 14;
+    dasar.badanRot = -fase * 4;
+  } else if (aksiId === 'tertawa') {
+    const tawa = Math.sin(w * 14);
+    dasar.leher = -10 + tawa * 5;
+    dasar.bahuKiri = 44 + tawa * 10;
+    dasar.bahuKanan = -44 - tawa * 10;
+    dasar.sikuKiri = 84;
+    dasar.sikuKanan = -84;
+    dasar.badanY += Math.abs(tawa) * 3;
+    dasar.stretchY = 1 - Math.abs(tawa) * 0.05;
+    dasar.squashX = 1 + Math.abs(tawa) * 0.05;
+  } else if (aksiId === 'jatuh-barang') {
+    const prog = Math.min(1, w / 0.8);
+    const kaget = easeOutBounce(prog);
+    dasar.badanY += -Math.sin(prog * Math.PI) * 14;
+    dasar.bahuKiri = 20 + kaget * 104;
+    dasar.bahuKanan = -20 - kaget * 104;
+    dasar.sikuKiri = 32;
+    dasar.sikuKanan = -32;
+    dasar.leher = -12;
+    dasar.telingaKiri = -16;
+    dasar.telingaKanan = 16;
+    dasar.squashX = prog < 0.35 ? 0.9 : 1.08;
+    dasar.stretchY = prog < 0.35 ? 1.12 : 0.94;
+    dasar.barangJatuhY = easeOutBounce(Math.min(1, w / 0.9)) * 78;
+    dasar.barangJatuhRot = Math.min(1, w / 0.9) * 65;
+  } else if (aksiId === 'menari' || aksiId === 'berdansa' || (poseId === 'berdansa' && aksiId === 'idle')) {
+    const goyang = Math.sin(w * 5.6);
+    dasar.badanRot = goyang * 11;
+    dasar.badanY += Math.abs(goyang) * -6;
+    dasar.bahuKiri = 85 + goyang * 32;
+    dasar.bahuKanan = -85 + goyang * 32;
+    dasar.pinggulKiri = -goyang * 18;
+    dasar.pinggulKanan = goyang * 18;
+    dasar.telingaKiri = goyang * 10;
+    dasar.telingaKanan = -goyang * 10;
+  } else if (aksiId === 'tepuk-tangan' || (poseId === 'tepuk-tangan' && aksiId === 'idle')) {
+    const tepuk = Math.sin(w * 12);
+    dasar.bahuKiri = 68;
+    dasar.bahuKanan = -68;
+    dasar.sikuKiri = 82 + tepuk * 20;
+    dasar.sikuKanan = -(82 + tepuk * 20);
+    dasar.badanY += -Math.abs(tepuk) * 2.5;
   } else if (aksiId === 'bicara' || (poseId === 'bicara' && aksiId === 'idle')) {
     dasar.bahuKanan += Math.sin(w * 5.2) * 14;
     dasar.sikuKanan += Math.cos(w * 6.4) * 16;
     dasar.leher += Math.sin(w * 3.1) * 4;
-  } else if (aksiId === 'loncat' || (poseId === 'loncat' && aksiId === 'idle')) {
-    const lompat = Math.abs(Math.sin(w * 4.5));
-    dasar.badanY = -lompat * 24;
-    dasar.bahuKiri = 60 + lompat * 85;
-    dasar.bahuKanan = -(60 + lompat * 85);
-  } else if (aksiId === 'tepuk-tangan' || (poseId === 'tepuk-tangan' && aksiId === 'idle')) {
-    const tepuk = Math.sin(w * 11);
-    dasar.sikuKiri = 82 + tepuk * 18;
-    dasar.sikuKanan = -(82 + tepuk * 18);
-  } else if (aksiId === 'berdansa' || (poseId === 'berdansa' && aksiId === 'idle')) {
-    const goyang = Math.sin(w * 5.5);
-    dasar.badanRot = goyang * 10;
-    dasar.bahuKiri = 90 + goyang * 30;
-    dasar.bahuKanan = -90 + goyang * 30;
-  } else if (aksiId === 'mengangguk') {
-    dasar.leher += Math.sin(w * 6) * 12;
   } else {
-    // Goyang tangan kecil saat idle
-    dasar.bahuKiri += napas * 2.5;
-    dasar.bahuKanan -= napas * 2.5;
+    // Goyang santai saat idle
+    dasar.bahuKiri += napas * 2.8;
+    dasar.bahuKanan -= napas * 2.8;
+    dasar.badanRot += Math.sin(w * 1.2) * 2.2;
+  }
+
+  if (!opsi._skipTween && opsi.tween?.aktif && opsi.tween.faktor < 1) {
+    const dari = evaluasiPosePadaWaktu(
+      opsi.tween.prevPose || poseId,
+      opsi.tween.prevAksi || 'idle',
+      opsi.tween.prevWaktu ?? waktu,
+      opsi.tween.prevKecepatan || 1,
+      { kurangiGerak: opsi.kurangiGerak, _skipTween: true }
+    );
+    const f = Math.max(0, Math.min(1, Number(opsi.tween.faktor)));
+    for (const k of Object.keys(dasar)) {
+      const a = Number(dari[k] ?? dasar[k] ?? 0);
+      const b = Number(dasar[k] ?? 0);
+      dasar[k] = a + (b - a) * f;
+    }
   }
 
   return dasar;

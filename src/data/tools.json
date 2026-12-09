@@ -287,16 +287,16 @@
   {
     "id": "pembuat-latar",
     "nama": "Pembuat Latar",
-    "deskripsi": "Rancang latar belakang berlapis dengan gradien, pola Nusantara, dan 11 preset tempat lokal.",
+    "deskripsi": "Rancang latar belakang berlapis dengan 105 preset (5 ruangan modular + 100 latar tematik) dan pustaka gerak cuaca real-time.",
     "kategori": ["Budaya", "Menghibur", "Ngajarin"],
     "tahap": "Visual & Animasi",
     "ikon": "🏞️",
     "status": "aktif",
     "fitur": [
-      "11 preset tempat: kota, desa, sawah, pantai, pasar, kelas, dan lainnya",
-      "Lapisan parallax langit, bangunan, dan latar depan",
-      "Kustomisasi warna utama, aksen, dan pola tekstur",
-      "Terapkan ke satu scene atau seluruh proyek"
+      "105 preset latar: 5 ruangan modular neo-brutalist dan 100 latar tematik",
+      "Pustaka gerak latar real-time: awan bergeser, hujan, daun tertiup angin",
+      "Kustomisasi warna, properti, teks papan, serta varian waktu",
+      "Buat proyek 30 detik siap ekspor atau terapkan ke proyek aktif"
     ]
   },
   {

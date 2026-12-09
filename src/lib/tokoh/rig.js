@@ -1,4 +1,5 @@
-// Renderer SVG Rig Tokoh Berlapis dengan Sendi Bernama (leher, bahu, siku, pinggul, lutut)
+// Renderer SVG Rig Tokoh Berlapis dengan Sendi Bernama (leher, telinga, bahu, siku, pinggul, lutut)
+// Mendukung 10 ekspresi halus, 16 aksi squash & stretch, lip-sync 4 bentuk, properti tangan, & bayangan lantai dinamis.
 import { ambilDataSinkron } from '../data-loader.js';
 import { evaluasiPosePadaWaktu } from '../pose.js';
 
@@ -34,174 +35,261 @@ function infoEkspresi(ekspresiId, r) {
   return eks;
 }
 
-function gambarKepala(bentukKepala, warnaKulit, warnaGaris, tebal) {
+function gambarKepala(bentukKepala, warnaKulit, warnaGaris, tebal, sendi, warnaTelingaDalam = '#F4A261') {
+  const tKiri = Number(sendi?.telingaKiri || 0).toFixed(1);
+  const tKanan = Number(sendi?.telingaKanan || 0).toFixed(1);
   switch (bentukKepala) {
     case 'kep-kotak':
     case 'kep-monitor':
     case 'kep-buku':
-      return `<rect x="-22" y="-22" width="44" height="42" rx="${bentukKepala === 'kep-monitor' ? 5 : 9}" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
+      return `<rect data-bagian="kepala" x="-22" y="-22" width="44" height="42" rx="${bentukKepala === 'kep-monitor' ? 5 : 9}" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
     case 'kep-oval':
     case 'kep-kapsul':
-      return `<ellipse cx="0" cy="-1" rx="19" ry="24" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
+      return `<ellipse data-bagian="kepala" cx="0" cy="-1" rx="19" ry="24" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
     case 'kep-lebar':
-      return `<ellipse cx="0" cy="0" rx="25" ry="20" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
+      return `<ellipse data-bagian="kepala" cx="0" cy="0" rx="25" ry="20" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
     case 'kep-segitiga':
-      return `<path d="M-21,-16 Q0,-26 21,-16 L13,18 Q0,24 -13,18 Z" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>`;
+      return `<path data-bagian="kepala" d="M-21,-16 Q0,-26 21,-16 L13,18 Q0,24 -13,18 Z" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>`;
     case 'kep-berlian':
     case 'kep-heksagon':
-      return `<polygon points="0,-24 22,-8 16,18 0,24 -16,18 -22,-8" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>`;
+      return `<polygon data-bagian="kepala" points="0,-24 22,-8 16,18 0,24 -16,18 -22,-8" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>`;
     case 'kep-bintang':
-      return `<polygon points="0,-27 7,-9 26,-9 11,3 17,22 0,11 -17,22 -11,3 -26,-9 -7,-9" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>`;
+      return `<polygon data-bagian="kepala" points="0,-27 7,-9 26,-9 11,3 17,22 0,11 -17,22 -11,3 -26,-9 -7,-9" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>`;
     case 'kep-awan':
-      return `<path d="M-18,12 C-28,12 -28,-6 -16,-8 C-14,-22 10,-24 16,-10 C28,-8 28,12 18,12 Z" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
+      return `<path data-bagian="kepala" d="M-18,12 C-28,12 -28,-6 -16,-8 C-14,-22 10,-24 16,-10 C28,-8 28,12 18,12 Z" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
     case 'kep-kucing':
       return `
-        <polygon points="-20,-8 -22,-28 -6,-18" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>
-        <polygon points="20,-8 22,-28 6,-18" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>
-        <ellipse cx="0" cy="0" rx="22" ry="20" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
+        <g data-bagian="telinga-kiri" transform="rotate(${tKiri} -15 -14)">
+          <polygon points="-20,-8 -22,-28 -6,-18" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>
+        </g>
+        <g data-bagian="telinga-kanan" transform="rotate(${tKanan} 15 -14)">
+          <polygon points="20,-8 22,-28 6,-18" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>
+        </g>
+        <ellipse data-bagian="kepala" cx="0" cy="0" rx="22" ry="20" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
       `;
     case 'kep-beruang':
       return `
-        <circle cx="-18" cy="-16" r="8" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
-        <circle cx="18" cy="-16" r="8" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
-        <ellipse cx="0" cy="0" rx="22" ry="20" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
+        <g data-bagian="telinga-kiri" transform="rotate(${tKiri} -15 -13)">
+          <circle cx="-18" cy="-16" r="8.5" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
+          <circle cx="-18" cy="-16" r="4.2" fill="${warnaTelingaDalam}"/>
+        </g>
+        <g data-bagian="telinga-kanan" transform="rotate(${tKanan} 15 -13)">
+          <circle cx="18" cy="-16" r="8.5" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
+          <circle cx="18" cy="-16" r="4.2" fill="${warnaTelingaDalam}"/>
+        </g>
+        <ellipse data-bagian="kepala" cx="0" cy="0" rx="22" ry="20" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
       `;
     default:
-      return `<circle cx="0" cy="0" r="22" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
+      return `<circle data-bagian="kepala" cx="0" cy="0" r="22" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
   }
 }
 
 function gambarMata(jenisMata, warnaGaris, kedip) {
   if (kedip) {
     return `
-      <line x1="-12" y1="-2" x2="-4" y2="-2" stroke="${warnaGaris}" stroke-width="2.6" stroke-linecap="round"/>
-      <line x1="4" y1="-2" x2="12" y2="-2" stroke="${warnaGaris}" stroke-width="2.6" stroke-linecap="round"/>
+      <g data-bagian="mata">
+        <line x1="-12" y1="-2" x2="-4" y2="-2" stroke="${warnaGaris}" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="4" y1="-2" x2="12" y2="-2" stroke="${warnaGaris}" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
     `;
   }
+  let inner = '';
   switch (jenisMata) {
     case 'garis-bahagia':
-      return `
+      inner = `
         <path d="M-12,-1 Q-8,-6 -4,-1" fill="none" stroke="${warnaGaris}" stroke-width="2.5" stroke-linecap="round"/>
         <path d="M4,-1 Q8,-6 12,-1" fill="none" stroke="${warnaGaris}" stroke-width="2.5" stroke-linecap="round"/>
       `;
+      break;
+    case 'setengah-mengantuk':
+      inner = `
+        <path d="M-12,-2 L-4,-2" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M-11,-2 A3.5,3.5 0 0,0 -5,-2 Z" fill="${warnaGaris}"/>
+        <path d="M4,-2 L12,-2" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M5,-2 A3.5,3.5 0 0,0 11,-2 Z" fill="${warnaGaris}"/>
+      `;
+      break;
     case 'bulat-kaget':
-      return `
+      inner = `
         <circle cx="-8" cy="-2" r="5" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="2"/>
         <circle cx="-8" cy="-2" r="2" fill="${warnaGaris}"/>
         <circle cx="8" cy="-2" r="5" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="2"/>
         <circle cx="8" cy="-2" r="2" fill="${warnaGaris}"/>
       `;
+      break;
     case 'visor-sci-fi':
     case 'lensa-robot':
-      return `
+      inner = `
         <rect x="-15" y="-6" width="30" height="9" rx="4" fill="#1F7A8C" stroke="${warnaGaris}" stroke-width="2"/>
         <line x1="-10" y1="-2" x2="10" y2="-2" stroke="#F6C85F" stroke-width="2" stroke-linecap="round"/>
       `;
+      break;
     case 'mata-bintang':
-      return `
+      inner = `
         <text x="-8" y="2" text-anchor="middle" font-size="11" fill="#F6C85F" stroke="${warnaGaris}" stroke-width="0.6">★</text>
         <text x="8" y="2" text-anchor="middle" font-size="11" fill="#F6C85F" stroke="${warnaGaris}" stroke-width="0.6">★</text>
       `;
+      break;
     case 'mata-tunggal-cyclops':
-      return `
+      inner = `
         <circle cx="0" cy="-2" r="7" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="2"/>
         <circle cx="0" cy="-2" r="3" fill="${warnaGaris}"/>
       `;
+      break;
     case 'mata-spiral':
-      return `
+      inner = `
         <circle cx="-8" cy="-2" r="4.5" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="2"/>
         <circle cx="-8" cy="-2" r="1.5" fill="${warnaGaris}"/>
         <circle cx="8" cy="-2" r="4.5" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="2"/>
         <circle cx="8" cy="-2" r="1.5" fill="${warnaGaris}"/>
       `;
+      break;
     case 'kedip-sebelah':
-      return `
+      inner = `
         <circle cx="-8" cy="-2" r="3.2" fill="${warnaGaris}"/>
         <path d="M4,-2 Q8,-6 12,-2" fill="none" stroke="${warnaGaris}" stroke-width="2.5" stroke-linecap="round"/>
       `;
+      break;
     case 'mata-melirik-kanan':
-      return `
+      inner = `
         <circle cx="-8" cy="-2" r="4.5" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="1.8"/>
         <circle cx="-6.2" cy="-2" r="2" fill="${warnaGaris}"/>
         <circle cx="8" cy="-2" r="4.5" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="1.8"/>
         <circle cx="9.8" cy="-2" r="2" fill="${warnaGaris}"/>
       `;
+      break;
     case 'mata-melirik-kiri':
-      return `
+      inner = `
         <circle cx="-8" cy="-2" r="4.5" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="1.8"/>
         <circle cx="-9.8" cy="-2" r="2" fill="${warnaGaris}"/>
         <circle cx="8" cy="-2" r="4.5" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="1.8"/>
         <circle cx="6.2" cy="-2" r="2" fill="${warnaGaris}"/>
       `;
+      break;
     case 'mata-berair':
-      return `
+      inner = `
         <circle cx="-8" cy="-2" r="3.5" fill="${warnaGaris}"/>
         <circle cx="8" cy="-2" r="3.5" fill="${warnaGaris}"/>
         <circle cx="-9" cy="4" r="2" fill="#60A5FA"/>
         <circle cx="9" cy="4" r="2" fill="#60A5FA"/>
       `;
+      break;
     default:
-      return `
+      inner = `
         <ellipse cx="-8" cy="-2" rx="3.4" ry="4.2" fill="${warnaGaris}"/>
         <circle cx="-7" cy="-3.5" r="1.1" fill="#FFFFFF"/>
         <ellipse cx="8" cy="-2" rx="3.4" ry="4.2" fill="${warnaGaris}"/>
         <circle cx="9" cy="-3.5" r="1.1" fill="#FFFFFF"/>
       `;
   }
+  return `<g data-bagian="mata">${inner}</g>`;
 }
 
-function gambarMulut(jenisMulut, warnaGaris, bukaBicara = 0) {
-  if (bukaBicara > 0.25) {
-    const ry = 2 + bukaBicara * 4.5;
-    return `<ellipse cx="0" cy="10" rx="5.5" ry="${ry.toFixed(1)}" fill="#7F1D1D" stroke="${warnaGaris}" stroke-width="2"/>`;
+function gambarMulut(jenisMulut, warnaGaris, bukaBicara = 0, bentukMulut = '') {
+  // Lip-sync 4 bentuk eksplisit (tutup, kecil, lebar, bulat)
+  if (bentukMulut && bentukMulut !== 'tutup') {
+    if (bentukMulut === 'kecil') {
+      return `<g data-bagian="mulut"><ellipse cx="0" cy="10" rx="3.8" ry="2.6" fill="#7F1D1D" stroke="${warnaGaris}" stroke-width="2"/></g>`;
+    }
+    if (bentukMulut === 'lebar') {
+      return `<g data-bagian="mulut"><path d="M-8,8 Q0,17 8,8 Z" fill="#7F1D1D" stroke="${warnaGaris}" stroke-width="2" stroke-linejoin="round"/><rect x="-4" y="8.2" width="8" height="2" rx="1" fill="#FFFFFF"/></g>`;
+    }
+    if (bentukMulut === 'bulat') {
+      return `<g data-bagian="mulut"><circle cx="0" cy="10.5" r="4.4" fill="#7F1D1D" stroke="${warnaGaris}" stroke-width="2"/></g>`;
+    }
   }
+  if (!bentukMulut && bukaBicara > 0.25) {
+    const ry = 2 + bukaBicara * 4.5;
+    return `<g data-bagian="mulut"><ellipse cx="0" cy="10" rx="5.5" ry="${ry.toFixed(1)}" fill="#7F1D1D" stroke="${warnaGaris}" stroke-width="2"/></g>`;
+  }
+  let inner = '';
   switch (jenisMulut) {
     case 'senyum-lebar':
     case 'tawa-terbuka':
-      return `<path d="M-8,8 Q0,17 8,8 Z" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="2" stroke-linejoin="round"/>`;
+      inner = `<path d="M-8,8 Q0,17 8,8 Z" fill="#FFFFFF" stroke="${warnaGaris}" stroke-width="2" stroke-linejoin="round"/>`;
+      break;
     case 'cemberut':
-      return `<path d="M-7,13 Q0,7 7,13" fill="none" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>`;
+      inner = `<path d="M-7,13 Q0,7 7,13" fill="none" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>`;
+      break;
     case 'o-kaget':
     case 'menguap':
-      return `<ellipse cx="0" cy="11" rx="4.5" ry="5.5" fill="#7F1D1D" stroke="${warnaGaris}" stroke-width="2"/>`;
+      inner = `<ellipse cx="0" cy="11" rx="4.5" ry="5.5" fill="#7F1D1D" stroke="${warnaGaris}" stroke-width="2"/>`;
+      break;
     case 'mulut-datar':
-      return `<line x1="-7" y1="10" x2="7" y2="10" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>`;
+      inner = `<line x1="-7" y1="10" x2="7" y2="10" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>`;
+      break;
     case 'seringai-jahil':
-      return `<path d="M-7,10 Q2,14 9,7" fill="none" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>`;
+      inner = `<path d="M-7,10 Q2,14 9,7" fill="none" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>`;
+      break;
     case 'mulut-kucing-w':
-      return `<path d="M-7,9 Q-3,13 0,9 Q3,13 7,9" fill="none" stroke="${warnaGaris}" stroke-width="2.2" stroke-linecap="round"/>`;
+      inner = `<path d="M-7,9 Q-3,13 0,9 Q3,13 7,9" fill="none" stroke="${warnaGaris}" stroke-width="2.2" stroke-linecap="round"/>`;
+      break;
     case 'paruh-kecil':
-      return `<polygon points="-5,8 5,8 0,14" fill="#F59E0B" stroke="${warnaGaris}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      inner = `<polygon points="-5,8 5,8 0,14" fill="#F59E0B" stroke="${warnaGaris}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      break;
     default:
-      return `<path d="M-7,9 Q0,15 7,9" fill="none" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>`;
+      inner = `<path d="M-7,9 Q0,15 7,9" fill="none" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>`;
   }
+  return `<g data-bagian="mulut">${inner}</g>`;
 }
 
 function gambarAlis(jenisAlis, warnaGaris) {
+  let inner = '';
   switch (jenisAlis) {
     case 'miring-marah':
-      return `
+      inner = `
         <line x1="-13" y1="-10" x2="-4" y2="-7" stroke="${warnaGaris}" stroke-width="2.6" stroke-linecap="round"/>
         <line x1="4" y1="-7" x2="13" y2="-10" stroke="${warnaGaris}" stroke-width="2.6" stroke-linecap="round"/>
       `;
+      break;
     case 'miring-sedih':
-      return `
+      inner = `
         <line x1="-13" y1="-7" x2="-4" y2="-10" stroke="${warnaGaris}" stroke-width="2.2" stroke-linecap="round"/>
         <line x1="4" y1="-10" x2="13" y2="-7" stroke="${warnaGaris}" stroke-width="2.2" stroke-linecap="round"/>
       `;
+      break;
     case 'naik-sebelah':
-      return `
+      inner = `
         <line x1="-13" y1="-9" x2="-4" y2="-9" stroke="${warnaGaris}" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M4,-11 Q8,-14 13,-10" fill="none" stroke="${warnaGaris}" stroke-width="2.2" stroke-linecap="round"/>
       `;
+      break;
+    case 'alis-kaget':
+      inner = `
+        <path d="M-13,-12 Q-8,-16 -4,-12" fill="none" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M4,-12 Q8,-16 13,-12" fill="none" stroke="${warnaGaris}" stroke-width="2.4" stroke-linecap="round"/>
+      `;
+      break;
     case 'tanpa-alis':
-      return '';
+      inner = '';
+      break;
     default:
-      return `
+      inner = `
         <path d="M-13,-9 Q-8,-12 -4,-9" fill="none" stroke="${warnaGaris}" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M4,-9 Q8,-12 13,-9" fill="none" stroke="${warnaGaris}" stroke-width="2.2" stroke-linecap="round"/>
       `;
   }
+  return `<g data-bagian="alis">${inner}</g>`;
+}
+
+function gambarAksenEkspresi(ekspresi, warnaGaris, hidung, waktu) {
+  let out = '';
+  const blush = hidung === 'pipi-merah' || ekspresi === 'malu' || ekspresi === 'senang' || ekspresi === 'semangat';
+  if (blush) {
+    const op = ekspresi === 'malu' ? '0.78' : '0.45';
+    out += `<circle cx="-13" cy="5" r="3.6" fill="#F87171" opacity="${op}"/><circle cx="13" cy="5" r="3.6" fill="#F87171" opacity="${op}"/>`;
+  }
+  if (ekspresi === 'malu' || ekspresi === 'bingung') {
+    out += `<path d="M17,-14 Q21,-9 17,-5 Q13,-9 17,-14 Z" fill="#60A5FA" stroke="${warnaGaris}" stroke-width="1.4"/>`;
+  }
+  if (ekspresi === 'ngantuk') {
+    const dy = (waktu % 2) * 3;
+    out += `<text x="20" y="${(-14 - dy).toFixed(1)}" font-size="9" font-weight="800" fill="#1F7A8C" stroke="#FFFFFF" stroke-width="0.4">zZ</text>`;
+  }
+  if (ekspresi === 'semangat') {
+    out += `<text x="-24" y="-14" font-size="9" fill="#F6C85F">✦</text><text x="22" y="-16" font-size="9" fill="#E4572E">✦</text>`;
+  }
+  return out;
 }
 
 function gambarRambutDanTopi(rambutId, warnaRambut, warnaAksen, warnaGaris, tebal) {
@@ -307,7 +395,33 @@ function gambarAksesori(aksesoriId, warnaAksen, warnaGaris) {
   return '';
 }
 
-function gambarAksesoriTangan(aksesoriId, warnaAksen, warnaGaris) {
+function gambarPropertiTangan(propertiTangan, aksesoriId, warnaAksen, warnaGaris) {
+  const prop = propertiTangan && propertiTangan !== 'tidak-ada' ? propertiTangan : '';
+  if (prop === 'buku') {
+    return `
+      <g data-bagian="properti-buku">
+        <rect x="-9" y="-12" width="19" height="14" rx="2" fill="#E4572E" stroke="${warnaGaris}" stroke-width="2.2"/>
+        <rect x="-6" y="-10" width="13" height="10" rx="1" fill="#FFFDF7" stroke="${warnaGaris}" stroke-width="1.2"/>
+      </g>
+    `;
+  }
+  if (prop === 'gelas') {
+    return `
+      <g data-bagian="properti-gelas">
+        <rect x="-5" y="-12" width="11" height="13" rx="2" fill="#F6C85F" stroke="${warnaGaris}" stroke-width="2.2"/>
+        <path d="M6,-9 A3,3 0 1,1 6,-3" fill="none" stroke="${warnaGaris}" stroke-width="2"/>
+      </g>
+    `;
+  }
+  if (prop === 'hp') {
+    return `
+      <g data-bagian="properti-hp">
+        <rect x="-5" y="-14" width="10" height="15" rx="2" fill="#2A2420" stroke="${warnaGaris}" stroke-width="1.6"/>
+        <rect x="-3.5" y="-12" width="7" height="10" rx="1" fill="#7DD3FC"/>
+      </g>
+    `;
+  }
+
   if (!aksesoriId || aksesoriId === 'tanpa-aksesori' || aksesoriId.includes('kacamata') || aksesoriId.includes('headset')) {
     return '';
   }
@@ -335,8 +449,12 @@ export function renderTokohSvg(tokoh, opsi = {}) {
   const aksi = opsi.aksi || 'idle';
   const ekspresi = opsi.ekspresi || tokoh.ekspresiDefault || 'senang';
   const bicara = opsi.bicara || 0;
+  const bentukMulut = opsi.bentukMulut || '';
   const hadap = opsi.hadap === 'kiri' ? -1 : 1;
   const gaya = opsi.gaya || null;
+  const kurangiGerak = Boolean(opsi.kurangiGerak);
+  const propManual = opsi.propertiTangan && opsi.propertiTangan !== 'tidak-ada' ? opsi.propertiTangan : '';
+  const propertiTangan = propManual || (aksi === 'membaca' ? 'buku' : aksi === 'minum' ? 'gelas' : 'tidak-ada');
 
   const r = tokoh.rakitan || {};
   const w = tokoh.warna || {};
@@ -344,43 +462,52 @@ export function renderTokohSvg(tokoh, opsi = {}) {
   const fInfo = infoEkspresi(ekspresi, r);
 
   const warnaKulit = w.kulit || '#C68B59';
-  const warnaBaju = w.baju || '#E4572E';
+  const warnaTelingaDalam = w.telingaDalam || '#F4A261';
+  const warnaBaju = w.baju || '#2A9D8F';
   const warnaRambut = w.rambut || '#2B2622';
   const warnaAksen = w.aksen || '#F6C85F';
-  const warnaGaris = gaya?.palet?.garis || w.garis || '#2B2622';
-  const tebal = gaya?.tebalGaris || tInfo.tebalGaris || 3;
+  const warnaGaris = gaya?.palet?.garis || w.garis || '#2A2420';
+  const tebalDasar = gaya?.tebalGaris || tInfo.tebalGaris || 3.4;
+  const tebal = opsi.tebalTarget
+    ? Math.max(1.9, Number((opsi.tebalTarget / Math.max(0.85, opsi.skalaPenempatan || 1)).toFixed(2)))
+    : tebalDasar;
 
-  const sendi = evaluasiPosePadaWaktu(pose, aksi, waktu, tokoh.kecepatanGerak || 1);
-  // Kedip mata tiap 3.8 detik
-  const faseKedip = waktu % 3.8;
-  const kedip = faseKedip > 3.62;
+  const sendi = evaluasiPosePadaWaktu(pose, aksi, waktu, opsi.kecepatan || tokoh.kecepatanGerak || 1, {
+    kurangiGerak,
+    tween: opsi.tween || null
+  });
+
+  // Kedip mata acak teratur antara 2.2 - 4.8 detik (deterministik dari waktu)
+  const siklusKedip = 2.8 + (Math.floor(waktu / 3.4) % 3) * 0.7;
+  const faseKedip = waktu % siklusKedip;
+  const kedip = !kurangiGerak && faseKedip > siklusKedip - 0.16 && ekspresi !== 'kaget';
 
   const hBadan = tInfo.tinggiBadan;
   const wBahu = tInfo.lebarBahu;
   const pLengan = 24;
   const pKaki = tInfo.kaki === 0 ? 0 : 28;
+  const kakiY = hBadan - 2 + pKaki * 1.03; // ~73px bawah kaki untuk pivot lantai
   const isStick = tInfo.bentuk === 'garis';
 
   // Bentuk badan utama
   let bentukBadanSvg = '';
   if (isStick) {
-    bentukBadanSvg = `<line x1="0" y1="0" x2="0" y2="${hBadan}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linecap="round"/>`;
+    bentukBadanSvg = `<line data-bagian="badan" x1="0" y1="0" x2="0" y2="${hBadan}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linecap="round"/>`;
   } else if (tInfo.bentuk === 'bulat' || tInfo.bentuk === 'gemuk') {
-    bentukBadanSvg = `<ellipse cx="0" cy="${hBadan * 0.5}" rx="${wBahu * 0.56}" ry="${hBadan * 0.52}" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
+    bentukBadanSvg = `<ellipse data-bagian="badan" cx="0" cy="${hBadan * 0.5}" rx="${wBahu * 0.56}" ry="${hBadan * 0.52}" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
   } else if (tInfo.bentuk === 'robot') {
     bentukBadanSvg = `
-      <rect x="${-wBahu * 0.5}" y="0" width="${wBahu}" height="${hBadan}" rx="6" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
+      <rect data-bagian="badan" x="${-wBahu * 0.5}" y="0" width="${wBahu}" height="${hBadan}" rx="6" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}"/>
       <rect x="${-wBahu * 0.28}" y="10" width="${wBahu * 0.56}" height="14" rx="3" fill="${warnaAksen}" stroke="${warnaGaris}" stroke-width="1.8"/>
     `;
   } else if (tInfo.bentuk === 'melayang') {
-    bentukBadanSvg = `<path d="M${-wBahu * 0.45},0 L${wBahu * 0.45},0 L${wBahu * 0.52},${hBadan} Q0,${hBadan - 10} ${-wBahu * 0.52},${hBadan} Z" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>`;
+    bentukBadanSvg = `<path data-bagian="badan" d="M${-wBahu * 0.45},0 L${wBahu * 0.45},0 L${wBahu * 0.52},${hBadan} Q0,${hBadan - 10} ${-wBahu * 0.52},${hBadan} Z" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linejoin="round"/>`;
   } else if (tInfo.bentuk === 'hewan4') {
-    bentukBadanSvg = `<ellipse cx="-8" cy="${hBadan * 0.65}" rx="${wBahu * 0.62}" ry="${hBadan * 0.38}" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
+    bentukBadanSvg = `<ellipse data-bagian="badan" cx="-8" cy="${hBadan * 0.65}" rx="${wBahu * 0.62}" ry="${hBadan * 0.38}" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
   } else {
-    bentukBadanSvg = `<rect x="${-wBahu * 0.44}" y="0" width="${wBahu * 0.88}" height="${hBadan}" rx="12" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
+    bentukBadanSvg = `<rect data-bagian="badan" x="${-wBahu * 0.44}" y="0" width="${wBahu * 0.88}" height="${hBadan}" rx="12" fill="${warnaBaju}" stroke="${warnaGaris}" stroke-width="${tebal}"/>`;
   }
 
-  // Detail motif pakaian ringan (batik / jas / celemek / garis)
   let motifBaju = '';
   if (!isStick) {
     if ((r.pakaian || '').includes('celemek')) {
@@ -399,6 +526,16 @@ export function renderTokohSvg(tokoh, opsi = {}) {
       motifBaju = `<line x1="0" y1="2" x2="0" y2="${hBadan - 4}" stroke="${warnaGaris}" stroke-width="2"/>`;
     } else if ((r.pakaian || '').includes('garis')) {
       motifBaju = `<line x1="${-wBahu * 0.36}" y1="16" x2="${wBahu * 0.36}" y2="16" stroke="#FFFFFF" stroke-width="3"/>`;
+    } else {
+      // Detail baju kasual: kerah hangat, saku kecil di dada, & lipatan kain halus
+      motifBaju = `
+        <g data-bagian="detail-baju">
+          <path d="M-9,2 Q0,10 9,2 L6,7 Q0,11 -6,7 Z" fill="${warnaAksen}" stroke="${warnaGaris}" stroke-width="${Math.max(1.4, tebal * 0.65).toFixed(2)}" stroke-linejoin="round"/>
+          <path d="M5,${Math.round(hBadan * 0.28)} h9 v7 q0,4 -4.5,4 q-4.5,0 -4.5,-4 z" fill="rgba(255,253,247,0.34)" stroke="${warnaGaris}" stroke-width="${Math.max(1.3, tebal * 0.6).toFixed(2)}" stroke-linejoin="round"/>
+          <path d="M${(-wBahu * 0.26).toFixed(1)},${Math.round(hBadan * 0.68)} Q${(-wBahu * 0.14).toFixed(1)},${Math.round(hBadan * 0.73)} ${(-wBahu * 0.04).toFixed(1)},${Math.round(hBadan * 0.69)}" fill="none" stroke="${warnaGaris}" stroke-width="${Math.max(1.2, tebal * 0.55).toFixed(2)}" stroke-linecap="round" opacity="0.6"/>
+          <path d="M${(wBahu * 0.1).toFixed(1)},${Math.round(hBadan * 0.72)} Q${(wBahu * 0.2).toFixed(1)},${Math.round(hBadan * 0.75)} ${(wBahu * 0.28).toFixed(1)},${Math.round(hBadan * 0.71)}" fill="none" stroke="${warnaGaris}" stroke-width="${Math.max(1.2, tebal * 0.55).toFixed(2)}" stroke-linecap="round" opacity="0.5"/>
+        </g>
+      `;
     }
   }
 
@@ -406,54 +543,87 @@ export function renderTokohSvg(tokoh, opsi = {}) {
     pKaki === 0
       ? ''
       : `
-      <g class="sendi-pinggul-kiri" transform="translate(${-wBahu * 0.24}, ${hBadan - 2}) rotate(${sendi.pinggulKiri})">
+      <g data-bagian="kaki-kiri" class="sendi-pinggul-kiri" transform="translate(${-wBahu * 0.24}, ${hBadan - 2}) rotate(${sendi.pinggulKiri.toFixed(1)})">
         <line x1="0" y1="0" x2="0" y2="${pKaki * 0.55}" stroke="${warnaGaris}" stroke-width="${tebal + 1}" stroke-linecap="round"/>
-        <g class="sendi-lutut-kiri" transform="translate(0, ${pKaki * 0.55}) rotate(${sendi.lututKiri})">
+        <g class="sendi-lutut-kiri" transform="translate(0, ${pKaki * 0.55}) rotate(${sendi.lututKiri.toFixed(1)})">
           <line x1="0" y1="0" x2="0" y2="${pKaki * 0.48}" stroke="${warnaGaris}" stroke-width="${tebal + 1}" stroke-linecap="round"/>
-          <ellipse cx="4" cy="${pKaki * 0.48}" rx="6" ry="3.5" fill="${warnaGaris}"/>
+          <ellipse cx="4" cy="${pKaki * 0.48}" rx="6.5" ry="3.8" fill="${warnaGaris}"/>
         </g>
       </g>
-      <g class="sendi-pinggul-kanan" transform="translate(${wBahu * 0.24}, ${hBadan - 2}) rotate(${sendi.pinggulKanan})">
+      <g data-bagian="kaki-kanan" class="sendi-pinggul-kanan" transform="translate(${wBahu * 0.24}, ${hBadan - 2}) rotate(${sendi.pinggulKanan.toFixed(1)})">
         <line x1="0" y1="0" x2="0" y2="${pKaki * 0.55}" stroke="${warnaGaris}" stroke-width="${tebal + 1}" stroke-linecap="round"/>
-        <g class="sendi-lutut-kanan" transform="translate(0, ${pKaki * 0.55}) rotate(${sendi.lututKanan})">
+        <g class="sendi-lutut-kanan" transform="translate(0, ${pKaki * 0.55}) rotate(${sendi.lututKanan.toFixed(1)})">
           <line x1="0" y1="0" x2="0" y2="${pKaki * 0.48}" stroke="${warnaGaris}" stroke-width="${tebal + 1}" stroke-linecap="round"/>
-          <ellipse cx="4" cy="${pKaki * 0.48}" rx="6" ry="3.5" fill="${warnaGaris}"/>
+          <ellipse cx="4" cy="${pKaki * 0.48}" rx="6.5" ry="3.8" fill="${warnaGaris}"/>
         </g>
       </g>
     `;
 
   const tanganSvg = `
-    <g class="sendi-bahu-kiri" transform="translate(${-wBahu * 0.44}, 8) rotate(${sendi.bahuKiri})">
+    <g data-bagian="lengan-kiri" class="sendi-bahu-kiri" transform="translate(${-wBahu * 0.44}, 8) rotate(${sendi.bahuKiri.toFixed(1)})">
       <line x1="0" y1="0" x2="0" y2="${pLengan * 0.55}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linecap="round"/>
-      <g class="sendi-siku-kiri" transform="translate(0, ${pLengan * 0.55}) rotate(${sendi.sikuKiri})">
+      <g class="sendi-siku-kiri" transform="translate(0, ${pLengan * 0.55}) rotate(${sendi.sikuKiri.toFixed(1)})">
         <line x1="0" y1="0" x2="0" y2="${pLengan * 0.5}" stroke="${warnaKulit}" stroke-width="${tebal + 0.5}" stroke-linecap="round"/>
-        <circle cx="0" cy="${pLengan * 0.5}" r="4" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="1.8"/>
+        <circle cx="0" cy="${pLengan * 0.5}" r="4.2" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="2"/>
       </g>
     </g>
-    <g class="sendi-bahu-kanan" transform="translate(${wBahu * 0.44}, 8) rotate(${sendi.bahuKanan})">
+    <g data-bagian="lengan-kanan" class="sendi-bahu-kanan" transform="translate(${wBahu * 0.44}, 8) rotate(${sendi.bahuKanan.toFixed(1)})">
       <line x1="0" y1="0" x2="0" y2="${pLengan * 0.55}" stroke="${warnaGaris}" stroke-width="${tebal}" stroke-linecap="round"/>
-      <g class="sendi-siku-kanan" transform="translate(0, ${pLengan * 0.55}) rotate(${sendi.sikuKanan})">
+      <g class="sendi-siku-kanan" transform="translate(0, ${pLengan * 0.55}) rotate(${sendi.sikuKanan.toFixed(1)})">
         <line x1="0" y1="0" x2="0" y2="${pLengan * 0.5}" stroke="${warnaKulit}" stroke-width="${tebal + 0.5}" stroke-linecap="round"/>
-        <circle cx="0" cy="${pLengan * 0.5}" r="4" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="1.8"/>
-        <g transform="translate(0, ${pLengan * 0.5})">${gambarAksesoriTangan(r.aksesori, warnaAksen, warnaGaris)}</g>
+        <circle cx="0" cy="${pLengan * 0.5}" r="4.2" fill="${warnaKulit}" stroke="${warnaGaris}" stroke-width="2"/>
+        <g transform="translate(0, ${(pLengan * 0.5 + sendi.barangJatuhY).toFixed(1)}) rotate(${sendi.barangJatuhRot.toFixed(1)})">
+          ${gambarPropertiTangan(propertiTangan, r.aksesori, warnaAksen, warnaGaris)}
+        </g>
       </g>
     </g>
   `;
+
+  const helmAstronotSvg = opsi.helmAstronot
+    ? `
+      <g data-bagian="helm-astronot" pointer-events="none">
+        <circle cx="0" cy="-4" r="31.5" fill="rgba(186, 230, 253, 0.22)" stroke="${warnaGaris}" stroke-width="${tebal.toFixed(2)}"/>
+        <circle cx="0" cy="-4" r="28.5" fill="none" stroke="#E0F2FE" stroke-width="1.8" opacity="0.65"/>
+        <path d="M-21,-17 Q-13,-28 2,-28" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.88"/>
+        <circle cx="9" cy="-25" r="2.2" fill="#FFFFFF" opacity="0.88"/>
+        <ellipse cx="0" cy="24.5" rx="19" ry="5" fill="#F8FAFC" stroke="${warnaGaris}" stroke-width="${Math.max(2.2, tebal * 0.8).toFixed(2)}"/>
+        <ellipse cx="0" cy="24.5" rx="12" ry="2.4" fill="${warnaAksen}" stroke="${warnaGaris}" stroke-width="1.6"/>
+      </g>
+    `
+    : '';
 
   const kepalaSvg = `
-    <g class="sendi-leher" transform="translate(0, -22) rotate(${sendi.leher})">
-      ${gambarKepala(r.kepala, warnaKulit, warnaGaris, tebal)}
+    <g class="sendi-leher" transform="translate(0, -22) rotate(${sendi.leher.toFixed(1)})">
+      ${gambarKepala(r.kepala, warnaKulit, warnaGaris, tebal, sendi, warnaTelingaDalam)}
       ${gambarMata(fInfo.mata, warnaGaris, kedip)}
       ${gambarAlis(fInfo.alis, warnaGaris)}
-      ${gambarMulut(fInfo.mulut, warnaGaris, bicara)}
-      ${r.hidung === 'pipi-merah' ? '<circle cx="-13" cy="5" r="3.5" fill="#F87171" opacity="0.5"/><circle cx="13" cy="5" r="3.5" fill="#F87171" opacity="0.5"/>' : ''}
+      ${gambarMulut(fInfo.mulut, warnaGaris, bicara, bentukMulut)}
+      ${gambarAksenEkspresi(ekspresi, warnaGaris, r.hidung, waktu)}
       ${gambarRambutDanTopi(r.rambut, warnaRambut, warnaAksen, warnaGaris, tebal)}
       ${gambarAksesori(r.aksesori, warnaAksen, warnaGaris)}
+      ${helmAstronotSvg}
     </g>
   `;
 
+  // Bayangan lembut dua lapis di bawah kaki (mengikuti posisi X karakter & mengecil saat melompat)
+  const lompatTinggi = Math.max(0, -sendi.badanY);
+  const rxBayangan = Math.max(11, 24 - lompatTinggi * 0.35);
+  const opBayangan = Math.max(0.14, 0.34 - lompatTinggi * 0.008);
+  const bayanganSvg = opsi.tanpaBayangan
+    ? ''
+    : `
+      <g data-bagian="bayangan-lantai">
+        <ellipse cx="${sendi.xOffset.toFixed(1)}" cy="${(kakiY + 1).toFixed(1)}" rx="${(rxBayangan * 1.28).toFixed(1)}" ry="7.2" fill="${warnaGaris}" opacity="${(opBayangan * 0.42).toFixed(2)}"/>
+        <ellipse cx="${sendi.xOffset.toFixed(1)}" cy="${kakiY.toFixed(1)}" rx="${rxBayangan.toFixed(1)}" ry="4.6" fill="${warnaGaris}" opacity="${opBayangan.toFixed(2)}"/>
+      </g>
+    `;
+
+  // Pivot squash & stretch tepat di garis telapak kaki agar kaki menempel di lantai
+  const tfSquash = `translate(0, ${kakiY.toFixed(1)}) scale(${sendi.squashX.toFixed(3)}, ${sendi.stretchY.toFixed(3)}) translate(0, ${(-kakiY).toFixed(1)})`;
+
   return `
-    <g transform="translate(0, ${sendi.badanY.toFixed(2)}) scale(${hadap}, 1) rotate(${sendi.badanRot.toFixed(2)})">
+    ${bayanganSvg}
+    <g transform="translate(${sendi.xOffset.toFixed(2)}, ${sendi.badanY.toFixed(2)}) ${tfSquash} scale(${hadap}, 1) rotate(${sendi.badanRot.toFixed(2)})">
       ${kakiSvg}
       ${bentukBadanSvg}
       ${motifBaju}

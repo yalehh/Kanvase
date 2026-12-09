@@ -693,7 +693,7 @@
 
 @media (min-width: 1060px) {
   .studio-3-kolom {
-    grid-template-columns: 280px 1fr 310px;
+    grid-template-columns: 295px 1fr 320px;
     align-items: start;
   }
 }
@@ -712,7 +712,7 @@
 .panggung-svg-bingkai {
   position: relative;
   width: 100%;
-  max-width: 340px;
+  max-width: 320px;
   background: #141414;
   border: var(--tebal-garis) solid var(--warna-garis);
   border-radius: 12px;

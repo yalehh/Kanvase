@@ -1,23 +1,19 @@
 // Renderer SVG Beranimasi per Scene (dipakai di Pratinjau & Ekspor Frame-demi-Frame)
 import { ambilGaya, buatDefsFilterGaya } from './gaya.js';
 import { renderTokohSvg } from './tokoh/rig.js';
+import { evaluasiBentukMulutLipSync, evaluasiTimelineTokoh } from './tokoh/animasi-aksi.js';
+import { renderKamarBelajarSvg, SLOT_KARAKTER_KAMAR } from './latar/kamar-belajar/index.js';
+import { renderKafeSantaiSvg, SLOT_KARAKTER_KAFE } from './latar/kafe-santai/index.js';
+import { renderKotaMalamSvg, SLOT_KARAKTER_KOTA } from './latar/kota-malam/index.js';
+import { renderTamanKotaSvg, SLOT_KARAKTER_TAMAN } from './latar/taman-kota/index.js';
+import { renderRuangKelasSvg, SLOT_KARAKTER_KELAS } from './latar/ruang-kelas/index.js';
+import { renderLuarAngkasaSvg, SLOT_KARAKTER_ANGKASA } from './latar/luar-angkasa/index.js';
 import { bacaPengaturan, bersihkanTeksHtml } from './storage.js';
 import { ambilPenyediaScene } from './scene-provider.js';
+import { PRESET_LATAR, ambilPresetLatar } from './latar/preset-latar.js';
+import { renderGerakLatarSvg } from './latar/gerak-latar.js';
 
-export const PRESET_LATAR = [
-  { id: 'rumah', nama: 'Ruang Rumah Hangat', warnaAwan: '#FFFFFF', warnaBukit: '#E9C46A' },
-  { id: 'kota', nama: 'Kota & Gedung', warnaAwan: '#CBD5E1', warnaBukit: '#64748B' },
-  { id: 'desa', nama: 'Desa Nusantara', warnaAwan: '#FEF3C7', warnaBukit: '#65A30D' },
-  { id: 'sawah', nama: 'Sawah Terasering', warnaAwan: '#ECFDF5', warnaBukit: '#4D7C0F' },
-  { id: 'pantai', nama: 'Pantai Tropis', warnaAwan: '#E0F2FE', warnaBukit: '#0284C7' },
-  { id: 'hutan', nama: 'Hutan Sejuk', warnaAwan: '#DCFCE7', warnaBukit: '#15803D' },
-  { id: 'kelas', nama: 'Ruang Kelas', warnaAwan: '#FEF9C3', warnaBukit: '#1E3A2F' },
-  { id: 'dapur', nama: 'Dapur Masak', warnaAwan: '#FFEDD5', warnaBukit: '#D97706' },
-  { id: 'kantor', nama: 'Ruang Kerja', warnaAwan: '#E2E8F0', warnaBukit: '#334155' },
-  { id: 'luar-angkasa', nama: 'Luar Angkasa', warnaAwan: '#38BDF8', warnaBukit: '#1E1B4B' },
-  { id: 'pasar', nama: 'Pasar Pagi Ramai', warnaAwan: '#FEF3C7', warnaBukit: '#E4572E' },
-  { id: 'halaman-setelah-hujan', nama: 'Halaman Rumah Setelah Hujan', warnaAwan: '#FFFDF7', warnaBukit: '#A7C796' }
-];
+export { PRESET_LATAR, ambilPresetLatar };
 
 export function dimensiUntukRasio(rasio = '9:16') {
   if (rasio === '1:1') return { w: 540, h: 540 };
@@ -25,8 +21,82 @@ export function dimensiUntukRasio(rasio = '9:16') {
   return { w: 360, h: 640 };
 }
 
-function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null) {
+function cekKurangiGerak(opsi) {
+  if (typeof opsi?.kurangiGerak === 'boolean') return opsi.kurangiGerak;
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  return false;
+}
+
+function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null, opsi = {}) {
   const preset = latar?.preset || 'rumah';
+  if (preset === 'kamar-belajar-malam') {
+    return renderKamarBelajarSvg(latar, {
+      w,
+      h,
+      waktu,
+      kurangiGerak: cekKurangiGerak(opsi),
+      lapisan: opsi.lapisanKamar || 'semua',
+      tampilkanZonaAman: opsi.tampilkanZonaAman
+    });
+  }
+  if (preset === 'kafe-santai') {
+    return renderKafeSantaiSvg(latar, {
+      w,
+      h,
+      waktu,
+      kurangiGerak: cekKurangiGerak(opsi),
+      lapisan: opsi.lapisanKamar || 'semua',
+      tampilkanZonaAman: opsi.tampilkanZonaAman,
+      tampilkanGarisLantai: opsi.tampilkanGarisLantai
+    });
+  }
+  if (preset === 'kota-malam') {
+    return renderKotaMalamSvg(latar, {
+      w,
+      h,
+      waktu,
+      kurangiGerak: cekKurangiGerak(opsi),
+      lapisan: opsi.lapisanKamar || 'semua',
+      tampilkanZonaAman: opsi.tampilkanZonaAman,
+      tampilkanGarisLantai: opsi.tampilkanGarisLantai
+    });
+  }
+  if (preset === 'taman-kota') {
+    return renderTamanKotaSvg(latar, {
+      w,
+      h,
+      waktu,
+      kurangiGerak: cekKurangiGerak(opsi),
+      lapisan: opsi.lapisanKamar || 'semua',
+      tampilkanZonaAman: opsi.tampilkanZonaAman,
+      tampilkanGarisLantai: opsi.tampilkanGarisLantai
+    });
+  }
+  if (preset === 'kelas' || preset === 'ruang-kelas') {
+    return renderRuangKelasSvg(latar, {
+      w,
+      h,
+      waktu,
+      kurangiGerak: cekKurangiGerak(opsi),
+      lapisan: opsi.lapisanKamar || 'semua',
+      tampilkanZonaAman: opsi.tampilkanZonaAman,
+      tampilkanGarisLantai: opsi.tampilkanGarisLantai
+    });
+  }
+  if (preset === 'luar-angkasa') {
+    return renderLuarAngkasaSvg(latar, {
+      w,
+      h,
+      waktu,
+      kurangiGerak: cekKurangiGerak(opsi),
+      lapisan: opsi.lapisanKamar || 'semua',
+      tampilkanZonaAman: opsi.tampilkanZonaAman,
+      tampilkanGarisLantai: opsi.tampilkanGarisLantai
+    });
+  }
+
   const palet = gaya?.palet || {
     latar: '#FBF6EC',
     permukaan: '#FFFFFF',
@@ -111,53 +181,89 @@ function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null) {
     `;
   }
 
+  const presetMeta = ambilPresetLatar(preset);
+  const temaBentuk = presetMeta?.id === preset ? presetMeta.temaBentuk : 'studio';
+  const bgAtas = latar?.warnaUtama || presetMeta?.warnaUtama || bg;
+  const bgBawah = presetMeta?.warnaLangitBawah || palet.permukaan;
+  const aksenTema = latar?.warnaAksen || presetMeta?.warnaAksen || aksen;
+  const warnaBukit = presetMeta?.warnaBukit || palet.sekunder;
+  const idGrad = `grad-bg-${opsi.idSuffix || 'scn'}-${preset.replace(/[^a-z0-9]/gi, '')}`;
+
   let lapisanTengah = '';
   let lapisanDepan = '';
 
-  if (preset === 'kota' || preset === 'kantor') {
+  if (temaBentuk === 'kota' || preset === 'kota' || preset === 'kantor') {
     lapisanTengah = `
-      <rect x="${w * 0.08}" y="${h * 0.34}" width="${w * 0.22}" height="${h * 0.48}" fill="${palet.permukaan}" stroke="${garis}" stroke-width="2.5"/>
-      <rect x="${w * 0.36}" y="${h * 0.24}" width="${w * 0.28}" height="${h * 0.58}" fill="${aksen}" stroke="${garis}" stroke-width="2.5"/>
-      <rect x="${w * 0.68}" y="${h * 0.38}" width="${w * 0.24}" height="${h * 0.44}" fill="${palet.sekunder}" opacity="0.85" stroke="${garis}" stroke-width="2.5"/>
+      <rect x="${w * 0.05}" y="${h * 0.34}" width="${w * 0.22}" height="${h * 0.48}" fill="${palet.permukaan}" stroke="${garis}" stroke-width="2.5"/>
+      <rect x="${w * 0.31}" y="${h * 0.22}" width="${w * 0.26}" height="${h * 0.6}" fill="${aksenTema}" stroke="${garis}" stroke-width="2.5"/>
+      <rect x="${w * 0.61}" y="${h * 0.3}" width="${w * 0.32}" height="${h * 0.52}" fill="${warnaBukit}" opacity="0.9" stroke="${garis}" stroke-width="2.5"/>
+      <rect x="${w * 0.1}" y="${h * 0.42}" width="12" height="14" rx="2" fill="${aksenTema}" opacity="0.7"/>
+      <rect x="${w * 0.37}" y="${h * 0.3}" width="14" height="16" rx="2" fill="#FFFDF7" opacity="0.75"/>
+      <rect x="${w * 0.68}" y="${h * 0.38}" width="14" height="16" rx="2" fill="#FDE047" opacity="0.75"/>
     `;
-  } else if (preset === 'sawah' || preset === 'desa' || preset === 'hutan') {
-    lapisanTengah = `
-      <path d="M0,${h * 0.64} Q${w * 0.3},${h * 0.48} ${w * 0.65},${h * 0.62} T${w},${h * 0.58} L${w},${h} L0,${h} Z" fill="#65A30D" opacity="0.55" stroke="${garis}" stroke-width="2"/>
-      <path d="M0,${h * 0.72} Q${w * 0.5},${h * 0.60} ${w},${h * 0.74} L${w},${h} L0,${h} Z" fill="#4D7C0F" opacity="0.7" stroke="${garis}" stroke-width="2"/>
+    lapisanDepan = `
+      <rect x="-10" y="${h * 0.76}" width="${w + 20}" height="${h * 0.26}" fill="${warnaBukit}" stroke="${garis}" stroke-width="3"/>
+      <line x1="0" y1="${h * 0.84}" x2="${w}" y2="${h * 0.84}" stroke="#F6C85F" stroke-width="3" stroke-dasharray="18 14"/>
     `;
-  } else if (preset === 'pantai') {
+  } else if (temaBentuk === 'alam' || preset === 'sawah' || preset === 'desa' || preset === 'hutan' || preset === 'pantai') {
     lapisanTengah = `
-      <rect x="0" y="${h * 0.62}" width="${w}" height="${h * 0.2}" fill="#0EA5E9" opacity="0.7" stroke="${garis}" stroke-width="2"/>
-      <circle cx="${w * 0.78}" cy="${h * 0.22}" r="34" fill="${aksen}" stroke="${garis}" stroke-width="2.5"/>
+      <circle cx="${w * 0.78}" cy="${h * 0.2}" r="28" fill="${aksenTema}" stroke="${garis}" stroke-width="2.4"/>
+      <path d="M0,${h * 0.64} Q${w * 0.28},${h * 0.44} ${w * 0.62},${h * 0.61} T${w},${h * 0.56} L${w},${h} L0,${h} Z" fill="${warnaBukit}" opacity="0.72" stroke="${garis}" stroke-width="2.2"/>
+      <path d="M0,${h * 0.72} Q${w * 0.5},${h * 0.59} ${w},${h * 0.72} L${w},${h} L0,${h} Z" fill="${aksenTema}" opacity="0.45" stroke="${garis}" stroke-width="2"/>
     `;
-  } else if (preset === 'luar-angkasa') {
-    lapisanTengah = `
-      <rect x="0" y="0" width="${w}" height="${h}" fill="#0F172A"/>
-      <circle cx="${w * 0.22}" cy="${h * 0.24}" r="26" fill="${palet.utama}" stroke="#F8FAFC" stroke-width="2"/>
-      <circle cx="${w * 0.78}" cy="${h * 0.16}" r="4" fill="#FDE047"/>
-      <circle cx="${w * 0.45}" cy="${h * 0.12}" r="3" fill="#FFFFFF"/>
-      <circle cx="${w * 0.64}" cy="${h * 0.34}" r="3" fill="#38BDF8"/>
+    lapisanDepan = `
+      <path d="M-8,${h * 0.78} Q${w * 0.5},${h * 0.73} ${w + 8},${h * 0.78} L${w + 8},${h} L-8,${h} Z" fill="${warnaBukit}" stroke="${garis}" stroke-width="2.8"/>
     `;
-  } else if (preset === 'kelas') {
+  } else if (temaBentuk === 'budaya') {
     lapisanTengah = `
-      <rect x="${w * 0.1}" y="${h * 0.22}" width="${w * 0.8}" height="${h * 0.36}" rx="8" fill="#1E3A2F" stroke="${garis}" stroke-width="3"/>
+      <circle cx="${w * 0.2}" cy="${h * 0.2}" r="24" fill="${aksenTema}" stroke="${garis}" stroke-width="2.2"/>
+      <path d="M${w * 0.18},${h * 0.76} L${w * 0.28},${h * 0.44} L${w * 0.5},${h * 0.34} L${w * 0.72},${h * 0.44} L${w * 0.82},${h * 0.76} Z" fill="${warnaBukit}" stroke="${garis}" stroke-width="2.8" stroke-linejoin="round"/>
+      <rect x="${w * 0.39}" y="${h * 0.52}" width="${w * 0.22}" height="${h * 0.24}" rx="4" fill="${aksenTema}" stroke="${garis}" stroke-width="2.4"/>
+    `;
+    lapisanDepan = `
+      <rect x="-10" y="${h * 0.76}" width="${w + 20}" height="${h * 0.26}" fill="${bgBawah}" stroke="${garis}" stroke-width="3"/>
+    `;
+  } else if (temaBentuk === 'fantasi') {
+    lapisanTengah = `
+      <circle cx="${w * 0.74}" cy="${h * 0.22}" r="30" fill="${aksenTema}" opacity="0.9" stroke="${garis}" stroke-width="2.2"/>
+      <circle cx="${w * 0.22}" cy="${h * 0.14}" r="3.5" fill="#FDE047"/>
+      <circle cx="${w * 0.45}" cy="${h * 0.1}" r="2.8" fill="#FFFFFF"/>
+      <circle cx="${w * 0.58}" cy="${h * 0.28}" r="3" fill="#BAE6FD"/>
+      <path d="M0,${h * 0.68} Q${w * 0.35},${h * 0.52} ${w * 0.7},${h * 0.64} T${w},${h * 0.6} L${w},${h} L0,${h} Z" fill="${warnaBukit}" opacity="0.88" stroke="${garis}" stroke-width="2.4"/>
+    `;
+    lapisanDepan = `
+      <ellipse cx="${w * 0.5}" cy="${h * 0.88}" rx="${w * 0.65}" ry="${h * 0.16}" fill="${warnaBukit}" stroke="${garis}" stroke-width="2.8"/>
+    `;
+  } else if (temaBentuk === 'edukasi' || temaBentuk === 'interior') {
+    lapisanTengah = `
+      <rect x="${w * 0.08}" y="${h * 0.18}" width="${w * 0.84}" height="${h * 0.4}" rx="10" fill="${warnaBukit}" stroke="${garis}" stroke-width="3"/>
+      <rect x="${w * 0.12}" y="${h * 0.22}" width="${w * 0.76}" height="${h * 0.32}" rx="6" fill="${bgBawah}" opacity="0.85" stroke="${garis}" stroke-width="1.8"/>
+      <circle cx="${w * 0.82}" cy="${h * 0.28}" r="14" fill="${aksenTema}" stroke="${garis}" stroke-width="2"/>
+    `;
+    lapisanDepan = `
+      <rect x="-10" y="${h * 0.76}" width="${w + 20}" height="${h * 0.26}" fill="${bgBawah}" stroke="${garis}" stroke-width="3"/>
     `;
   } else {
     lapisanTengah = `
-      <rect x="${w * 0.12}" y="${h * 0.28}" width="${w * 0.76}" height="${h * 0.34}" rx="10" fill="${palet.permukaan}" stroke="${garis}" stroke-width="2.5" opacity="0.88"/>
-      <circle cx="${w * 0.8}" cy="${h * 0.2}" r="28" fill="${aksen}" stroke="${garis}" stroke-width="2.5"/>
+      <rect x="${w * 0.1}" y="${h * 0.22}" width="${w * 0.8}" height="${h * 0.38}" rx="14" fill="${bgBawah}" stroke="${garis}" stroke-width="2.5" opacity="0.9"/>
+      <circle cx="${w * 0.78}" cy="${h * 0.2}" r="26" fill="${aksenTema}" stroke="${garis}" stroke-width="2.5"/>
+    `;
+    lapisanDepan = `
+      <rect x="-10" y="${h * 0.78}" width="${w + 20}" height="${h * 0.25}" fill="${palet.permukaan}" stroke="${garis}" stroke-width="3"/>
     `;
   }
 
-  lapisanDepan = `
-    <rect x="-10" y="${h * 0.78}" width="${w + 20}" height="${h * 0.25}" fill="${palet.permukaan}" stroke="${garis}" stroke-width="3"/>
-  `;
-
   return `
-    <rect x="0" y="0" width="${w}" height="${h}" fill="${bg}"/>
-    <g transform="translate(${geserAwan.toFixed(1)}, 0)" opacity="0.65">
-      <ellipse cx="${w * 0.24}" cy="${h * 0.15}" rx="34" ry="14" fill="${palet.permukaan}" stroke="${garis}" stroke-width="1.8"/>
-      <ellipse cx="${w * 0.68}" cy="${h * 0.11}" rx="28" ry="12" fill="${palet.permukaan}" stroke="${garis}" stroke-width="1.8"/>
+    <defs>
+      <linearGradient id="${idGrad}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${bgAtas}"/>
+        <stop offset="100%" stop-color="${bgBawah}"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="${w}" height="${h}" fill="url(#${idGrad})"/>
+    <g transform="translate(${geserAwan.toFixed(1)}, 0)" opacity="0.55">
+      <ellipse cx="${w * 0.24}" cy="${h * 0.14}" rx="32" ry="12" fill="${palet.permukaan}" stroke="${garis}" stroke-width="1.6"/>
+      <ellipse cx="${w * 0.68}" cy="${h * 0.1}" rx="26" ry="11" fill="${palet.permukaan}" stroke="${garis}" stroke-width="1.6"/>
     </g>
     <g transform="translate(${geserTengah.toFixed(1)}, 0)">${lapisanTengah}</g>
     ${lapisanDepan}
@@ -187,31 +293,61 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
   const progres = Math.max(0, Math.min(1, waktuDalamScene / durasi));
   const modeRingan = opsi.modeRingan ?? bacaPengaturan('mode-ringan', false) === true;
   const idSuffix = opsi.idSuffix || 'kanvas';
+  const kurangiGerak = cekKurangiGerak(opsi);
 
   const filterDefs = buatDefsFilterGaya(gaya, modeRingan, idSuffix);
   const camTf = hitungTransformKamera(scene?.efekKamera || 'diam', progres, w, h);
 
-  // Sinkronisasi gerak mulut sederhana sepanjang durasi narasi
+  // Sinkronisasi gerak mulut 4 bentuk berdasarkan narasi & durasi
   const durNarasi = Number(scene?.audio?.durasiNarasi || durasi * 0.85);
-  const sedangBicara =
-    scene?.audio?.sumber !== 'senyap' && waktuDalamScene < durNarasi
-      ? Math.max(0, Math.sin(waktuDalamScene * 16) * 0.5 + 0.5)
-      : 0;
+  const aktifBicara = scene?.audio?.sumber !== 'senyap' && waktuDalamScene < durNarasi && Boolean((scene?.narasi || '').trim());
+  const sedangBicara = aktifBicara ? Math.max(0, Math.sin(waktuDalamScene * 16) * 0.5 + 0.5) : 0;
+  const bentukMulut = evaluasiBentukMulutLipSync(scene?.narasi || '', waktuDalamScene, durNarasi, aktifBicara);
 
   const daftarTokohProyek = proyek?.tokoh || [];
   const penempatan = Array.isArray(scene?.penempatan) ? scene.penempatan : [];
+  const presetAktif = scene?.latar?.preset || 'rumah';
+  const isKamarBelajar = presetAktif === 'kamar-belajar-malam';
+  const isKafeSantai = presetAktif === 'kafe-santai';
+  const isLatarModular = [
+    'kamar-belajar-malam',
+    'kafe-santai',
+    'kota-malam',
+    'taman-kota',
+    'kelas',
+    'ruang-kelas',
+    'luar-angkasa'
+  ].includes(presetAktif);
+  const petaSlot =
+    presetAktif === 'kafe-santai' ? SLOT_KARAKTER_KAFE
+      : presetAktif === 'kota-malam' ? SLOT_KARAKTER_KOTA
+        : presetAktif === 'taman-kota' ? SLOT_KARAKTER_TAMAN
+          : presetAktif === 'kelas' || presetAktif === 'ruang-kelas' ? SLOT_KARAKTER_KELAS
+            : presetAktif === 'luar-angkasa' ? SLOT_KARAKTER_ANGKASA
+              : SLOT_KARAKTER_KAMAR;
 
   const tokohLayers = penempatan
     .map((p, idx) => {
       const tokoh = daftarTokohProyek.find((t) => t.id === p.tokohId) || daftarTokohProyek[idx];
       if (!tokoh) return '';
-      let px = ((p.x ?? 50) / 100) * w;
-      let py = ((p.y ?? 64) / 100) * h;
-      const skala = p.skala || 1.3;
+      const slotCfg = p.slotKarakter && petaSlot[p.slotKarakter];
+      let px = ((slotCfg ? slotCfg.x : p.x ?? 45) / 100) * w;
+      let py = ((slotCfg ? slotCfg.y : p.y ?? (isLatarModular ? 66.5 : 64)) / 100) * h;
+      const skala = p.skala || (isLatarModular ? 1.8 : 1.4);
+
+      const evTl = evaluasiTimelineTokoh(p, waktuDalamScene, tokoh.kecepatanGerak || 1);
+      let hadapAktif = slotCfg && !p.hadapManual ? slotCfg.hadap : p.hadap || 'kanan';
+
+      // Interaksi otomatis: saat mengetik di Kamar Belajar, tokoh mendekat ke meja/laptop
+      if (isKamarBelajar && evTl.aksi === 'mengetik' && !p.posisiManual) {
+        px = w * 0.62;
+        py = h * 0.64;
+        hadapAktif = 'kanan';
+      }
 
       // Animasi masuk 0.45 detik pertama
       let op = 1;
-      if (waktuDalamScene < 0.45 && !opsi.tanpaMasuk) {
+      if (waktuDalamScene < 0.45 && !opsi.tanpaMasuk && !kurangiGerak) {
         const f = waktuDalamScene / 0.45;
         if (p.masuk === 'geser') px -= (1 - f) * 90;
         else if (p.masuk === 'jatuh') py -= (1 - f) * 110;
@@ -219,14 +355,27 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
         else if (p.masuk === 'loncat') py -= Math.sin((1 - f) * Math.PI) * 55;
       }
 
+      const helmAstronot =
+        typeof p.helmAstronot === 'boolean'
+          ? p.helmAstronot
+          : presetAktif === 'luar-angkasa' && scene?.latar?.helmAstronot !== false;
+
       const konten = renderTokohSvg(tokoh, {
-        waktu: waktuDalamScene,
-        pose: p.pose || 'berdiri',
-        aksi: p.aksi || 'idle',
-        ekspresi: p.ekspresi || tokoh.ekspresiDefault,
+        waktu: evTl.waktuLokal,
+        pose: evTl.pose,
+        aksi: evTl.aksi,
+        ekspresi: evTl.ekspresi,
+        kecepatan: evTl.kecepatan,
+        propertiTangan: evTl.propertiTangan,
+        tween: evTl.tween || null,
         bicara: idx === 0 ? sedangBicara : 0,
-        hadap: p.hadap || 'kanan',
-        gaya
+        bentukMulut: idx === 0 ? bentukMulut : 'tutup',
+        hadap: hadapAktif,
+        gaya,
+        kurangiGerak,
+        tebalTarget: isLatarModular ? 3.5 : 0,
+        skalaPenempatan: skala,
+        helmAstronot
       });
 
       return `<g data-penempatan-idx="${idx}" opacity="${op.toFixed(2)}" transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) scale(${skala})">${konten}</g>`;
@@ -283,17 +432,38 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
       ? `<rect x="0" y="0" width="${w}" height="${h}" filter="url(#gaya-grain-${idSuffix})" opacity="0.35" pointer-events="none"/>`
       : '';
 
+  const transisiCss = !modeRingan
+    ? `<style>[data-latar-kamar] *, [data-bagian]{transition:fill 1s ease, opacity 0.25s ease;} @media (prefers-reduced-motion: reduce){[data-latar-kamar] *, [data-bagian]{transition:none !important;}}</style>`
+    : '';
+
+  const presetMetaAktif = ambilPresetLatar(presetAktif);
+  const gerakIdAktif = scene?.latar?.gerakLatar
+    || (!isLatarModular && presetAktif !== 'halaman-setelah-hujan' && presetMetaAktif?.id === presetAktif ? presetMetaAktif.gerakDefault : 'tidak-ada');
+  const gerakLatarLayer = renderGerakLatarSvg(
+    { ...(scene?.latar || {}), gerakLatar: gerakIdAktif },
+    { w, h, waktu: waktuDalamScene, kurangiGerak, warnaGaris: gaya?.palet?.garis }
+  );
+
+  const isiPanggung = kontenInti
+    ? kontenInti
+    : isLatarModular
+      ? `<g transform="${camTf}" ${filterAttr}>
+          ${gambarLatarParallax(scene?.latar, gaya, w, h, waktuDalamScene, scene, { ...opsi, kurangiGerak, lapisanKamar: 'latar' })}
+          ${tokohLayers}
+          ${gambarLatarParallax(scene?.latar, gaya, w, h, waktuDalamScene, scene, { ...opsi, kurangiGerak, lapisanKamar: 'depan' })}
+          ${gerakLatarLayer}
+        </g>`
+      : `<g transform="${camTf}" ${filterAttr}>
+          ${gambarLatarParallax(scene?.latar, gaya, w, h, waktuDalamScene, scene, { ...opsi, kurangiGerak })}
+          ${tokohLayers}
+          ${gerakLatarLayer}
+        </g>`;
+
   return `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%" role="img" aria-label="Pratinjau visual ${bersihkanTeksHtml(scene?.judul || 'adegan')}">
       <defs>${filterDefs}</defs>
-      ${
-        kontenInti
-          ? kontenInti
-          : `<g transform="${camTf}" ${filterAttr}>
-              ${gambarLatarParallax(scene?.latar, gaya, w, h, waktuDalamScene, scene)}
-              ${tokohLayers}
-            </g>`
-      }
+      ${transisiCss}
+      ${isiPanggung}
       ${teksLayarSvg}
       ${watermarkSvg}
       ${grainOverlay}
@@ -304,7 +474,28 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
 export function renderScene(scene, proyek, wadah, opsi = {}) {
   if (!wadah) return;
   const waktu = opsi.waktu || 0;
-  wadah.innerHTML = buatSvgStringScene(scene, proyek, waktu, opsi);
+  const svgBaru = buatSvgStringScene(scene, proyek, waktu, opsi);
+
+  if (opsi.transisiHalus && !cekKurangiGerak(opsi) && wadah.firstElementChild) {
+    const lama = wadah.firstElementChild.cloneNode(true);
+    const pembungkus = document.createElement('div');
+    pembungkus.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:1; transition:opacity 0.9s ease; z-index:2;';
+    pembungkus.appendChild(lama);
+    if (getComputedStyle(wadah).position === 'static') {
+      wadah.style.position = 'relative';
+    }
+    wadah.innerHTML = svgBaru;
+    wadah.appendChild(pembungkus);
+    requestAnimationFrame(() => {
+      pembungkus.style.opacity = '0';
+    });
+    setTimeout(() => {
+      if (pembungkus.parentNode === wadah) pembungkus.remove();
+    }, 950);
+    return;
+  }
+
+  wadah.innerHTML = svgBaru;
 }
 
 // Konversi SVG scene menjadi Canvas 2D untuk ekspor frame video & PNG

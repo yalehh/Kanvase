@@ -2,8 +2,12 @@
 import fs from 'fs';
 import path from 'path';
 
+import { PRESET_LATAR } from '../src/lib/latar/preset-latar.js';
+
 const jalur = path.resolve(process.cwd(), 'src/data/katalog-visual.json');
 const kv = JSON.parse(fs.readFileSync(jalur, 'utf8'));
+const templateJalur = path.resolve(process.cwd(), 'src/data/template.json');
+const daftarTemplate = JSON.parse(fs.readFileSync(templateJalur, 'utf8'));
 
 const SYARAT_MINIMAL = [
   ['efekGerak', 40, 'Efek Gerak (Foto Jadi Gerak)'],
@@ -21,8 +25,8 @@ const SYARAT_MINIMAL = [
   ['templateKarusel', 40, 'Template Karusel'],
   ['gayaKarusel', 30, 'Gaya Visual Karusel'],
   ['tataLetakSlide', 25, 'Tata Letak Per Slide'],
-  ['ikonStiker', 300, 'Pustaka Ikon & Stiker SVG'],
-  ['polaLatar', 80, 'Pustaka Latar & Pola'],
+  ['ikonStiker', 1000, 'Pustaka Ikon & Elemen SVG'],
+  ['polaLatar', 100, 'Pustaka Latar & Pola'],
   ['fontPustaka', 30, 'Pustaka Font'],
   ['paletWarna', 100, 'Palet Warna'],
   ['temaTautanBio', 20, 'Tema Tautan Bio']
@@ -54,6 +58,16 @@ for (const [kunci, min, label] of SYARAT_MINIMAL) {
   if (!lulus) gagal = true;
   console.log(`- ${label}: ${daftar.length} (min ${min}), ID ganda: ${ganda}, error render: ${errorRender} -> ${lulus ? 'LULUS' : 'GAGAL'}`);
 }
+
+const presetIds = new Set(PRESET_LATAR.map((p) => p.id));
+const presetOk = PRESET_LATAR.length >= 100 && presetIds.size === PRESET_LATAR.length;
+if (!presetOk) gagal = true;
+console.log(`- Preset Latar Studio: ${PRESET_LATAR.length} (min 100), unik: ${presetIds.size} -> ${presetOk ? 'LULUS' : 'GAGAL'}`);
+
+const tplIds = new Set(daftarTemplate.map((t) => t.id));
+const tplOk = daftarTemplate.length >= 1000 && tplIds.size === daftarTemplate.length;
+if (!tplOk) gagal = true;
+console.log(`- Template Proyek Video: ${daftarTemplate.length} (min 1000), unik: ${tplIds.size} -> ${tplOk ? 'LULUS' : 'GAGAL'}`);
 
 if (gagal) {
   console.error('STATUS: GAGAL - ada katalog di bawah syarat minimal atau rusak.');

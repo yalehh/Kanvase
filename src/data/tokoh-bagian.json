@@ -67,6 +67,8 @@
     { "id": "bangga", "nama": "Bangga", "mata": "kedip-sebelah", "mulut": "senyum-lebar", "alis": "tebal-tegas" },
     { "id": "takut", "nama": "Takut", "mata": "bulat-kaget", "mulut": "menguap", "alis": "miring-sedih" },
     { "id": "bingung", "nama": "Bingung", "mata": "mata-spiral", "mulut": "mulut-datar", "alis": "naik-sebelah" },
+    { "id": "semangat", "nama": "Semangat", "mata": "mata-bintang", "mulut": "tawa-terbuka", "alis": "tebal-tegas" },
+    { "id": "ngantuk", "nama": "Ngantuk", "mata": "setengah-mengantuk", "mulut": "menguap", "alis": "lurus-tenang" },
     { "id": "lelah", "nama": "Lelah", "mata": "lingkar-lelah", "mulut": "menguap", "alis": "lurus-tenang" },
     { "id": "jahil", "nama": "Jahil", "mata": "mata-melirik-kiri", "mulut": "seringai-jahil", "alis": "naik-sebelah" },
     { "id": "bicara", "nama": "Bicara", "mata": "oval-cerah", "mulut": "mulut-bicara", "alis": "lengkung-ramah" }

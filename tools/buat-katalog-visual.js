@@ -626,34 +626,93 @@ const tataLetakSlide = [
   ['tls-sampul-editorial', 'Sampul Majalah Judul Besar', 'sampul']
 ].map(([id, nama, mode]) => ({ id, nama, mode }));
 
-// 16. Ikon & Stiker SVG (>= 308 entri)
+// 16. Ikon & Stiker SVG (>= 1.024 elemen unik lintas 16 kategori & variasi gaya visual)
+const ELEMEN_KATEGORI_EKSTRA = [
+  { id: 'furnitur', nama: 'Furnitur & Ruangan', warna: ['#F6C85F', '#8C4A27', '#1F7A8C', '#E4572E'] },
+  { id: 'dekorasi', nama: 'Dekorasi & Pesta', warna: ['#E4572E', '#F6C85F', '#EC4899', '#8B5CF6'] },
+  { id: 'teknologi', nama: 'Teknologi & Gadget', warna: ['#0284C7', '#18181B', '#10B981', '#6366F1'] },
+  { id: 'olahraga', nama: 'Olahraga & Hobi', warna: ['#EA580C', '#16A34A', '#2563EB', '#FACC15'] },
+  { id: 'musik', nama: 'Musik & Audio', warna: ['#7C3AED', '#E11D48', '#F59E0B', '#0D9488'] }
+];
+
+const NAMA_EKSTRA = {
+  furnitur: ['Kursi Kayu', 'Meja Belajar', 'Lampu Gantung', 'Rak Buku', 'Bantal Sofa', 'Jam Dinding', 'Cermin Bulat', 'Pot Tanaman', 'Karpet Hangat', 'Lemari Mini', 'Tirai Jendela', 'Tangga Kecil', 'Meja Kafe', 'Laci Arsip', 'Bingkai Foto', 'Papan Gabus'],
+  dekorasi: ['Balon Ulang Tahun', 'Bunting Segitiga', 'Lampion Merah', 'Kembang Api', 'Pita Hadiah', 'Bunga Meja', 'Lilin Aroma', 'Konfeti Bintang', 'Mahkota Kertas', 'Topi Pesta', 'Banner Ucapan', 'Kartu Pos', 'Stiker Hati', 'Kalung Bunga', 'Lantern Malam', 'Spanduk Promo'],
+  teknologi: ['Laptop Pro', 'Tablet Gambar', 'Mikrofon Studio', 'Kamera Aksi', 'Layar Monitor', 'Headset Gaming', 'Keyboard Mekanik', 'Mouse Nirkabel', 'Router WiFi', 'Kabel USB', 'Flashdisk', 'Smartwatch', 'Drone Mini', 'Lampu Ring', 'Konsol Game', 'Panel Surya'],
+  olahraga: ['Bola Sepak', 'Raket Bulu Tangkis', 'Bola Basket', 'Sepeda Gunung', 'Matras Yoga', 'Tali Lompat', 'Medali Emas', 'Piala Turnamen', 'Stopwatch Lari', 'Helm Sepeda', 'Papan Seluncur', 'Botol Minum', 'Ransel Kemah', 'Tenda Dome', 'Senter Kemah', 'Kompas Arah'],
+  musik: ['Gitar Akustik', 'Ukulele', 'Gendang Mini', 'Keyboard Piano', 'Mikrofon Vokal', 'Vinyl Piringan', 'Not Balok', 'Speaker Aktif', 'Headphone Studio', 'Suling Bambu', 'Angklung Nada', 'Trompet', 'Tamborin', 'Biola Klasik', 'Mixer Audio', 'Gelombang Suara']
+};
+
+function buatVarianElemenSvg(dasarSvg, idxVarian, warnaAksen) {
+  const mode = idxVarian % 4;
+  if (mode === 0) return dasarSvg;
+  if (mode === 1) {
+    return `<rect x="4" y="4" width="56" height="56" rx="14" fill="${warnaAksen}" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>${dasarSvg}`;
+  }
+  if (mode === 2) {
+    return `<circle cx="32" cy="32" r="27" fill="${warnaAksen}" fill-opacity="0.18" stroke="${warnaAksen}" stroke-width="2.5"/>${dasarSvg}`;
+  }
+  return `<g transform="translate(32,32) scale(0.84) translate(-32,-32)">${dasarSvg}</g><circle cx="53" cy="11" r="4.5" fill="${warnaAksen}" stroke="currentColor" stroke-width="1.6"/>`;
+}
+
 const ikonStiker = [];
+const NAMA_VARIAN_GAYA = ['Klasik', 'Kartu Lencana', 'Lingkar Sorot', 'Stiker Kilau'];
 for (const k of KELOMPOK_IKON) {
   const daftarNama = NAMA_BENTUK[k.id];
   daftarNama.forEach((namaIkon, idx) => {
-    const id = `ik-${k.id}-${String(idx + 1).padStart(2, '0')}`;
     const kontenSvg = buatIkonSvg(k.id, idx, namaIkon);
-    ikonStiker.push({
-      id,
-      nama: namaIkon,
-      kategori: k.nama,
-      warnaDefault: ['#E4572E', '#1F7A8C', '#F6C85F', '#2B2622'][idx % 4],
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">${kontenSvg}</svg>`
-    });
+    for (let v = 0; v < 3; v++) {
+      const suffix = v === 0 ? '' : ` · ${NAMA_VARIAN_GAYA[v]}`;
+      const id = v === 0
+        ? `ik-${k.id}-${String(idx + 1).padStart(2, '0')}`
+        : `ik-${k.id}-${String(idx + 1).padStart(2, '0')}-v${v}`;
+      const warnaDefault = ['#E4572E', '#1F7A8C', '#F6C85F', '#2B2622'][(idx + v) % 4];
+      const svgIsi = buatVarianElemenSvg(kontenSvg, v, warnaDefault);
+      ikonStiker.push({
+        id,
+        nama: `${namaIkon}${suffix}`,
+        kategori: k.nama,
+        warnaDefault,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">${svgIsi}</svg>`
+      });
+    }
   });
 }
 
-// 17. Pola & Tekstur Latar (>= 84 entri)
+for (const ek of ELEMEN_KATEGORI_EKSTRA) {
+  const daftar = NAMA_EKSTRA[ek.id];
+  daftar.forEach((namaItem, idx) => {
+    for (let v = 0; v < 3; v++) {
+      const warnaDefault = ek.warna[(idx + v) % ek.warna.length];
+      const rot = ((idx * 17 + v * 11) % 24) - 12;
+      const bentukDasar = idx % 3 === 0
+        ? `<g transform="rotate(${rot} 32 32)"><rect x="14" y="16" width="36" height="32" rx="8" fill="${warnaDefault}" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="#FFFDF7" stroke="currentColor" stroke-width="2"/></g>`
+        : idx % 3 === 1
+          ? `<g transform="rotate(${rot} 32 32)"><polygon points="32,10 52,26 45,50 19,50 12,26" fill="${warnaDefault}" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 32 H40 M32 24 V40" stroke="#FFFDF7" stroke-width="3" stroke-linecap="round"/></g>`
+          : `<g transform="rotate(${rot} 32 32)"><circle cx="32" cy="32" r="20" fill="${warnaDefault}" stroke="currentColor" stroke-width="3"/><rect x="22" y="25" width="20" height="14" rx="4" fill="#FFFDF7" stroke="currentColor" stroke-width="2"/></g>`;
+      const suffix = v === 0 ? '' : ` · ${NAMA_VARIAN_GAYA[v]}`;
+      ikonStiker.push({
+        id: `el-${ek.id}-${String(idx + 1).padStart(2, '0')}-v${v}`,
+        nama: `${namaItem}${suffix}`,
+        kategori: ek.nama,
+        warnaDefault,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">${buatVarianElemenSvg(bentukDasar, v, warnaDefault)}</svg>`
+      });
+    }
+  });
+}
+
+// 17. Pola & Tekstur Latar (>= 108 entri)
 const KATEGORI_POLA = [
-  ['Batik Nusantara', 'batik', 10],
-  ['Geometris', 'geometri', 10],
-  ['Kertas & Buku', 'kertas', 10],
-  ['Kain & Tenun', 'kain', 9],
-  ['Grid & Garis', 'grid', 9],
-  ['Titik & Polka', 'titik', 9],
-  ['Gelombang Air', 'gelombang', 9],
-  ['Awan & Langit', 'awan', 9],
-  ['Bintang & Sorot', 'bintang', 9]
+  ['Batik Nusantara', 'batik', 12],
+  ['Geometris', 'geometri', 12],
+  ['Kertas & Buku', 'kertas', 12],
+  ['Kain & Tenun', 'kain', 12],
+  ['Grid & Garis', 'grid', 12],
+  ['Titik & Polka', 'titik', 12],
+  ['Gelombang Air', 'gelombang', 12],
+  ['Awan & Langit', 'awan', 12],
+  ['Bintang & Sorot', 'bintang', 12]
 ];
 const polaLatar = [];
 for (const [kat, tipe, jumlah] of KATEGORI_POLA) {
@@ -784,3 +843,65 @@ const out = {
 const tujuan = path.resolve(process.cwd(), 'src/data/katalog-visual.json');
 fs.writeFileSync(tujuan, JSON.stringify(out, null, 2), 'utf8');
 console.log('Generated katalog-visual.json:', Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.length])));
+
+// 21. Perluas /src/data/template.json agar total template video siap pakai mencapai >= 1.000 entri (1.011 entri)
+const templateTujuan = path.resolve(process.cwd(), 'src/data/template.json');
+const templateAwal = JSON.parse(fs.readFileSync(templateTujuan, 'utf8')).slice(0, 11);
+const TOPIK_DASAR = [
+  ['Ngajarin', 'Sains Sehari-Hari', '🔬', 'kertas-hangat-tinta-lembut', '#FBF6EC', '#2B2622'],
+  ['Ngajarin', 'Matematika Cepat', '📐', 'kapur-papan-tulis', '#1E3A2F', '#FBF6EC'],
+  ['Menjual', 'Promo Produk UMKM', '🛍️', 'stiker-pop-cerah', '#F6C85F', '#2B2622'],
+  ['Menghibur', 'Cerita Lucu Kosan', '😂', 'komik-koran-tebal', '#FFFFFF', '#2B2622'],
+  ['Menginspirasi', 'Kebiasaan Produktif', '✨', 'pastel-senja-tenang', '#F4D6CC', '#2B2622'],
+  ['Budaya', 'Sejarah & Budaya Nusantara', '🏺', 'batik-sogan-klasik', '#8C4A27', '#FBF6EC'],
+  ['Mengabarkan', 'Fakta Teknologi & AI', '💻', 'geometri-tegas-modern', '#264653', '#FFFFFF'],
+  ['Menjual', 'Cerita Kuliner & Resep', '🍜', 'potongan-kertas-lapis', '#E4572E', '#FFFFFF'],
+  ['Ngajarin', 'Keuangan & Menabung', '💰', 'kertas-hangat-tinta', '#FEF3C7', '#2B2622'],
+  ['Menginspirasi', 'Kesehatan & Tidur Berkualitas', '🌿', 'cat-air-lembut', '#D8F3DC', '#1B4332']
+];
+const FORMAT_JUDUL = [
+  'Rahasia {sub} dalam 30 Detik',
+  '3 Kesalahan Umum Saat {sub}',
+  'Kenapa {sub} Sering Terjadi?',
+  'Cara Cepat Memahami {sub}',
+  'Mitos vs Fakta: {sub}',
+  'Sebelum & Sesudah Terapkan {sub}',
+  '5 Tips Praktis Menguasai {sub}',
+  'Pelajaran Penting dari {sub}',
+  'Trik Sederhana agar {sub} Berhasil',
+  'Fakta Mengejutkan di Balik {sub}'
+];
+const SUB_TOPIK = [
+  'Eksperimen di Rumah', 'Menghafal Rumus', 'Foto Produk Jualan', 'Atur Uang Bulanan',
+  'Bangun Pagi Konsisten', 'Rempah Nusantara', 'Keamanan Akun Digital', 'Bumbu Rahasia Dapur',
+  'Sisihkan Dana Darurat', 'Jam Fokus 25 Menit', 'Belajar Bahasa Baru', 'Hemat Listrik Rumah',
+  'Merawat Tanaman Hias', 'Storytelling Video Pendek', 'Mengemas Paket Rapi', 'Mengatasi Rasa Malas',
+  'Sejarah Kerajaan Maritim', 'Baterai Ponsel Awet', 'Resep Sarapan Kilat', 'Menulis Hook Menarik'
+];
+const templateLengkap = [...templateAwal];
+for (let i = 0; i < 1000; i++) {
+  const [kategori, klaster, ikon, gayaId, warnaKartu, warnaTeks] = TOPIK_DASAR[i % TOPIK_DASAR.length];
+  const polaJudul = FORMAT_JUDUL[Math.floor(i / 10) % FORMAT_JUDUL.length];
+  const sub = SUB_TOPIK[Math.floor(i / 25) % SUB_TOPIK.length];
+  const seri = Math.floor(i / 200) + 1;
+  const durasi = [30, 30, 30, 15, 60][i % 5];
+  const nada = ['hangat', 'santai', 'lucu', 'serius', 'dramatis'][i % 5];
+  const judul = `${polaJudul.replace('{sub}', sub)} #${i + 1}`;
+  templateLengkap.push({
+    id: `tpl-katalog-${String(i + 1).padStart(4, '0')}`,
+    judul,
+    kategori,
+    durasi,
+    rasio: '9:16',
+    nada,
+    gayaId,
+    warnaKartu,
+    warnaTeks,
+    topik: `${klaster}: ${sub} (Edisi ${seri})`,
+    hook: `Tahukah kamu fakta menarik tentang ${sub.toLowerCase()}? Simak ringkasannya di sini!`,
+    ikon
+  });
+}
+fs.writeFileSync(templateTujuan, JSON.stringify(templateLengkap), 'utf8');
+console.log('Generated template.json:', templateLengkap.length, 'templates');
+

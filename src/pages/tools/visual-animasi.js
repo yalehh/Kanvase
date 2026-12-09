@@ -3,13 +3,114 @@ import { ambilDataSinkron } from '../../lib/data-loader.js';
 import { bungkusSvgTokohMandiri } from '../../lib/tokoh/rig.js';
 import { acakResep, buatResepBaku, buatWarnaBaku, buatAltTextTokoh } from '../../lib/tokoh/resep.js';
 import { POSE_LIST } from '../../lib/pose.js';
-import { PRESET_LATAR, renderScene } from '../../lib/renderer.js';
+import { PRESET_LATAR, renderScene, ambilPresetLatar } from '../../lib/renderer.js';
+import { renderOpsiPresetLatarGrouped } from '../../lib/latar/preset-latar.js';
+import { PUSTAKA_GERAK_LATAR } from '../../lib/latar/gerak-latar.js';
 import { renderGaleriGaya } from '../galeri-gaya.js';
 import { buatLembarKarakterPng } from '../../lib/ekspor/mesin.js';
 import { daftarProyek, simpanProyek, buatId } from '../../lib/proyek.js';
 import { simpanSatu, bacaPengaturan, tulisPengaturan } from '../../lib/storage.js';
 import { bukaModal } from '../../components/modal.js';
 import { tampilkanToast } from '../../components/toast.js';
+import { buatTokohBeruangTosca, buatTimelineContohKamarBelajar } from '../../lib/tokoh/animasi-aksi.js';
+import { normalisasiKonfigKamarBelajar, SLOT_KARAKTER_KAMAR } from '../../lib/latar/kamar-belajar/index.js';
+import { normalisasiKonfigKafeSantai, SLOT_KARAKTER_KAFE } from '../../lib/latar/kafe-santai/index.js';
+import { buatEditorKamarBelajar } from '../../components/editor-kamar-belajar.js';
+import { buatEditorKafeSantai } from '../../components/editor-kafe-santai.js';
+import { buatEditorLatarModular, ambilSpecLatarBaru } from '../../components/editor-latar-modular.js';
+import { buatEditorAksiKarakter } from '../../components/editor-aksi-karakter.js';
+
+export function buatOpsiProyekDariPembuatLatar({
+  preset = 'kamar-belajar-malam',
+  latarDipakai,
+  penempatanDemo = {},
+  tokohUtama,
+  teksNarasiDemo = 'Ayo ikuti cerita seru kita selama tiga puluh detik ke depan!',
+  isKafe = false,
+  specBaru = null
+} = {}) {
+  const tk = tokohUtama || buatTokohBeruangTosca();
+  const presetMeta = ambilPresetLatar(preset);
+  const judulProyek = isKafe
+    ? 'Santai di Kafe Bersama Kiko'
+    : specBaru
+      ? specBaru.judulProyek
+      : preset === 'kamar-belajar-malam'
+        ? 'Belajar Malam Bersama Kiko'
+        : `${presetMeta?.nama || 'Cerita Seru'} Bersama Kiko`;
+
+  const latarSalin = structuredClone(
+    latarDipakai || {
+      preset,
+      warnaUtama: presetMeta?.warnaUtama || '#FBF6EC',
+      warnaAksen: presetMeta?.warnaAksen || '#F6C85F',
+      gerakLatar: presetMeta?.gerakDefault || 'tidak-ada'
+    }
+  );
+
+  // Tepat 5 adegan berdurasi [5, 7, 7, 6, 5] = 30 detik penuh
+  const adeganSpec = [
+    {
+      judul: isKafe ? 'Sapaan Kafe' : 'Pembuka',
+      durasi: 5,
+      narasi: teksNarasiDemo,
+      aksi: penempatanDemo.aksi || 'melambai',
+      ekspresi: 'senang'
+    },
+    {
+      judul: 'Masalah & Rasa Penasaran',
+      durasi: 7,
+      narasi: 'Pernahkah kamu bertanya bagaimana semuanya bekerja dengan sangat teratur setiap hari?',
+      aksi: 'berpikir',
+      ekspresi: 'bingung'
+    },
+    {
+      judul: isKafe ? 'Menu Spesial' : 'Fokus 25 Menit',
+      durasi: 7,
+      narasi: isKafe
+        ? 'Nikmati kopi susu hangat dan croissant renyah sambil menyusun ide cerita baru!'
+        : 'Bagi waktu belajarmu jadi dua puluh lima menit fokus penuh dan lima menit istirahat!',
+      aksi: 'menunjuk',
+      ekspresi: 'semangat'
+    },
+    {
+      judul: 'Contoh Praktis',
+      durasi: 6,
+      narasi: 'Mulai dari langkah kecil paling mudah agar kebiasaan baikmu bertahan lebih lama.',
+      aksi: 'mengangguk',
+      ekspresi: 'senang'
+    },
+    {
+      judul: 'Penutup',
+      durasi: 5,
+      narasi: isKafe ? 'Sampai jumpa di kafe besok malam!' : 'Ayo coba hari ini dan simpan videonya untuk pengingat!',
+      aksi: 'lompat',
+      ekspresi: 'bangga'
+    }
+  ];
+
+  return {
+    judul: judulProyek,
+    pengaturan: { durasi: 30, rasio: '9:16', tujuan: 'Ngajarin', nada: 'hangat' },
+    tokoh: [tk],
+    scenes: adeganSpec.map((item, idx) => ({
+      id: buatId('scn'),
+      urutan: idx + 1,
+      judul: item.judul,
+      durasi: item.durasi,
+      narasi: item.narasi,
+      latar: structuredClone(latarSalin),
+      penempatan: [
+        {
+          ...structuredClone(penempatanDemo),
+          tokohId: tk.id,
+          aksi: item.aksi,
+          ekspresi: item.ekspresi
+        }
+      ]
+    }))
+  };
+}
 
 async function pakaiTokohDiProyek(tokoh) {
   const proyekList = await daftarProyek();
@@ -392,43 +493,349 @@ export function renderToolVisual(kontainer, toolId) {
     return;
   }
 
-  // Pembuat Latar
-  let preset = 'sawah';
+  // Pembuat Latar (mendukung penuh semua latar modular 9:16 + Karakter Beruang Tosca + Aksi & Timeline)
+  let preset = 'kamar-belajar-malam';
   let wUtama = '#FBF6EC';
   let wAksen = '#F6C85F';
-  kontainer.innerHTML = `
-    <div class="grid-2">
-      <div class="kartu" style="display:flex; flex-direction:column; gap:0.8rem;">
-        <h3>Pembuat Latar Berlapis</h3>
-        <select id="pl-preset" class="select">
-          ${PRESET_LATAR.map((l) => `<option value="${l.id}" ${l.id === preset ? 'selected' : ''}>${l.nama}</option>`).join('')}
-        </select>
-        <div style="display:flex; gap:1rem;">
-          <label style="font-size:0.85rem; font-weight:700;">Warna Langit <input type="color" id="pl-w1" value="${wUtama}" /></label>
-          <label style="font-size:0.85rem; font-weight:700;">Warna Aksen <input type="color" id="pl-w2" value="${wAksen}" /></label>
-        </div>
-        <button type="button" class="btn btn-utama" id="pl-terapkan">Terapkan ke Proyek Terbaru</button>
-      </div>
-      <div class="kartu" id="pl-preview" style="max-width:280px; aspect-ratio:9/16; padding:0; overflow:hidden;"></div>
-    </div>
-  `;
-  const gambarLatar = () => {
-    renderScene(
-      { durasi: 5, latar: { preset, warnaUtama: wUtama, warnaAksen: wAksen }, penempatan: [] },
-      { pengaturan: { rasio: '9:16' }, tokoh: [] },
-      kontainer.querySelector('#pl-preview'),
-      { waktu: 0.5 }
-    );
+  let gerakLatarId = 'tidak-ada';
+  let gerakKecepatan = 1;
+  let latarKamar = normalisasiKonfigKamarBelajar();
+  let latarKafe = normalisasiKonfigKafeSantai();
+  const stateLatarBaru = {};
+  const ambilAtauBuatLatarBaru = (pId) => {
+    const spec = ambilSpecLatarBaru(pId);
+    if (!spec) return null;
+    if (!stateLatarBaru[spec.id]) stateLatarBaru[spec.id] = spec.normalisasi();
+    return stateLatarBaru[spec.id];
   };
-  kontainer.querySelector('#pl-preset').addEventListener('change', (e) => { preset = e.target.value; gambarLatar(); });
-  kontainer.querySelector('#pl-w1').addEventListener('input', (e) => { wUtama = e.target.value; gambarLatar(); });
-  kontainer.querySelector('#pl-w2').addEventListener('input', (e) => { wAksen = e.target.value; gambarLatar(); });
-  kontainer.querySelector('#pl-terapkan').addEventListener('click', async () => {
-    const list = await daftarProyek();
-    if (!list[0]) return tampilkanToast('Belum ada proyek tersimpan.');
-    for (const s of list[0].scenes) s.latar = { preset, warnaUtama: wUtama, warnaAksen: wAksen, pola: 'halus' };
-    await simpanProyek(list[0]);
-    tampilkanToast(`Latar diterapkan ke "${list[0].judul}"!`, 'sukses');
-  });
-  gambarLatar();
+  const tokohUtama = buatTokohBeruangTosca();
+  let penempatanDemo = {
+    tokohId: tokohUtama.id,
+    x: SLOT_KARAKTER_KAMAR.tengah.x,
+    y: SLOT_KARAKTER_KAMAR.tengah.y,
+    slotKarakter: 'tengah',
+    skala: 1.8,
+    hadap: SLOT_KARAKTER_KAMAR.tengah.hadap,
+    pose: 'berdiri',
+    ekspresi: 'senang',
+    aksi: 'melambai',
+    propertiTangan: 'tidak-ada',
+    timelineAksi: buatTimelineContohKamarBelajar()
+  };
+  let tampilkanTokohDemo = true;
+  let teksNarasiDemo = 'Ayo belajar fokus dua puluh lima menit di kamar malam ini!';
+  let waktuDemo = 0.5;
+  let sedangPutarDemo = false;
+  let rafDemo = null;
+  let lastTs = 0;
+
+  const stopDemo = () => {
+    sedangPutarDemo = false;
+    if (rafDemo) cancelAnimationFrame(rafDemo);
+    rafDemo = null;
+  };
+
+  const renderPembuatLatar = () => {
+    stopDemo();
+    const isKamar = preset === 'kamar-belajar-malam';
+    const isKafe = preset === 'kafe-santai';
+    const specBaru = ambilSpecLatarBaru(preset);
+    const presetMeta = ambilPresetLatar(preset);
+    const isModular = isKamar || isKafe || Boolean(specBaru);
+    const judulLatar = isKamar
+      ? 'Kamar Belajar (9:16)'
+      : isKafe
+        ? 'Kafe Santai (9:16)'
+        : specBaru
+          ? specBaru.judulPanggung
+          : `${presetMeta?.nama || 'Pratinjau Latar'} (9:16)`;
+    const labelTombolBuat = isKafe
+      ? '☕ Buat Proyek Kafe (30s)'
+      : specBaru
+        ? specBaru.tombolProyek
+        : isKamar
+          ? '🎬 Buat Proyek Kamar (30s)'
+          : `🎬 Buat Proyek ${presetMeta?.nama?.split(' ').slice(0, 2).join(' ') || 'Latar'} (30s)`;
+
+    kontainer.innerHTML = `
+      <div class="studio-3-kolom" style="align-items:start;">
+        <section class="kartu" style="display:flex; flex-direction:column; gap:0.8rem;">
+          <h3>Studio Pembuat Latar</h3>
+          <div class="bidang">
+            <label class="label-bidang">Preset Latar (${PRESET_LATAR.length} pilihan)</label>
+            <select id="pl-preset" class="select">
+              ${renderOpsiPresetLatarGrouped(preset)}
+            </select>
+          </div>
+
+          <div style="padding:0.55rem; border:2px solid var(--warna-garis); border-radius:10px; background:var(--warna-permukaan-2); display:flex; flex-direction:column; gap:0.45rem;">
+            <label class="label-bidang" for="pl-gerak-latar">🌬️ Pustaka Gerak Latar (Real-Time Loop)</label>
+            <select id="pl-gerak-latar" class="select">
+              ${PUSTAKA_GERAK_LATAR.map((g) => `<option value="${g.id}" ${g.id === gerakLatarId ? 'selected' : ''}>${g.ikon} ${g.nama}</option>`).join('')}
+            </select>
+            <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:700;">
+              <span>Kecepatan Gerak (<span id="pl-gerak-kec-lbl">${gerakKecepatan.toFixed(1)}</span>x)</span>
+              <input type="range" id="pl-gerak-kec" min="0.5" max="2" step="0.1" value="${gerakKecepatan}" style="width:115px;" />
+            </label>
+          </div>
+
+          ${
+            isModular
+              ? `<div id="pl-editor-kamar"></div>`
+              : `<div style="display:flex; gap:1rem;">
+                  <label style="font-size:0.85rem; font-weight:700;">Warna Langit <input type="color" id="pl-w1" value="${wUtama}" /></label>
+                  <label style="font-size:0.85rem; font-weight:700;">Warna Aksen <input type="color" id="pl-w2" value="${wAksen}" /></label>
+                </div>`
+          }
+
+          <div style="display:flex; flex-direction:column; gap:0.45rem; padding-top:0.5rem; border-top:1px solid var(--warna-garis-halus);">
+            <button type="button" class="btn btn-utama" id="pl-buat-proyek" style="white-space:normal; text-align:center; line-height:1.25;">${labelTombolBuat}</button>
+            <button type="button" class="btn btn-sekunder" id="pl-terapkan" style="white-space:normal; text-align:center; line-height:1.25;">Terapkan ke Proyek Terbaru</button>
+          </div>
+        </section>
+
+        <section class="kanvas-bungkus">
+          <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong>${judulLatar}</strong>
+            <label style="font-size:0.78rem; font-weight:700; display:inline-flex; gap:0.3rem; align-items:center;">
+              <input type="checkbox" id="pl-tampil-tokoh" ${tampilkanTokohDemo ? 'checked' : ''} /> 🐻 Kiko (Beruang Tosca)
+            </label>
+          </div>
+          <div class="panggung-svg-bingkai" data-rasio="9:16" style="aspect-ratio:9/16;">
+            <div id="pl-preview" style="width:100%; height:100%; cursor:${isModular ? 'grab' : 'default'};"></div>
+          </div>
+          <div style="width:100%; display:flex; align-items:center; gap:0.45rem;">
+            <button type="button" class="btn btn-utama btn-kecil" id="pl-btn-putar">▶ Putar</button>
+            <input type="range" id="pl-slider-waktu" min="0" max="6" step="0.05" value="${waktuDemo}" style="flex:1;" />
+            <span class="mono" id="pl-label-waktu" style="font-size:0.76rem;">${waktuDemo.toFixed(1)}s</span>
+          </div>
+        </section>
+
+        <section class="kartu" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <strong>🎭 Uji Karakter & Aksi</strong>
+          <div class="bidang">
+            <label class="label-bidang">Teks Narasi (Uji Lip-Sync)</label>
+            <input id="pl-narasi" class="input" value="${teksNarasiDemo}" />
+          </div>
+          <div id="pl-editor-aksi"></div>
+        </section>
+      </div>
+    `;
+
+    const previewEl = kontainer.querySelector('#pl-preview');
+    const slider = kontainer.querySelector('#pl-slider-waktu');
+    const lbl = kontainer.querySelector('#pl-label-waktu');
+    const btnPutar = kontainer.querySelector('#pl-btn-putar');
+
+    const buatKonfigLatarAktif = () => {
+      const dasar = isKamar
+        ? structuredClone(latarKamar)
+        : isKafe
+          ? structuredClone(latarKafe)
+          : specBaru
+            ? structuredClone(ambilAtauBuatLatarBaru(preset))
+            : { preset, warnaUtama: wUtama, warnaAksen: wAksen, pola: 'halus' };
+      dasar.gerakLatar = gerakLatarId;
+      dasar.gerakKecepatan = gerakKecepatan;
+      return dasar;
+    };
+
+    const gambarLatar = (opsiRender = {}) => {
+      const latarAktif = buatKonfigLatarAktif();
+      const sceneDemo = {
+        durasi: 6,
+        narasi: teksNarasiDemo,
+        audio: { sumber: 'tts', durasiNarasi: 5.2 },
+        latar: latarAktif,
+        penempatan: tampilkanTokohDemo ? [penempatanDemo] : []
+      };
+      renderScene(
+        sceneDemo,
+        { pengaturan: { rasio: '9:16' }, tokoh: [tokohUtama] },
+        previewEl,
+        { waktu: waktuDemo, idSuffix: 'pl', transisiHalus: Boolean(opsiRender?.transisiHalus) }
+      );
+      slider.value = String(Math.min(6, waktuDemo));
+      lbl.textContent = `${waktuDemo.toFixed(1)}s`;
+    };
+
+    let editorKamarRef = null;
+    if (isModular) {
+      const slotMap = isKafe ? SLOT_KARAKTER_KAFE : specBaru ? specBaru.slotMap : SLOT_KARAKTER_KAMAR;
+      if (specBaru) {
+        editorKamarRef = buatEditorLatarModular({
+          presetId: preset,
+          getLatar: () => ambilAtauBuatLatarBaru(preset),
+          setLatar: (next) => {
+            stateLatarBaru[specBaru.id] = next;
+          },
+          getSlotKarakter: () => penempatanDemo.slotKarakter || 'tengah',
+          setSlotKarakter: (slotId) => {
+            if (slotMap[slotId]) {
+              penempatanDemo.slotKarakter = slotId;
+              penempatanDemo.x = slotMap[slotId].x;
+              penempatanDemo.y = slotMap[slotId].y;
+              penempatanDemo.hadap = slotMap[slotId].hadap;
+            }
+          },
+          onPerubahan: gambarLatar
+        });
+      } else {
+        const buatEditor = isKafe ? buatEditorKafeSantai : buatEditorKamarBelajar;
+        editorKamarRef = buatEditor({
+          getLatar: () => (isKafe ? latarKafe : latarKamar),
+          setLatar: (next) => {
+            if (isKafe) latarKafe = next;
+            else latarKamar = next;
+          },
+          getSlotKarakter: () => penempatanDemo.slotKarakter || 'tengah',
+          setSlotKarakter: (slotId) => {
+            if (slotMap[slotId]) {
+              penempatanDemo.slotKarakter = slotId;
+              penempatanDemo.x = slotMap[slotId].x;
+              penempatanDemo.y = slotMap[slotId].y;
+              penempatanDemo.hadap = slotMap[slotId].hadap;
+            }
+          },
+          onPerubahan: gambarLatar
+        });
+      }
+      kontainer.querySelector('#pl-editor-kamar').appendChild(editorKamarRef.elemen);
+
+      // Drag properti langsung di panggung 9:16
+      previewEl.addEventListener('mousedown', (e) => {
+        const attrSelector = isKafe ? '[data-kafe-prop]' : specBaru ? `[${specBaru.attrProp}]` : '[data-kamar-prop]';
+        const propG = e.target.closest?.(attrSelector);
+        if (!propG) return;
+        const propId = isKafe
+          ? propG.dataset.kafeProp
+          : specBaru
+            ? propG.dataset[specBaru.datasetKey]
+            : propG.dataset.kamarProp;
+        const terkunci = specBaru ? specBaru.propTerkunci : ['wallpaper', 'dindingBata', 'lantai', 'lantaiKotak', 'vignette'];
+        if (terkunci.includes(propId)) return;
+        const aktifLatar = isKafe ? latarKafe : specBaru ? ambilAtauBuatLatarBaru(preset) : latarKamar;
+        const ps = aktifLatar.properti[propId];
+        if (!ps) return;
+        editorKamarRef?.setPropertiAktif(propId);
+        const sx = e.clientX;
+        const sy = e.clientY;
+        const bdx = ps.dx || 0;
+        const bdy = ps.dy || 0;
+        const rect = previewEl.getBoundingClientRect();
+        const onMove = (ev) => {
+          ps.dx = Math.round(bdx + ((ev.clientX - sx) / rect.width) * 360);
+          ps.dy = Math.round(bdy + ((ev.clientY - sy) / rect.height) * 640);
+          gambarLatar();
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          editorKamarRef?.segarkan();
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    } else {
+      kontainer.querySelector('#pl-w1').addEventListener('input', (e) => { wUtama = e.target.value; gambarLatar(); });
+      kontainer.querySelector('#pl-w2').addEventListener('input', (e) => { wAksen = e.target.value; gambarLatar(); });
+    }
+
+    const editorAksi = buatEditorAksiKarakter({
+      getPenempatan: () => penempatanDemo,
+      getDurasiScene: () => 6,
+      getWaktuSekarang: () => waktuDemo,
+      onPerubahan: gambarLatar
+    });
+    kontainer.querySelector('#pl-editor-aksi').appendChild(editorAksi.elemen);
+
+    kontainer.querySelector('#pl-preset').addEventListener('change', (e) => {
+      preset = e.target.value;
+      const metaBaru = ambilPresetLatar(preset);
+      if (metaBaru) {
+        wUtama = metaBaru.warnaUtama || wUtama;
+        wAksen = metaBaru.warnaAksen || wAksen;
+        gerakLatarId = metaBaru.gerakDefault || 'tidak-ada';
+      }
+      renderPembuatLatar();
+    });
+    kontainer.querySelector('#pl-gerak-latar').addEventListener('change', (e) => {
+      gerakLatarId = e.target.value;
+      gambarLatar();
+    });
+    kontainer.querySelector('#pl-gerak-kec').addEventListener('input', (e) => {
+      gerakKecepatan = Number(e.target.value);
+      const lblKec = kontainer.querySelector('#pl-gerak-kec-lbl');
+      if (lblKec) lblKec.textContent = gerakKecepatan.toFixed(1);
+      gambarLatar();
+    });
+    kontainer.querySelector('#pl-tampil-tokoh').addEventListener('change', (e) => {
+      tampilkanTokohDemo = e.target.checked;
+      gambarLatar();
+    });
+    kontainer.querySelector('#pl-narasi').addEventListener('input', (e) => {
+      teksNarasiDemo = e.target.value;
+      gambarLatar();
+    });
+
+    btnPutar.addEventListener('click', () => {
+      if (sedangPutarDemo) {
+        stopDemo();
+        btnPutar.textContent = '▶ Putar';
+        return;
+      }
+      sedangPutarDemo = true;
+      btnPutar.textContent = '⏸ Jeda';
+      lastTs = performance.now();
+      const loop = (now) => {
+        if (!sedangPutarDemo) return;
+        const dt = Math.min(0.08, (now - lastTs) / 1000);
+        lastTs = now;
+        waktuDemo = (waktuDemo + dt) % 6;
+        gambarLatar();
+        rafDemo = requestAnimationFrame(loop);
+      };
+      rafDemo = requestAnimationFrame(loop);
+    });
+    slider.addEventListener('input', () => {
+      stopDemo();
+      btnPutar.textContent = '▶ Putar';
+      waktuDemo = Number(slider.value);
+      gambarLatar();
+    });
+
+    kontainer.querySelector('#pl-terapkan').addEventListener('click', async () => {
+      const list = await daftarProyek();
+      if (!list[0]) return tampilkanToast('Belum ada proyek tersimpan.');
+      const latarTerbaru = buatKonfigLatarAktif();
+      for (const s of list[0].scenes) {
+        s.latar = structuredClone(latarTerbaru);
+      }
+      await simpanProyek(list[0]);
+      tampilkanToast(`Latar diterapkan ke "${list[0].judul}"!`, 'sukses');
+    });
+
+    kontainer.querySelector('#pl-buat-proyek').addEventListener('click', async () => {
+      const tk = buatTokohBeruangTosca();
+      const { buatProyek } = await import('../../lib/proyek.js');
+      const { navigasiKe } = await import('../../router.js');
+      const latarDipakai = buatKonfigLatarAktif();
+      const opsiProyek = buatOpsiProyekDariPembuatLatar({
+        preset,
+        latarDipakai,
+        penempatanDemo,
+        tokohUtama: tk,
+        teksNarasiDemo,
+        isKafe,
+        specBaru
+      });
+      const p = await buatProyek(opsiProyek);
+      tampilkanToast(`Proyek 30 detik "${opsiProyek.judul}" siap diedit & diekspor!`, 'sukses');
+      navigasiKe(`#/proyek/${p.id}/langkah/3`);
+    });
+
+    gambarLatar();
+  };
+
+  renderPembuatLatar();
 }

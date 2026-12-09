@@ -159,8 +159,11 @@ export async function renderBeranda(kontainer) {
 
     <section id="bagian-template-populer" class="bagian-beranda" aria-labelledby="judul-template-populer">
       <div class="kepala-bagian">
-        <h2 id="judul-template-populer">Template populer</h2>
-        <span class="teks-sekunder" style="font-size:0.875rem;">Format vertikal 9:16 siap pakai</span>
+        <div>
+          <h2 id="judul-template-populer">Template populer (${templateList.length.toLocaleString('id-ID')})</h2>
+          <span class="teks-sekunder" style="font-size:0.875rem;">Format vertikal 9:16 siap pakai lintas kategori</span>
+        </div>
+        <button type="button" class="btn btn-kecil btn-sekunder" id="btn-jelajahi-semua-tpl">Jelajahi ${templateList.length.toLocaleString('id-ID')} Template →</button>
       </div>
       <div id="carousel-template" class="carousel-horizontal" role="region" aria-label="Daftar template populer"></div>
     </section>
@@ -189,8 +192,24 @@ export async function renderBeranda(kontainer) {
     navigasiKe(`#/proyek/${p.id}/langkah/5`);
   });
 
+  const pakaiTemplateDariBeranda = async (tpl) => {
+    if (tpl.presetCerita === 'pelangi') {
+      const p = await buatProyek(buatOpsiProyekPelangi());
+      tampilkanToast(`Cerita "${tpl.judul}" siap diedit atau langsung diekspor MP4!`, 'sukses');
+      navigasiKe(`#/proyek/${p.id}/langkah/5`);
+      return;
+    }
+    const p = await buatProyek({
+      judul: tpl.judul,
+      pengaturan: { durasi: tpl.durasi, rasio: tpl.rasio, tujuan: tpl.kategori, nada: tpl.nada },
+      ide: { topik: tpl.topik, hookTerpilih: tpl.hook }
+    });
+    tampilkanToast(`Template "${tpl.judul}" siap diedit!`, 'sukses');
+    navigasiKe(`#/proyek/${p.id}/langkah/1`);
+  };
+
   const carousel = kontainer.querySelector('#carousel-template');
-  for (const tpl of templateList) {
+  for (const tpl of templateList.slice(0, 12)) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'kartu-poster';
@@ -207,23 +226,81 @@ export async function renderBeranda(kontainer) {
         <h3 style="font-size:1rem; line-height:1.25;">${tpl.judul}</h3>
       </div>
     `;
-    btn.addEventListener('click', async () => {
-      if (tpl.presetCerita === 'pelangi') {
-        const p = await buatProyek(buatOpsiProyekPelangi());
-        tampilkanToast(`Cerita "${tpl.judul}" siap diedit atau langsung diekspor MP4!`, 'sukses');
-        navigasiKe(`#/proyek/${p.id}/langkah/5`);
-        return;
-      }
-      const p = await buatProyek({
-        judul: tpl.judul,
-        pengaturan: { durasi: tpl.durasi, rasio: tpl.rasio, tujuan: tpl.kategori, nada: tpl.nada },
-        ide: { topik: tpl.topik, hookTerpilih: tpl.hook }
-      });
-      tampilkanToast(`Template "${tpl.judul}" siap diedit!`, 'sukses');
-      navigasiKe(`#/proyek/${p.id}/langkah/1`);
-    });
+    btn.addEventListener('click', () => pakaiTemplateDariBeranda(tpl));
     carousel.appendChild(btn);
   }
+
+  kontainer.querySelector('#btn-jelajahi-semua-tpl').addEventListener('click', () => {
+    const box = document.createElement('div');
+    let kueriTpl = '';
+    let katTpl = 'Semua';
+    let batas = 36;
+    const kategoriUnik = ['Semua', ...new Set(templateList.map((t) => t.kategori).filter(Boolean))];
+    box.innerHTML = `
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+        <input id="tpl-modal-cari" class="input" type="search" placeholder="Cari dari ${templateList.length.toLocaleString('id-ID')} template..." style="flex:1; min-width:190px;" />
+        <select id="tpl-modal-kat" class="select" style="width:auto;">
+          ${kategoriUnik.map((k) => `<option value="${k}">${k}</option>`).join('')}
+        </select>
+      </div>
+      <div id="tpl-modal-info" class="teks-sekunder" style="font-size:0.78rem; margin-bottom:0.5rem;"></div>
+      <div id="tpl-modal-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); gap:0.6rem; max-height:360px; overflow-y:auto;"></div>
+      <div id="tpl-modal-footer" style="margin-top:0.65rem; text-align:center;"></div>
+    `;
+    const tutup = bukaModal({ judul: `Katalog ${templateList.length.toLocaleString('id-ID')} Template Cerita`, isiNode: box, lebarMaks: 780 });
+    const gridEl = box.querySelector('#tpl-modal-grid');
+    const infoEl = box.querySelector('#tpl-modal-info');
+    const footerEl = box.querySelector('#tpl-modal-footer');
+    const renderModalTpl = () => {
+      const q = kueriTpl.trim().toLowerCase();
+      const cocok = templateList.filter((t) => {
+        const okKat = katTpl === 'Semua' || t.kategori === katTpl;
+        const okCari = !q || t.judul.toLowerCase().includes(q) || (t.topik || '').toLowerCase().includes(q);
+        return okKat && okCari;
+      });
+      const tampil = cocok.slice(0, batas);
+      infoEl.textContent = `Menampilkan ${tampil.length} dari ${cocok.length.toLocaleString('id-ID')} template.`;
+      gridEl.innerHTML = tampil
+        .map(
+          (tpl) => `
+          <button type="button" class="kartu" data-pakai-tpl="${tpl.id}" style="text-align:left; padding:0.65rem; display:flex; flex-direction:column; gap:0.35rem; background:${tpl.warnaKartu}; color:${tpl.warnaTeks};">
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:700;">
+              <span>${tpl.ikon} ${bersihkanTeksHtml(tpl.kategori)}</span>
+              <span class="mono">${tpl.durasi}s</span>
+            </div>
+            <strong style="font-size:0.86rem; line-height:1.25;">${bersihkanTeksHtml(tpl.judul)}</strong>
+          </button>
+        `
+        )
+        .join('');
+      gridEl.querySelectorAll('[data-pakai-tpl]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const item = templateList.find((x) => x.id === b.dataset.pakaiTpl);
+          tutup();
+          if (item) pakaiTemplateDariBeranda(item);
+        });
+      });
+      footerEl.innerHTML =
+        cocok.length > batas
+          ? `<button type="button" class="btn btn-kecil btn-sekunder" id="tpl-muat-lagi">Tampilkan 36 Lagi (${cocok.length - batas} tersisa)</button>`
+          : '';
+      footerEl.querySelector('#tpl-muat-lagi')?.addEventListener('click', () => {
+        batas += 36;
+        renderModalTpl();
+      });
+    };
+    box.querySelector('#tpl-modal-cari').addEventListener('input', (e) => {
+      kueriTpl = e.target.value;
+      batas = 36;
+      renderModalTpl();
+    });
+    box.querySelector('#tpl-modal-kat').addEventListener('change', (e) => {
+      katTpl = e.target.value;
+      batas = 36;
+      renderModalTpl();
+    });
+    renderModalTpl();
+  });
 
   const gridTool = kontainer.querySelector('#grid-tool-pilihan');
   for (const tool of toolPilihanBeranda(6)) {
