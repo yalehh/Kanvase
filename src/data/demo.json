@@ -1,0 +1,110 @@
+{
+  "hooks": [
+    "Jangan langsung percaya kalau belum tahu fakta di balik {{topik}} ini!",
+    "Banyak orang masih salah kaprah soal {{topik}}, padahal triknya sesederhana ini.",
+    "Cuma butuh 30 detik buat paham kenapa {{topik}} bisa mengubah cara kerjamu.",
+    "Hampir semua pemula melakukan kesalahan nomor dua saat membahas {{topik}}.",
+    "Bayangkan kalau masalah {{topik}} selesai cukup dengan satu langkah kecil hari ini."
+  ],
+  "ide": [
+    { "judul": "3 Kesalahan Umum Pemula", "sudutPandang": "Bongkar kebiasaan keliru lalu beri solusi langsung." },
+    { "judul": "Eksperimen 7 Hari", "sudutPandang": "Cerita langkah demi langkah dan hasil nyatanya." },
+    { "judul": "Mitos vs Fakta", "sudutPandang": "Tantang anggapan populer dengan penjelasan sederhana." },
+    { "judul": "Modal Kecil Hasil Maksimal", "sudutPandang": "Fokus ke efisiensi biaya dan waktu." },
+    { "judul": "Di Balik Layar", "sudutPandang": "Tunjukkan proses mentah yang jarang dilihat orang." },
+    { "judul": "Perbandingan Sebelum & Sesudah", "sudutPandang": "Kontras visual cepat dalam 15 detik pertama." },
+    { "judul": "Daftar Cek 3 Langkah", "sudutPandang": "Format ringkas yang gampang disimpan penonton." },
+    { "judul": "Pertanyaan yang Sering Ditanya", "sudutPandang": "Jawab keraguan audiens dalam bentuk dialog." },
+    { "judul": "Rahasia Pengusaha Lokal", "sudutPandang": "Angkat studi kasus keseharian yang akrab." },
+    { "judul": "Prediksi Kebiasaan Baru", "sudutPandang": "Ajak penonton bersiap menghadapi perubahan." }
+  ],
+  "ringkasan": {
+    "poinKunci": [
+      "Masalah utama sering muncul bukan karena kurang alat, melainkan urutan langkah yang terbalik.",
+      "Mulai dari target kecil yang bisa diulang setiap hari memberi dampak lebih stabil.",
+      "Catatan sederhana membantu melihat pola pemborosan waktu dan tenaga.",
+      "Melibatkan contoh nyata di sekitar membuat pesan jauh lebih mudah diingat.",
+      "Tutup penjelasan dengan satu aksi konkret yang bisa langsung dicoba hari ini."
+    ],
+    "versi30Detik": "Banyak dari kita merasa sudah kerja keras tapi hasilnya jalan di tempat. Kuncinya ternyata ada pada tiga kebiasaan kecil: rapikan prioritas di pagi hari, buang langkah yang tidak perlu, dan catat kemajuan tiap malam. Mulai saja dari satu perubahan paling ringan hari ini!",
+    "faktaMengejutkan": [
+      "Lebih dari 60% waktu kerja habis hanya untuk berpindah fokus antar tugas kecil.",
+      "Penonton video pendek memutuskan lanjut atau menggeser dalam 2,4 detik pertama.",
+      "Cerita dengan satu tokoh yang akrab diingat dua kali lebih lama daripada daftar teori."
+    ]
+  },
+  "tren": [
+    {
+      "tema": "Efisiensi Hidup Sehari-hari",
+      "viral": true,
+      "alasan": "Dekat dengan masalah dompet dan waktu banyak orang.",
+      "sudutPandang": [
+        "Simulasi hitungan rupiah selama 30 hari",
+        "Bandingkan cara lama vs cara hemat 5 menit",
+        "Tantangan tanpa beli barang impulsif seminggu"
+      ]
+    },
+    {
+      "tema": "Cerita Lokal & Kebudayaan",
+      "viral": true,
+      "alasan": "Membangkitkan rasa bangga dan nostalgia daerah.",
+      "sudutPandang": [
+        "Asal-usul istilah unik yang sering dipakai",
+        "Potret profesi tradisional di era modern",
+        "Resep atau tradisi keluarga lintas generasi"
+      ]
+    },
+    {
+      "tema": "Edukasi Cepat Tanpa Ribet",
+      "viral": false,
+      "alasan": "Cocok untuk konten simpan dan bagikan ke teman.",
+      "sudutPandang": [
+        "Penjelasan pakai perumpamaan barang dapur",
+        "Kuis 3 detik sebelum jawaban muncul",
+        "Rangkuman satu menit dari topik panjang"
+      ]
+    }
+  ],
+  "naskahTemplate": [
+    {
+      "bagian": "Pembuka (Hook)",
+      "durasi": 5,
+      "pose": "kaget",
+      "ekspresi": "kaget",
+      "latar": "rumah",
+      "kamera": "zoomMasuk"
+    },
+    {
+      "bagian": "Masalah Utama",
+      "durasi": 7,
+      "pose": "berpikir",
+      "ekspresi": "bingung",
+      "latar": "kota",
+      "kamera": "diam"
+    },
+    {
+      "bagian": "Penjelasan Inti",
+      "durasi": 8,
+      "pose": "tunjuk",
+      "ekspresi": "bicara",
+      "latar": "kelas",
+      "kamera": "geserKanan"
+    },
+    {
+      "bagian": "Contoh Nyata",
+      "durasi": 6,
+      "pose": "bicara",
+      "ekspresi": "senang",
+      "latar": "pasar",
+      "kamera": "zoomKeluar"
+    },
+    {
+      "bagian": "Penutup & Ajakan",
+      "durasi": 4,
+      "pose": "melambai",
+      "ekspresi": "bangga",
+      "latar": "rumah",
+      "kamera": "diam"
+    }
+  ]
+}

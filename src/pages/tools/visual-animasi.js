@@ -1,0 +1,434 @@
+// Enam Tool Visual Aktif: Panggung Gaya, Bengkel Tokoh (500 katalog + perakit), Perpustakaan Pose, Teks Kinetik, Infografik, Pembuat Latar
+import { ambilDataSinkron } from '../../lib/data-loader.js';
+import { bungkusSvgTokohMandiri } from '../../lib/tokoh/rig.js';
+import { acakResep, buatResepBaku, buatWarnaBaku, buatAltTextTokoh } from '../../lib/tokoh/resep.js';
+import { POSE_LIST } from '../../lib/pose.js';
+import { PRESET_LATAR, renderScene } from '../../lib/renderer.js';
+import { renderGaleriGaya } from '../galeri-gaya.js';
+import { buatLembarKarakterPng } from '../../lib/ekspor/mesin.js';
+import { daftarProyek, simpanProyek, buatId } from '../../lib/proyek.js';
+import { simpanSatu, bacaPengaturan, tulisPengaturan } from '../../lib/storage.js';
+import { bukaModal } from '../../components/modal.js';
+import { tampilkanToast } from '../../components/toast.js';
+
+async function pakaiTokohDiProyek(tokoh) {
+  const proyekList = await daftarProyek();
+  const box = document.createElement('div');
+  if (!proyekList.length) {
+    box.innerHTML = `<p>Buat proyek terlebih dahulu untuk memasang "${tokoh.nama}".</p>`;
+    bukaModal({ judul: 'Pakai Tokoh di Proyek', isiNode: box, lebarMaks: 420 });
+    return;
+  }
+  box.innerHTML = `
+    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+      ${proyekList
+        .slice(0, 6)
+        .map((p) => `<button type="button" class="btn" data-pid="${p.id}" style="justify-content:space-between;"><span>${p.judul}</span><span>Pasang →</span></button>`)
+        .join('')}
+    </div>
+  `;
+  const tutup = bukaModal({ judul: `Pasang ${tokoh.nama} ke Proyek`, isiNode: box, lebarMaks: 460 });
+  box.querySelectorAll('[data-pid]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const p = proyekList.find((x) => x.id === b.dataset.pid);
+      if (p) {
+        p.tokoh.push({ ...structuredClone(tokoh), id: buatId('tkh'), katalogId: tokoh.id || null });
+        await simpanProyek(p);
+        tutup();
+        tampilkanToast(`${tokoh.nama} ditambahkan ke "${p.judul}"!`, 'sukses');
+      }
+    });
+  });
+}
+
+export function renderToolVisual(kontainer, toolId) {
+  if (toolId === 'panggung-gaya') {
+    renderGaleriGaya(kontainer);
+    return;
+  }
+
+  if (toolId === 'bengkel-tokoh') {
+    const katalog = ambilDataSinkron('katalog-tokoh') || [];
+    const bagian = ambilDataSinkron('tokoh-bagian') || {};
+    let mode = 'katalog';
+    let cari = '';
+    let katFilter = 'Semua';
+    let tubuhFilter = 'Semua';
+    let hal = 0;
+    const perHalaman = 24;
+
+    let tokohRakitan = {
+      id: buatId('kustom'),
+      nama: 'Tokoh Kustom',
+      peran: 'Kreator Studio',
+      kategori: 'Sehari-hari & keluarga',
+      rakitan: buatResepBaku(bagian),
+      warna: buatWarnaBaku(),
+      ekspresiDefault: 'senang'
+    };
+    const kunciSlot = {};
+
+    const kategoriUnik = ['Semua', ...Array.from(new Set(katalog.map((t) => t.kategori)))];
+
+    const render = () => {
+      kontainer.innerHTML = `
+        <div class="tab-bar">
+          <button type="button" class="tab-btn" data-bt-tab="katalog" aria-selected="${mode === 'katalog'}">Katalog 500 Tokoh</button>
+          <button type="button" class="tab-btn" data-bt-tab="perakit" aria-selected="${mode === 'perakit'}">Perakit Tokoh Kustom</button>
+        </div>
+        <div id="bt-isi"></div>
+      `;
+
+      kontainer.querySelectorAll('[data-bt-tab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.btTab;
+          render();
+        });
+      });
+
+      const isi = kontainer.querySelector('#bt-isi');
+      if (mode === 'katalog') {
+        const favs = new Set(bacaPengaturan('tokoh-favorit', []));
+        const q = cari.trim().toLowerCase();
+        const cocok = katalog.filter((t) => {
+          if (katFilter === 'Favorit' && !favs.has(t.id)) return false;
+          if (katFilter !== 'Semua' && katFilter !== 'Favorit' && t.kategori !== katFilter) return false;
+          if (tubuhFilter !== 'Semua' && t.rakitan.tubuh !== tubuhFilter) return false;
+          if (q && !t.nama.toLowerCase().includes(q) && !t.peran.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const totalHal = Math.max(1, Math.ceil(cocok.length / perHalaman));
+        if (hal >= totalHal) hal = 0;
+        const irisan = cocok.slice(hal * perHalaman, (hal + 1) * perHalaman);
+
+        isi.innerHTML = `
+          <div class="kartu" style="margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+            <input id="bt-cari" class="input" type="search" value="${cari}" placeholder="Cari 500 tokoh (nama, peran, ID T001)..." style="max-width:280px;" />
+            <select id="bt-kat" class="select" style="max-width:230px;">
+              ${kategoriUnik.map((k) => `<option value="${k}" ${katFilter === k ? 'selected' : ''}>${k}</option>`).join('')}
+              <option value="Favorit" ${katFilter === 'Favorit' ? 'selected' : ''}>★ Favorit</option>
+            </select>
+            <select id="bt-tubuh" class="select" style="max-width:200px;">
+              <option value="Semua">Semua Bentuk Tubuh</option>
+              ${(bagian.tubuh || []).map((tb) => `<option value="${tb.id}" ${tubuhFilter === tb.id ? 'selected' : ''}>${tb.nama}</option>`).join('')}
+            </select>
+            <span class="teks-sekunder tabular" style="font-size:0.85rem;">${cocok.length} tokoh ditemukan</span>
+          </div>
+
+          <div id="bt-grid" class="grid-kartu"></div>
+
+          <div style="display:flex; justify-content:center; align-items:center; gap:0.75rem; margin-top:1.25rem;">
+            <button type="button" class="btn btn-kecil" id="bt-prev" ${hal === 0 ? 'disabled' : ''}>← Sebelumnya</button>
+            <span class="mono">Halaman ${hal + 1} / ${totalHal}</span>
+            <button type="button" class="btn btn-kecil" id="bt-next" ${hal >= totalHal - 1 ? 'disabled' : ''}>Berikutnya →</button>
+          </div>
+        `;
+
+        const grid = isi.querySelector('#bt-grid');
+        for (const t of irisan) {
+          const kartu = document.createElement('article');
+          kartu.className = 'kartu';
+          kartu.style.padding = '0.85rem';
+          kartu.style.display = 'flex';
+          kartu.style.flexDirection = 'column';
+          kartu.style.gap = '0.45rem';
+          kartu.innerHTML = `
+            <div style="display:flex; justify-content:center; background:var(--warna-permukaan-2); border-radius:10px; padding:0.4rem;">
+              ${bungkusSvgTokohMandiri(t, { lebar: 96, tinggi: 112 })}
+            </div>
+            <div class="meta-teks"><span>${t.id}</span> · <span>${t.peran}</span></div>
+            <h3 style="font-size:0.98rem;">${t.nama}</h3>
+            <p class="teks-sekunder" style="font-size:0.78rem;">${t.ciriKhas}</p>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-kecil btn-utama" data-pakai>Pakai</button>
+              <button type="button" class="btn btn-kecil" data-edit>Edit Salinan</button>
+              <button type="button" class="btn btn-kecil" data-fav>${favs.has(t.id) ? '★' : '☆'}</button>
+            </div>
+          `;
+          kartu.querySelector('[data-pakai]').addEventListener('click', () => pakaiTokohDiProyek(t));
+          kartu.querySelector('[data-edit]').addEventListener('click', () => {
+            tokohRakitan = { ...structuredClone(t), id: buatId('kustom'), nama: `${t.nama} (Edit)` };
+            mode = 'perakit';
+            render();
+          });
+          kartu.querySelector('[data-fav]').addEventListener('click', () => {
+            const s = new Set(bacaPengaturan('tokoh-favorit', []));
+            if (s.has(t.id)) s.delete(t.id);
+            else s.add(t.id);
+            tulisPengaturan('tokoh-favorit', Array.from(s));
+            render();
+          });
+          grid.appendChild(kartu);
+        }
+
+        isi.querySelector('#bt-cari').addEventListener('input', (e) => {
+          cari = e.target.value;
+          hal = 0;
+          render();
+        });
+        isi.querySelector('#bt-kat').addEventListener('change', (e) => {
+          katFilter = e.target.value;
+          hal = 0;
+          render();
+        });
+        isi.querySelector('#bt-tubuh').addEventListener('change', (e) => {
+          tubuhFilter = e.target.value;
+          hal = 0;
+          render();
+        });
+        isi.querySelector('#bt-prev').addEventListener('click', () => { hal--; render(); });
+        isi.querySelector('#bt-next').addEventListener('click', () => { hal++; render(); });
+      } else {
+        // Editor perakit tokoh kustom
+        isi.innerHTML = `
+          <div class="grid-2" style="align-items:start;">
+            <section class="kartu" style="display:flex; flex-direction:column; align-items:center; gap:0.85rem;">
+              <div style="padding:1rem; border-radius:12px; border:2px solid var(--warna-garis); background:var(--warna-permukaan-2);">
+                ${bungkusSvgTokohMandiri(tokohRakitan, { lebar: 210, tinggi: 250 })}
+              </div>
+              <p class="teks-sekunder" style="font-size:0.8rem; text-align:center;">${buatAltTextTokoh(tokohRakitan)}</p>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn btn-kecil btn-sorot" id="bt-acak-total">🎲 Acak Total</button>
+                <button type="button" class="btn btn-kecil btn-utama" id="bt-simpan-aset">💾 Simpan ke Gudang Aset</button>
+                <button type="button" class="btn btn-kecil btn-sekunder" id="bt-pakai-proyek">Pakai di Proyek</button>
+                <button type="button" class="btn btn-kecil" id="bt-ekspor-sheet">🖼️ Lembar Karakter PNG</button>
+              </div>
+            </section>
+
+            <section class="kartu" style="display:flex; flex-direction:column; gap:0.65rem;">
+              <div class="grid-2" style="gap:0.5rem;">
+                <div class="bidang">
+                  <label class="label-bidang">Nama Tokoh</label>
+                  <input id="rk-nama" class="input" value="${tokohRakitan.nama}" />
+                </div>
+                <div class="bidang">
+                  <label class="label-bidang">Peran</label>
+                  <input id="rk-peran" class="input" value="${tokohRakitan.peran}" />
+                </div>
+              </div>
+              <div class="grid-2" style="gap:0.5rem;">
+                ${[
+                  ['tubuh', 'Bentuk Tubuh', bagian.tubuh],
+                  ['kepala', 'Kepala', bagian.kepala],
+                  ['rambut', 'Rambut / Topi', bagian.rambut],
+                  ['pakaian', 'Pakaian', bagian.pakaian],
+                  ['aksesori', 'Aksesori', bagian.aksesori],
+                  ['mata', 'Mata', bagian.mata],
+                  ['mulut', 'Mulut', bagian.mulut]
+                ]
+                  .map(([slot, lbl, arr]) => {
+                    return `
+                    <div class="bidang">
+                      <label class="label-bidang" style="display:flex; justify-content:space-between;">
+                        <span>${lbl}</span>
+                        <input type="checkbox" data-kunci="${slot}" ${kunciSlot[slot] ? 'checked' : ''} title="Kunci slot saat acak" />
+                      </label>
+                      <select class="select" data-slot="${slot}">
+                        ${(arr || [])
+                          .map((x) => {
+                            const id = typeof x === 'string' ? x : x.id;
+                            const nm = typeof x === 'string' ? x : x.nama;
+                            return `<option value="${id}" ${tokohRakitan.rakitan[slot] === id ? 'selected' : ''}>${nm}</option>`;
+                          })
+                          .join('')}
+                      </select>
+                    </div>
+                  `;
+                  })
+                  .join('')}
+              </div>
+              <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.35rem;">
+                <label style="font-size:0.8rem; font-weight:700;">Kulit <input type="color" id="rk-w-kulit" value="${tokohRakitan.warna.kulit}" /></label>
+                <label style="font-size:0.8rem; font-weight:700;">Baju <input type="color" id="rk-w-baju" value="${tokohRakitan.warna.baju}" /></label>
+                <label style="font-size:0.8rem; font-weight:700;">Rambut <input type="color" id="rk-w-rambut" value="${tokohRakitan.warna.rambut}" /></label>
+              </div>
+            </section>
+          </div>
+        `;
+
+        isi.querySelector('#rk-nama').addEventListener('input', (e) => { tokohRakitan.nama = e.target.value; });
+        isi.querySelector('#rk-peran').addEventListener('input', (e) => { tokohRakitan.peran = e.target.value; });
+        isi.querySelectorAll('[data-slot]').forEach((s) => {
+          s.addEventListener('change', (e) => {
+            tokohRakitan.rakitan[s.dataset.slot] = e.target.value;
+            render();
+          });
+        });
+        isi.querySelectorAll('[data-kunci]').forEach((c) => {
+          c.addEventListener('change', (e) => { kunciSlot[c.dataset.kunci] = e.target.checked; });
+        });
+        isi.querySelector('#rk-w-kulit').addEventListener('input', (e) => { tokohRakitan.warna.kulit = e.target.value; render(); });
+        isi.querySelector('#rk-w-baju').addEventListener('input', (e) => { tokohRakitan.warna.baju = e.target.value; render(); });
+        isi.querySelector('#rk-w-rambut').addEventListener('input', (e) => { tokohRakitan.warna.rambut = e.target.value; render(); });
+
+        isi.querySelector('#bt-acak-total').addEventListener('click', () => {
+          const acak = acakResep(bagian, { ...tokohRakitan.rakitan, warnaKulit: tokohRakitan.warna.kulit, warnaBaju: tokohRakitan.warna.baju, warnaRambut: tokohRakitan.warna.rambut }, kunciSlot);
+          tokohRakitan.rakitan = acak.rakitan;
+          tokohRakitan.warna = acak.warna;
+          render();
+        });
+        isi.querySelector('#bt-simpan-aset').addEventListener('click', async () => {
+          await simpanSatu('aset', { id: buatId('aset_tk'), jenis: 'tokoh', nama: tokohRakitan.nama, tokoh: structuredClone(tokohRakitan), dibuat: Date.now() });
+          tampilkanToast('Tokoh kustom disimpan ke Gudang Aset!', 'sukses');
+        });
+        isi.querySelector('#bt-pakai-proyek').addEventListener('click', () => pakaiTokohDiProyek(tokohRakitan));
+        isi.querySelector('#bt-ekspor-sheet').addEventListener('click', async () => {
+          const blob = await buatLembarKarakterPng(tokohRakitan);
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `${tokohRakitan.nama.toLowerCase().replace(/\s+/g, '-')}-sheet.png`;
+          a.click();
+        });
+      }
+    };
+    render();
+    return;
+  }
+
+  if (toolId === 'perpustakaan-pose') {
+    const katalog = ambilDataSinkron('katalog-tokoh') || [];
+    const contoh = katalog[0] || { nama: 'Contoh', rakitan: {}, warna: {} };
+    kontainer.innerHTML = `
+      <div class="grid-kartu">
+        ${POSE_LIST.map(
+          (p) => `
+          <div class="kartu" style="padding:0.75rem; text-align:center;">
+            ${bungkusSvgTokohMandiri(contoh, { pose: p.id, lebar: 90, tinggi: 110 })}
+            <strong style="display:block; font-size:0.9rem;">${p.nama}</strong>
+            <span class="teks-sekunder" style="font-size:0.76rem;">${p.kategori}</span>
+          </div>
+        `
+        ).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if (toolId === 'animasi-teks-kinetik') {
+    kontainer.innerHTML = `
+      <div class="grid-2">
+        <div class="kartu" style="display:flex; flex-direction:column; gap:0.8rem;">
+          <h3>Animasi Teks Kinetik</h3>
+          <input id="tk-teks" class="input" value="3 Rahasia Hemat!" />
+          <select id="tk-mode" class="select">
+            <option value="judul">Judul Melompat</option>
+            <option value="hitung">Hitung Mundur 3..2..1</option>
+            <option value="angka">Angka Naik Cepat</option>
+            <option value="kutipan">Kutipan Besar</option>
+          </select>
+          <button type="button" class="btn btn-utama" id="tk-sisip">Sisipkan sebagai Teks Layar Proyek</button>
+        </div>
+        <div class="kartu" style="display:flex; justify-content:center; align-items:center; min-height:220px; background:var(--warna-sorot); color:var(--warna-sorot-teks);">
+          <h2 id="tk-preview" style="font-size:2rem; text-align:center;">3 Rahasia Hemat!</h2>
+        </div>
+      </div>
+    `;
+    const inp = kontainer.querySelector('#tk-teks');
+    const prev = kontainer.querySelector('#tk-preview');
+    inp.addEventListener('input', () => { prev.textContent = inp.value; });
+    kontainer.querySelector('#tk-sisip').addEventListener('click', async () => {
+      const list = await daftarProyek();
+      if (list[0]) {
+        list[0].scenes[0].teksLayar = inp.value;
+        await simpanProyek(list[0]);
+        tampilkanToast(`Teks layar disisipkan ke "${list[0].judul}"!`, 'sukses');
+      } else {
+        tampilkanToast('Buat proyek terlebih dahulu untuk menyisipkan teks layar.');
+      }
+    });
+    return;
+  }
+
+  if (toolId === 'infografik-bergerak') {
+    kontainer.innerHTML = `
+      <div class="grid-2">
+        <div class="kartu" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <h3>Data Grafik (Label:Nilai per baris)</h3>
+          <textarea id="ig-data" class="textarea">Senin:40&#10;Selasa:75&#10;Rabu:55&#10;Kamis:90</textarea>
+          <select id="ig-jenis" class="select">
+            <option value="batang">Grafik Batang</option>
+            <option value="garis">Grafik Garis</option>
+            <option value="donat">Grafik Donat</option>
+          </select>
+        </div>
+        <div class="kartu" id="ig-canvas" style="display:flex; justify-content:center; align-items:center; min-height:240px;"></div>
+      </div>
+    `;
+    const gambar = () => {
+      const baris = kontainer.querySelector('#ig-data').value.split('\n').map((b) => {
+        const [l, v] = b.split(':');
+        return { label: (l || '').trim(), nilai: Number(v || 0) };
+      }).filter((x) => x.label);
+      const jenis = kontainer.querySelector('#ig-jenis').value;
+      const maks = Math.max(1, ...baris.map((b) => b.nilai));
+      const warna = ['#E4572E', '#1F7A8C', '#F6C85F', '#2B2622', '#588157'];
+
+      let svg = '';
+      if (jenis === 'batang') {
+        const bw = 280 / Math.max(1, baris.length);
+        svg = baris.map((b, i) => {
+          const h = (b.nilai / maks) * 140;
+          return `<rect x="${20 + i * bw}" y="${165 - h}" width="${bw * 0.65}" height="${h}" fill="${warna[i % warna.length]}" stroke="#2B2622" stroke-width="2"/><text x="${20 + i * bw + bw * 0.32}" y="185" text-anchor="middle" font-size="11">${b.label}</text>`;
+        }).join('');
+      } else if (jenis === 'garis') {
+        const pts = baris.map((b, i) => `${30 + (i * 260) / Math.max(1, baris.length - 1)},${165 - (b.nilai / maks) * 140}`).join(' ');
+        svg = `<polyline fill="none" stroke="#E4572E" stroke-width="4" points="${pts}"/>`;
+      } else {
+        const total = Math.max(1, baris.reduce((a, b) => a + b.nilai, 0));
+        let acc = 0;
+        svg = baris.map((b, i) => {
+          const pct = (b.nilai / total) * 251;
+          const seg = `<circle cx="160" cy="100" r="40" fill="none" stroke="${warna[i % warna.length]}" stroke-width="24" stroke-dasharray="${pct} 251" stroke-dashoffset="${-acc}"/>`;
+          acc += pct;
+          return seg;
+        }).join('');
+      }
+      kontainer.querySelector('#ig-canvas').innerHTML = `<svg viewBox="0 0 320 200" width="100%" height="210">${svg}</svg>`;
+    };
+    kontainer.querySelector('#ig-data').addEventListener('input', gambar);
+    kontainer.querySelector('#ig-jenis').addEventListener('change', gambar);
+    gambar();
+    return;
+  }
+
+  // Pembuat Latar
+  let preset = 'sawah';
+  let wUtama = '#FBF6EC';
+  let wAksen = '#F6C85F';
+  kontainer.innerHTML = `
+    <div class="grid-2">
+      <div class="kartu" style="display:flex; flex-direction:column; gap:0.8rem;">
+        <h3>Pembuat Latar Berlapis</h3>
+        <select id="pl-preset" class="select">
+          ${PRESET_LATAR.map((l) => `<option value="${l.id}" ${l.id === preset ? 'selected' : ''}>${l.nama}</option>`).join('')}
+        </select>
+        <div style="display:flex; gap:1rem;">
+          <label style="font-size:0.85rem; font-weight:700;">Warna Langit <input type="color" id="pl-w1" value="${wUtama}" /></label>
+          <label style="font-size:0.85rem; font-weight:700;">Warna Aksen <input type="color" id="pl-w2" value="${wAksen}" /></label>
+        </div>
+        <button type="button" class="btn btn-utama" id="pl-terapkan">Terapkan ke Proyek Terbaru</button>
+      </div>
+      <div class="kartu" id="pl-preview" style="max-width:280px; aspect-ratio:9/16; padding:0; overflow:hidden;"></div>
+    </div>
+  `;
+  const gambarLatar = () => {
+    renderScene(
+      { durasi: 5, latar: { preset, warnaUtama: wUtama, warnaAksen: wAksen }, penempatan: [] },
+      { pengaturan: { rasio: '9:16' }, tokoh: [] },
+      kontainer.querySelector('#pl-preview'),
+      { waktu: 0.5 }
+    );
+  };
+  kontainer.querySelector('#pl-preset').addEventListener('change', (e) => { preset = e.target.value; gambarLatar(); });
+  kontainer.querySelector('#pl-w1').addEventListener('input', (e) => { wUtama = e.target.value; gambarLatar(); });
+  kontainer.querySelector('#pl-w2').addEventListener('input', (e) => { wAksen = e.target.value; gambarLatar(); });
+  kontainer.querySelector('#pl-terapkan').addEventListener('click', async () => {
+    const list = await daftarProyek();
+    if (!list[0]) return tampilkanToast('Belum ada proyek tersimpan.');
+    for (const s of list[0].scenes) s.latar = { preset, warnaUtama: wUtama, warnaAksen: wAksen, pola: 'halus' };
+    await simpanProyek(list[0]);
+    tampilkanToast(`Latar diterapkan ke "${list[0].judul}"!`, 'sukses');
+  });
+  gambarLatar();
+}

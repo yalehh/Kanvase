@@ -1,0 +1,19 @@
+{
+  "name": "Kanvas Cerita — Studio Video Pendek",
+  "short_name": "Kanvas Cerita",
+  "description": "Studio produksi video pendek berbahasa Indonesia yang berjalan 100% lokal di browser.",
+  "start_url": "/#/beranda",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF6EC",
+  "theme_color": "#E4572E",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

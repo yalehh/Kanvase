@@ -1,0 +1,34 @@
+{
+  "veo": {
+    "id": "veo",
+    "nama": "Google Flow / Veo",
+    "deskripsi": "Prompt sinematik per klip video lengkap dengan gerak kamera, durasi, pencahayaan, dan suara.",
+    "maksPanjang": 900,
+    "dukungAudio": true,
+    "akhiran": ""
+  },
+  "krea": {
+    "id": "krea",
+    "nama": "Krea",
+    "deskripsi": "Prompt visual ringkas dan padat untuk generasi gambar atau klip animasi cepat.",
+    "maksPanjang": 450,
+    "dukungAudio": false,
+    "akhiran": ""
+  },
+  "midjourney": {
+    "id": "midjourney",
+    "nama": "Midjourney",
+    "deskripsi": "Prompt deskriptif berbasis kata kunci visual lengkap dengan parameter rasio dan gaya.",
+    "maksPanjang": 500,
+    "dukungAudio": false,
+    "akhiran": "--v 6.1 --stylize 250"
+  },
+  "umum": {
+    "id": "umum",
+    "nama": "Umum (Netral)",
+    "deskripsi": "Format deskripsi adegan terstruktur yang mudah disesuaikan untuk berbagai generator AI.",
+    "maksPanjang": 800,
+    "dukungAudio": true,
+    "akhiran": ""
+  }
+}

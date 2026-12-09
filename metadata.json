@@ -1,0 +1,10 @@
+{
+  "name": "Kanvas Cerita",
+  "description": "Studio produksi konten video pendek berbahasa Indonesia yang berjalan lokal di browser.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,253 @@
+// Komponen Pemutar Pratinjau Terpadu (SVG animasi + Audio + Subtitle + Zona Aman)
+import { renderScene } from '../lib/renderer.js';
+import {
+  kumpulkanSemuaSegmenProyek,
+  ambilGayaSubtitle
+} from '../lib/subtitle/gaya.js';
+import { hitungTotalDurasiProyek, pastikanAudioContext } from '../lib/mixer.js';
+import { buatBufferMusik, buatBufferEfek } from '../lib/musik/sintesis.js';
+import { ucapkanTeks, hentikanUcapan } from '../lib/suara/tts.js';
+import { tulisPengaturan } from '../lib/storage.js';
+
+export function buatPemutarPratinjau(proyek, opsi = {}) {
+  const wadah = document.createElement('div');
+  wadah.className = 'kanvas-bungkus';
+
+  const rasio = proyek?.pengaturan?.rasio || '9:16';
+  const totalDur = hitungTotalDurasiProyek(proyek);
+  const segmenSub = kumpulkanSemuaSegmenProyek(proyek);
+
+  wadah.innerHTML = `
+    <div style="display:flex; width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <strong id="label-scene-pemutar" style="font-size:0.9rem;">Adegan 1</strong>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <label style="font-size:0.78rem; display:inline-flex; align-items:center; gap:0.3rem;">
+          <input type="checkbox" id="cek-zona-aman" /> Zona aman platform
+        </label>
+        <span class="mono" id="info-fps-pemutar" style="font-size:0.75rem; opacity:0.75;">-- fps</span>
+      </div>
+    </div>
+
+    <div class="panggung-svg-bingkai" data-rasio="${rasio}" style="aspect-ratio:${rasio.replace(':', '/')};">
+      <div id="panggung-svg-isi" style="width:100%; height:100%;"></div>
+      <div id="lapisan-subtitle-live" style="position:absolute; left:8%; right:8%; text-align:center; pointer-events:none; bottom:18%;"></div>
+      <div id="lapisan-zona-aman" class="zona-aman-overlay" hidden></div>
+    </div>
+
+    <div style="width:100%; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+      <button type="button" class="btn btn-utama btn-kecil" id="btn-putar-jeda" aria-label="Putar pratinjau">▶ Putar</button>
+      <button type="button" class="btn btn-kecil" id="btn-ulang-putar" aria-label="Ulang dari awal">↺ Ulang</button>
+      <input type="range" id="slider-waktu-putar" min="0" max="${totalDur}" step="0.05" value="0" aria-label="Posisi waktu pratinjau" style="flex:1; min-width:120px;" />
+      <span class="mono" id="teks-waktu-putar" style="font-size:0.8rem;">0.0 / ${totalDur.toFixed(1)}s</span>
+    </div>
+  `;
+
+  const svgIsi = wadah.querySelector('#panggung-svg-isi');
+  const subEl = wadah.querySelector('#lapisan-subtitle-live');
+  const zonaEl = wadah.querySelector('#lapisan-zona-aman');
+  const cekZona = wadah.querySelector('#cek-zona-aman');
+  const btnPutar = wadah.querySelector('#btn-putar-jeda');
+  const btnUlang = wadah.querySelector('#btn-ulang-putar');
+  const slider = wadah.querySelector('#slider-waktu-putar');
+  const teksWaktu = wadah.querySelector('#teks-waktu-putar');
+  const labelScene = wadah.querySelector('#label-scene-pemutar');
+  const infoFps = wadah.querySelector('#info-fps-pemutar');
+
+  let sedangPutar = false;
+  let waktuSekarang = Number(opsi.waktuAwal || 0);
+  let rafId = null;
+  let terakhirFrame = 0;
+  let sceneTerakhirId = null;
+  let nodeMusik = null;
+  let penghitungFrame = 0;
+  let awalUkurFps = 0;
+
+  cekZona.addEventListener('change', () => {
+    zonaEl.hidden = !cekZona.checked;
+  });
+
+  const cariScene = (t) => {
+    const scenes = proyek?.scenes || [];
+    let acc = 0;
+    for (let i = 0; i < scenes.length; i++) {
+      const dur = Math.max(1, Number(scenes[i].durasi || 5));
+      if (t < acc + dur || i === scenes.length - 1) {
+        return { scene: scenes[i], indeks: i, lokal: Math.max(0, t - acc) };
+      }
+      acc += dur;
+    }
+    return { scene: scenes[0], indeks: 0, lokal: 0 };
+  };
+
+  const renderPadaWaktu = (t) => {
+    const { scene, indeks, lokal } = cariScene(t);
+    if (!scene) return;
+    labelScene.textContent = `Adegan ${indeks + 1}: ${scene.judul || 'Tanpa Judul'}`;
+    renderScene(scene, proyek, svgIsi, { waktu: lokal, idSuffix: 'pemutar' });
+
+    // Subtitle sinkron (maks 2 baris, mendukung posisi tengah panel)
+    const aktif = segmenSub.find((s) => t >= s.mulai && t <= s.selesai);
+    if (aktif) {
+      const gaya = ambilGayaSubtitle(aktif.gayaId || proyek?.subtitle?.gayaDefault);
+      const pos = proyek?.subtitle?.posisi || 'bawah';
+      const font = proyek?.subtitle?.font || gaya.font;
+      if (pos === 'tengah') {
+        subEl.style.top = '45%';
+        subEl.style.bottom = 'auto';
+        subEl.style.transform = 'translateY(-50%)';
+      } else if (pos === 'atas') {
+        subEl.style.top = '15%';
+        subEl.style.bottom = 'auto';
+        subEl.style.transform = 'none';
+      } else {
+        subEl.style.bottom = '16%';
+        subEl.style.top = 'auto';
+        subEl.style.transform = 'none';
+      }
+      const barisHtml = String(aktif.teks || '')
+        .split('\n')
+        .map((b) =>
+          b
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+        )
+        .join('<br>');
+      const garisBingkai =
+        gaya.warnaLatar && gaya.warnaLatar !== 'transparent' && !gaya.warnaLatar.startsWith('rgba')
+          ? `border:2px solid ${gaya.warnaGaris};`
+          : '';
+      const bayangan =
+        gaya.warnaLatar === 'transparent' ? `text-shadow:1px 1px 0 ${gaya.warnaGaris};` : '';
+      subEl.innerHTML = `<span style="display:inline-block; padding:6px 12px; border-radius:10px; line-height:1.3; font-family:'${font}',sans-serif; font-weight:${gaya.tebal}; font-size:0.86rem; color:${gaya.warnaTeks}; background:${gaya.warnaLatar}; ${garisBingkai} ${bayangan}">${barisHtml}</span>`;
+    } else {
+      subEl.innerHTML = '';
+    }
+
+    slider.value = String(Math.min(totalDur, t));
+    teksWaktu.textContent = `${t.toFixed(1)} / ${totalDur.toFixed(1)}s`;
+    if (opsi.onWaktuBerubah) opsi.onWaktuBerubah(t);
+  };
+
+  const hentikanAudio = () => {
+    hentikanUcapan();
+    if (nodeMusik) {
+      try { nodeMusik.stop(); } catch {}
+      nodeMusik = null;
+    }
+  };
+
+  const mulaiMusikLatar = () => {
+    const cfg = proyek?.audio?.musik;
+    if (!cfg || cfg.trackId === 'senyap') return;
+    const ctx = pastikanAudioContext();
+    if (!ctx) return;
+    const buf = buatBufferMusik(ctx, cfg.trackId, Math.max(8, totalDur));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = Number(cfg.volume ?? 0.35) * Number(proyek?.audio?.mixer?.musik ?? 0.4);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(0);
+    nodeMusik = src;
+  };
+
+  const jeda = () => {
+    sedangPutar = false;
+    btnPutar.textContent = '▶ Putar';
+    cancelAnimationFrame(rafId);
+    hentikanAudio();
+  };
+
+  const putar = () => {
+    if (sedangPutar) {
+      jeda();
+      return;
+    }
+    if (waktuSekarang >= totalDur - 0.05) waktuSekarang = 0;
+    sedangPutar = true;
+    btnPutar.textContent = '⏸ Jeda';
+    terakhirFrame = performance.now();
+    awalUkurFps = terakhirFrame;
+    penghitungFrame = 0;
+    sceneTerakhirId = null;
+    mulaiMusikLatar();
+
+    const loop = (now) => {
+      if (!sedangPutar) return;
+      const dt = Math.min(0.1, (now - terakhirFrame) / 1000);
+      terakhirFrame = now;
+      waktuSekarang += dt;
+
+      penghitungFrame++;
+      if (now - awalUkurFps >= 800) {
+        const fps = Math.round((penghitungFrame * 1000) / (now - awalUkurFps));
+        infoFps.textContent = `${fps} fps`;
+        tulisPengaturan('diag-fps-terakhir', { fps, diukur: new Date().toISOString() });
+        awalUkurFps = now;
+        penghitungFrame = 0;
+      }
+
+      if (waktuSekarang >= totalDur) {
+        waktuSekarang = totalDur;
+        renderPadaWaktu(waktuSekarang);
+        jeda();
+        return;
+      }
+
+      const { scene } = cariScene(waktuSekarang);
+      if (scene && scene.id !== sceneTerakhirId) {
+        sceneTerakhirId = scene.id;
+        if (scene.audio?.sumber === 'tts' && (scene.narasi || '').trim()) {
+          ucapkanTeks(scene.narasi, { presetId: scene.audio.presetId }).catch(() => {});
+        }
+        // Mainkan efek suara bila ada dekat awal scene
+        const ctx = pastikanAudioContext();
+        if (ctx) {
+          for (const ef of proyek?.audio?.efek || []) {
+            if (Math.abs((ef.waktu || 0) - waktuSekarang) < 0.3) {
+              const sfxBuf = buatBufferEfek(ctx, ef.sfxId, { durasi: ef.durasi, pitch: ef.pitch });
+              const src = ctx.createBufferSource();
+              src.buffer = sfxBuf;
+              src.connect(ctx.destination);
+              src.start();
+            }
+          }
+        }
+      }
+
+      renderPadaWaktu(waktuSekarang);
+      rafId = requestAnimationFrame(loop);
+    };
+
+    rafId = requestAnimationFrame(loop);
+  };
+
+  btnPutar.addEventListener('click', putar);
+  btnUlang.addEventListener('click', () => {
+    jeda();
+    waktuSekarang = 0;
+    renderPadaWaktu(0);
+  });
+  slider.addEventListener('input', () => {
+    jeda();
+    waktuSekarang = Number(slider.value);
+    renderPadaWaktu(waktuSekarang);
+  });
+
+  renderPadaWaktu(waktuSekarang);
+
+  return {
+    elemen: wadah,
+    setWaktu(t) {
+      waktuSekarang = Math.max(0, Math.min(totalDur, Number(t) || 0));
+      renderPadaWaktu(waktuSekarang);
+    },
+    putarAtauJeda: putar,
+    hancurkan() {
+      jeda();
+    }
+  };
+}

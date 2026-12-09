@@ -1,0 +1,142 @@
+/* Token Desain Sistem "Kanvas Cerita" */
+:root {
+  /* Palet Tema Terang: Kertas Hangat */
+  --warna-latar: #fbf6ec;
+  --warna-permukaan: #ffffff;
+  --warna-permukaan-2: #f4ece0;
+  --warna-teks: #2b2622;
+  --warna-teks-sekunder: #5c534a;
+  --warna-aksen: #e4572e;
+  --warna-aksen-teks: #ffffff;
+  --warna-aksen-2: #1f7a8c;
+  --warna-aksen-2-teks: #ffffff;
+  --warna-sorot: #f6c85f;
+  --warna-sorot-teks: #2b2622;
+  --warna-garis: #2b2622;
+  --warna-garis-halus: rgba(43, 38, 34, 0.16);
+  --warna-sukses: #1f7a52;
+  --warna-peringatan: #b45309;
+  --warna-bahaya: #c83226;
+
+  /* Tipografi */
+  --font-judul: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-isi: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Skala Ukuran Font */
+  --teks-xs: 0.75rem;
+  --teks-sm: 0.875rem;
+  --teks-base: 1rem;
+  --teks-lg: 1.125rem;
+  --teks-xl: 1.375rem;
+  --teks-2xl: 1.75rem;
+  --teks-3xl: clamp(2rem, 4vw, 3rem);
+
+  /* Skala Spasi */
+  --spasi-1: 0.25rem;
+  --spasi-2: 0.5rem;
+  --spasi-3: 0.75rem;
+  --spasi-4: 1rem;
+  --spasi-5: 1.5rem;
+  --spasi-6: 2rem;
+  --spasi-7: 3rem;
+  --spasi-8: 4rem;
+
+  /* Gaya Neo-Brutalist Lembut */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-penuh: 9999px;
+  --tebal-garis: 2px;
+  --bayangan: 4px 4px 0 var(--warna-garis);
+  --bayangan-hover: 6px 6px 0 var(--warna-garis);
+  --bayangan-kecil: 2px 2px 0 var(--warna-garis);
+
+  /* Z-index */
+  --z-dasar: 1;
+  --z-sticky: 20;
+  --z-topbar: 40;
+  --z-drawer: 60;
+  --z-modal: 80;
+  --z-toast: 100;
+
+  /* Transisi */
+  --transisi: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tema Gelap: Arang Hangat (Kontras AA terjamin) */
+html[data-tema="gelap"] {
+  --warna-latar: #1b1815;
+  --warna-permukaan: #25211d;
+  --warna-permukaan-2: #312b26;
+  --warna-teks: #f5efe6;
+  --warna-teks-sekunder: #c7bdb0;
+  --warna-aksen: #f06a43;
+  --warna-aksen-teks: #1b1815;
+  --warna-aksen-2: #4ab2c7;
+  --warna-aksen-2-teks: #141a1c;
+  --warna-sorot: #f6c85f;
+  --warna-sorot-teks: #1b1815;
+  --warna-garis: #e8dfd1;
+  --warna-garis-halus: rgba(232, 223, 209, 0.2);
+  --warna-sukses: #4ade80;
+  --warna-peringatan: #fbbf24;
+  --warna-bahaya: #f87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transisi: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-gerak="minim"] *,
+html[data-gerak="minim"] *::before,
+html[data-gerak="minim"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-skala-font="kecil"] {
+  font-size: 14px;
+}
+
+html[data-skala-font="besar"] {
+  font-size: 18px;
+}
+
+html[data-kontras="tinggi"] {
+  --warna-teks: #000000;
+  --warna-teks-sekunder: #1f1f1f;
+  --warna-garis: #000000;
+  --warna-latar: #ffffff;
+  --warna-permukaan: #ffffff;
+  --warna-permukaan-2: #f2f2f2;
+  --warna-aksen: #b91c1c;
+  --warna-aksen-2: #0f4c5c;
+}
+
+html[data-tema="gelap"][data-kontras="tinggi"] {
+  --warna-latar: #0a0a0a;
+  --warna-permukaan: #141414;
+  --warna-permukaan-2: #1f1f1f;
+  --warna-teks: #ffffff;
+  --warna-teks-sekunder: #e5e5e5;
+  --warna-garis: #ffffff;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --tebal-garis: 3px;
+  }
+}

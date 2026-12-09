@@ -1,0 +1,21 @@
+{
+  "tujuan": [
+    { "id": "Semua", "nama": "Semua" },
+    { "id": "Ngajarin", "nama": "Ngajarin" },
+    { "id": "Menghibur", "nama": "Menghibur" },
+    { "id": "Menjual", "nama": "Menjual" },
+    { "id": "Menginspirasi", "nama": "Menginspirasi" },
+    { "id": "Mengabarkan", "nama": "Mengabarkan" },
+    { "id": "Budaya", "nama": "Budaya" }
+  ],
+  "tahap": [
+    { "id": "Semua", "nama": "Semua Tahap" },
+    { "id": "Ide & Riset", "nama": "Ide & Riset" },
+    { "id": "Naskah & Cerita", "nama": "Naskah & Cerita" },
+    { "id": "Visual & Animasi", "nama": "Visual & Animasi" },
+    { "id": "Suara & Musik", "nama": "Suara & Musik" },
+    { "id": "Teks Layar", "nama": "Teks Layar" },
+    { "id": "Penerbitan", "nama": "Penerbitan" },
+    { "id": "Skala Produksi", "nama": "Skala Produksi" }
+  ]
+}

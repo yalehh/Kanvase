@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id" data-tema="terang">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kanvas Cerita — Studio Produksi Video Pendek</title>
+    <meta
+      name="description"
+      content="Studio produksi konten video pendek berbahasa Indonesia yang berjalan lokal di browser: dari ide, naskah, tokoh animasi SVG, suara & musik, hingga ekspor video."
+    />
+    <meta property="og:title" content="Kanvas Cerita — Studio Produksi Video Pendek" />
+    <meta
+      property="og:description"
+      content="Studio produksi konten video pendek berbahasa Indonesia yang berjalan lokal di browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#E4572E" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: http:;"
+    />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:wght@600;700&family=Fredoka:wght@500;700&family=Space+Mono:wght@400;700&family=Caveat:wght@600;700&family=Oswald:wght@600;700&family=Bebas+Neue&family=Playfair+Display:wght@600;700&family=Lora:wght@500;700&family=Manrope:wght@500;700&family=Outfit:wght@600;800&family=DM+Sans:wght@500;700&family=Patrick+Hand&family=Rubik:wght@600;800&family=VT323&family=Syne:wght@700;800&family=Righteous&family=Baloo+2:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/komponen.css" />
+    <script>
+      // Terapkan tema awal secepat mungkin agar tidak berkedip
+      (function () {
+        try {
+          var saved = localStorage.getItem('kanvas-cerita:tema');
+          var preferGelap =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var tema = saved || (preferGelap ? 'gelap' : 'terang');
+          document.documentElement.setAttribute('data-tema', tema);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#konten-utama" class="skip-link">Lewati ke konten utama</a>
+    <div id="app" class="app-shell">
+      <header id="topbar-root" class="topbar-root"></header>
+      <main id="konten-utama" class="konten-utama" tabindex="-1"></main>
+    </div>
+    <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+    <div id="modal-root"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

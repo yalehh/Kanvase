@@ -1,0 +1,68 @@
+[
+  {
+    "id": "tiktok",
+    "nama": "TikTok",
+    "maksCaption": 2200,
+    "saranCaption": 150,
+    "saranHashtagMin": 3,
+    "saranHashtagMaks": 6,
+    "rasioUtama": "9:16",
+    "gayaBahasa": "Santai, langsung ke inti, kalimat pendek",
+    "jamSaran": "12.00–13.30 WIB & 19.00–21.30 WIB (saran umum)"
+  },
+  {
+    "id": "instagram-reels",
+    "nama": "Instagram Reels",
+    "maksCaption": 2200,
+    "saranCaption": 300,
+    "saranHashtagMin": 5,
+    "saranHashtagMaks": 12,
+    "rasioUtama": "9:16",
+    "gayaBahasa": "Menarik di baris pertama, ajak simpan & bagikan",
+    "jamSaran": "11.30–13.00 WIB & 18.30–20.30 WIB (saran umum)"
+  },
+  {
+    "id": "youtube-shorts",
+    "nama": "YouTube Shorts",
+    "maksCaption": 100,
+    "saranCaption": 70,
+    "saranHashtagMin": 3,
+    "saranHashtagMaks": 5,
+    "rasioUtama": "9:16",
+    "gayaBahasa": "Judul jelas dengan kata kunci pencarian",
+    "jamSaran": "15.00–17.00 WIB & 20.00–22.00 WIB (saran umum)"
+  },
+  {
+    "id": "facebook-reels",
+    "nama": "Facebook Reels",
+    "maksCaption": 2000,
+    "saranCaption": 180,
+    "saranHashtagMin": 3,
+    "saranHashtagMaks": 8,
+    "rasioUtama": "9:16",
+    "gayaBahasa": "Ramah keluarga, mengundang cerita di komentar",
+    "jamSaran": "09.00–11.00 WIB & 19.00–21.00 WIB (saran umum)"
+  },
+  {
+    "id": "x-threads",
+    "nama": "X / Threads",
+    "maksCaption": 280,
+    "saranCaption": 220,
+    "saranHashtagMin": 1,
+    "saranHashtagMaks": 3,
+    "rasioUtama": "1:1",
+    "gayaBahasa": "Tajam, opini singkat atau daftar beruntun",
+    "jamSaran": "08.00–10.00 WIB & 20.00–22.00 WIB (saran umum)"
+  },
+  {
+    "id": "linkedin",
+    "nama": "LinkedIn",
+    "maksCaption": 3000,
+    "saranCaption": 700,
+    "saranHashtagMin": 3,
+    "saranHashtagMaks": 5,
+    "rasioUtama": "4:5",
+    "gayaBahasa": "Profesional hangat, studi kasus & pembelajaran nyata",
+    "jamSaran": "08.30–10.30 WIB Selasa–Kamis (saran umum)"
+  }
+]

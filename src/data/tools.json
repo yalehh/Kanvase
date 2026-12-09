@@ -1,0 +1,617 @@
+[
+  {
+    "id": "ruang-ide",
+    "nama": "Ruang Ide",
+    "deskripsi": "Hasilkan 10 ide video pendek lengkap dengan sudut pandang unik sesuai niche dan kata kunci.",
+    "kategori": ["Ngajarin", "Menghibur", "Menjual"],
+    "tahap": "Ide & Riset",
+    "ikon": "💡",
+    "status": "aktif",
+    "fitur": [
+      "Bank 120 ide siap pakai dari 12 niche populer Indonesia",
+      "Generator 10 ide baru lengkap dengan sudut pandang cerita",
+      "Tombol kocok acak dan simpan ide favorit",
+      "Kirim langsung ke langkah Ide proyek aktif"
+    ]
+  },
+  {
+    "id": "pemburu-tren",
+    "nama": "Pemburu Tren",
+    "deskripsi": "Kelompokkan daftar topik atau berita menjadi klaster tema berpotensi viral dan sudut pandang segar.",
+    "kategori": ["Mengabarkan", "Menghibur", "Ngajarin"],
+    "tahap": "Ide & Riset",
+    "ikon": "🔥",
+    "status": "aktif",
+    "fitur": [
+      "Tempel banyak topik sekaligus untuk dikelompokkan otomatis",
+      "Penanda topik berpotensi viral dan daya tarik utama",
+      "3 sudut pandang unik untuk setiap topik",
+      "Berjalan lokal tanpa scraping internet"
+    ]
+  },
+  {
+    "id": "penguji-hook",
+    "nama": "Penguji Hook",
+    "deskripsi": "Buat 10 kalimat pembuka 3 detik dan bandingkan kekuatannya lewat skor penasaran, kejelasan, dan emosi.",
+    "kategori": ["Menghibur", "Menjual", "Ngajarin"],
+    "tahap": "Ide & Riset",
+    "ikon": "🎣",
+    "status": "aktif",
+    "fitur": [
+      "Buat 10 variasi hook pembuka 3 detik otomatis",
+      "Skor 0–100 untuk rasa penasaran, kejelasan, emosi, dan kesingkatan",
+      "Mode uji A/B untuk membandingkan dua hook tulisan sendiri",
+      "Pakai hook terbaik langsung ke proyek"
+    ]
+  },
+  {
+    "id": "peringkas-artikel",
+    "nama": "Peringkas Artikel",
+    "deskripsi": "Ubah teks panjang hingga 8.000 karakter menjadi 5 poin kunci, naskah 30 detik, dan 3 fakta mengejutkan.",
+    "kategori": ["Ngajarin", "Mengabarkan", "Menginspirasi"],
+    "tahap": "Ide & Riset",
+    "ikon": "📰",
+    "status": "aktif",
+    "fitur": [
+      "Penghitung karakter hingga 8.000 huruf dengan validasi",
+      "Ekstrak 5 poin kunci paling padat",
+      "Susun draf ringkas versi video 30 detik",
+      "Sorot 3 fakta mengejutkan untuk hook"
+    ]
+  },
+  {
+    "id": "bank-kutipan-fakta",
+    "nama": "Bank Kutipan & Fakta",
+    "deskripsi": "Simpan, beri tag, dan cari kumpulan kutipan, data unik, dan fakta menarik secara lokal di IndexedDB.",
+    "kategori": ["Menginspirasi", "Ngajarin", "Budaya"],
+    "tahap": "Ide & Riset",
+    "ikon": "📚",
+    "status": "aktif",
+    "fitur": [
+      "Simpan kutipan dan fakta lengkap dengan sumber dan tag",
+      "Pencarian cepat dan filter berdasarkan tag",
+      "Penyimpanan persisten di IndexedDB",
+      "Sisipkan kutipan langsung ke catatan ide proyek"
+    ]
+  },
+  {
+    "id": "papan-cerita",
+    "nama": "Papan Cerita",
+    "deskripsi": "Susun urutan adegan visual, durasi tiap klip, dan catatan kamera dalam kartu papan cerita.",
+    "kategori": ["Menghibur", "Ngajarin", "Budaya"],
+    "tahap": "Naskah & Cerita",
+    "ikon": "🗂️",
+    "status": "aktif",
+    "fitur": [
+      "Kartu adegan seret-lepas untuk urutan cerita",
+      "Hitung total durasi video otomatis per adegan",
+      "Catatan transisi dan arah gerak kamera",
+      "Sinkron dua arah dengan wizard langkah Naskah"
+    ]
+  },
+  {
+    "id": "penulis-naskah",
+    "nama": "Penulis Naskah",
+    "deskripsi": "Tulis naskah video pendek terstruktur dari pembuka, isi padat, hingga ajakan bertindak.",
+    "kategori": ["Ngajarin", "Menjual", "Menginspirasi"],
+    "tahap": "Naskah & Cerita",
+    "ikon": "✍️",
+    "status": "aktif",
+    "fitur": [
+      "Templat struktur 15, 30, 60, dan 90 detik",
+      "Estimasi waktu baca berdasarkan kecepatan bicara alami",
+      "Penanda penekanan kata untuk dubbing",
+      "Ekspor naskah ke TXT, MD, dan JSON"
+    ]
+  },
+  {
+    "id": "pemoles-naskah",
+    "nama": "Pemoles Naskah",
+    "deskripsi": "Rapikan kalimat kaku menjadi bahasa lisan yang renyah, santai, atau berwibawa sesuai target audiens.",
+    "kategori": ["Menjual", "Ngajarin", "Menghibur"],
+    "tahap": "Naskah & Cerita",
+    "ikon": "✨",
+    "status": "aktif",
+    "fitur": [
+      "Ubah gaya bahasa: baku, santai, Jawa, atau Sunda",
+      "Pangkas kata bertele-tele agar hemat durasi",
+      "Saran transisi antarkalimat agar mengalir",
+      "Perbandingan sebelum dan sesudah"
+    ]
+  },
+  {
+    "id": "pembuat-dialog",
+    "nama": "Pembuat Dialog",
+    "deskripsi": "Buat percakapan dua atau tiga tokoh yang hidup untuk sketsa komedi, edukasi, atau simulasi jualan.",
+    "kategori": ["Menghibur", "Menjual", "Ngajarin"],
+    "tahap": "Naskah & Cerita",
+    "ikon": "💬",
+    "status": "aktif",
+    "fitur": [
+      "Pilih 2–3 tokoh tetap dengan karakter berbeda",
+      "Pembagian giliran bicara dan ekspresi otomatis",
+      "Opsi balasan singkat yang memancing komentar",
+      "Langsung petakan ke adegan dan suara tokoh"
+    ]
+  },
+  {
+    "id": "pembuat-kuis-cepat",
+    "nama": "Pembuat Kuis Cepat",
+    "deskripsi": "Rancang format tebak-tebakan dan kuis interaktif 3–5 detik untuk menaikkan interaksi penonton.",
+    "kategori": ["Menghibur", "Ngajarin", "Budaya"],
+    "tahap": "Naskah & Cerita",
+    "ikon": "❓",
+    "status": "aktif",
+    "fitur": [
+      "Templat pertanyaan, hitung mundur, dan jawaban",
+      "Cocok untuk topik sejarah, bahasa daerah, dan sains",
+      "Otomatis tambah efek suara detik jam dan ding",
+      "Atur jeda berpikir penonton secara presisi"
+    ]
+  },
+  {
+    "id": "skor-retensi",
+    "nama": "Skor Retensi",
+    "deskripsi": "Audit alur naskah untuk mendeteksi bagian yang berpotensi membuat penonton menggeser video.",
+    "kategori": ["Ngajarin", "Menghibur", "Menjual"],
+    "tahap": "Naskah & Cerita",
+    "ikon": "📈",
+    "status": "aktif",
+    "fitur": [
+      "Deteksi kalimat pembuka yang terlalu lambat",
+      "Evaluasi ritme pergantian adegan tiap 2–4 detik",
+      "Saran sisipan pengait tengah (mid-hook)",
+      "Daftar perbaikan konkret per adegan"
+    ]
+  },
+  {
+    "id": "panggung-gaya",
+    "nama": "Panggung Gaya",
+    "deskripsi": "Jelajahi 60+ gaya visual SVG murni mulai dari sketsa tangan, potongan kertas, hingga wayang modern.",
+    "kategori": ["Budaya", "Menghibur", "Menginspirasi"],
+    "tahap": "Visual & Animasi",
+    "ikon": "🎨",
+    "status": "aktif",
+    "fitur": [
+      "60+ preset gaya dari 5 kelompok artistik",
+      "Kustomisasi palet warna, tebal garis, tekstur, dan grain",
+      "Pratinjau animasi langsung bersama tokoh contoh",
+      "Simpan gaya favorit dan terapkan ke proyek"
+    ]
+  },
+  {
+    "id": "bengkel-tokoh",
+    "nama": "Bengkel Tokoh",
+    "deskripsi": "Pilih dari katalog 500 tokoh Nusantara unik atau rakit tokoh kustom dari ratusan bagian SVG.",
+    "kategori": ["Menghibur", "Budaya", "Ngajarin"],
+    "tahap": "Visual & Animasi",
+    "ikon": "🧑",
+    "status": "aktif",
+    "fitur": [
+      "Katalog deterministik 500 tokoh berbeda siap pakai",
+      "Perakit modular: 12 tubuh, 40 rambut, 60 baju, 50 aksesori",
+      "Kunci slot saat mengacak dan simpan ke Gudang Aset",
+      "Ekspor PNG dan lembar karakter pose & ekspresi"
+    ]
+  },
+  {
+    "id": "perpustakaan-pose",
+    "nama": "Perpustakaan Pose",
+    "deskripsi": "Telusuri 40+ pose dan aksi beranimasi dengan rotasi sendi halus untuk tiap adegan cerita.",
+    "kategori": ["Menghibur", "Ngajarin", "Menginspirasi"],
+    "tahap": "Visual & Animasi",
+    "ikon": "🤸",
+    "status": "aktif",
+    "fitur": [
+      "40+ pose baku dan siklus aksi berulang",
+      "Pratinjau gerak langsung dengan tokoh pilihan",
+      "Atur kecepatan gerak dan arah hadap tokoh",
+      "Sisipkan pose langsung ke scene proyek aktif"
+    ]
+  },
+  {
+    "id": "animasi-teks-kinetik",
+    "nama": "Animasi Teks Kinetik",
+    "deskripsi": "Buat judul bergerak, hitung mundur, angka naik, dan kartu kutipan besar dalam SVG tajam.",
+    "kategori": ["Menjual", "Ngajarin", "Mengabarkan"],
+    "tahap": "Visual & Animasi",
+    "ikon": "🔤",
+    "status": "aktif",
+    "fitur": [
+      "Mode judul melompat, hitung mundur, angka naik, dan kutipan",
+      "Sesuaikan warna, font, dan kecepatan animasi",
+      "Pratinjau sesuai rasio 9:16, 1:1, atau 16:9",
+      "Sisipkan teks kinetik sebagai teks layar scene"
+    ]
+  },
+  {
+    "id": "infografik-bergerak",
+    "nama": "Infografik Bergerak",
+    "deskripsi": "Ubah angka tabel menjadi grafik batang, garis, atau donat beranimasi untuk konten edukasi.",
+    "kategori": ["Ngajarin", "Mengabarkan", "Menjual"],
+    "tahap": "Visual & Animasi",
+    "ikon": "📊",
+    "status": "aktif",
+    "fitur": [
+      "Input data label dan nilai secara langsung",
+      "Tiga bentuk grafik SVG: batang, garis, dan donat",
+      "Animasi pertumbuhan data mulus",
+      "Ekspor SVG/PNG atau tempel ke adegan proyek"
+    ]
+  },
+  {
+    "id": "foto-jadi-gerak",
+    "nama": "Foto Jadi Gerak",
+    "deskripsi": "Beri efek zoom, geser paralel, dan kedipan lembut pada gambar statis agar terasa hidup.",
+    "kategori": ["Mengabarkan", "Menginspirasi", "Budaya"],
+    "tahap": "Visual & Animasi",
+    "ikon": "🖼️",
+    "status": "aktif",
+    "fitur": [
+      "Efek Ken Burns otomatis untuk foto arsip",
+      "Lapisan partikel debu cahaya atau hujan tipis",
+      "Penyelarasan fokus ke subjek utama",
+      "Ekspor klip ke lini masa proyek"
+    ]
+  },
+  {
+    "id": "panel-komik",
+    "nama": "Panel Komik",
+    "deskripsi": "Susun adegan berbingkai komik lengkap dengan balon kata, garis aksi, dan suara teks onomatope.",
+    "kategori": ["Menghibur", "Budaya", "Ngajarin"],
+    "tahap": "Visual & Animasi",
+    "ikon": "💥",
+    "status": "aktif",
+    "fitur": [
+      "Tata letak 2–4 panel komik vertikal 9:16",
+      "Balon kata ekspresif dan efek suara komik",
+      "Isi tiap panel dengan tokoh dari Bengkel Tokoh",
+      "Animasi geser fokus panel demi panel"
+    ]
+  },
+  {
+    "id": "animator-logo",
+    "nama": "Animator Logo",
+    "deskripsi": "Buat intro dan outro logo singkat 2 detik untuk menutup video dengan identitas merek yang rapi.",
+    "kategori": ["Menjual", "Mengabarkan"],
+    "tahap": "Visual & Animasi",
+    "ikon": "🏷️",
+    "status": "aktif",
+    "fitur": [
+      "Preset animasi muncul memantul, garis gambar, dan tirai",
+      "Gunakan warna dari Brand Kit proyek",
+      "Durasi ringkas 1–3 detik",
+      "Ekspor dengan latar transparan atau warna merek"
+    ]
+  },
+  {
+    "id": "pembuat-latar",
+    "nama": "Pembuat Latar",
+    "deskripsi": "Rancang latar belakang berlapis dengan gradien, pola Nusantara, dan 11 preset tempat lokal.",
+    "kategori": ["Budaya", "Menghibur", "Ngajarin"],
+    "tahap": "Visual & Animasi",
+    "ikon": "🏞️",
+    "status": "aktif",
+    "fitur": [
+      "11 preset tempat: kota, desa, sawah, pantai, pasar, kelas, dan lainnya",
+      "Lapisan parallax langit, bangunan, dan latar depan",
+      "Kustomisasi warna utama, aksen, dan pola tekstur",
+      "Terapkan ke satu scene atau seluruh proyek"
+    ]
+  },
+  {
+    "id": "penghapus-latar-gambar",
+    "nama": "Penghapus Latar Gambar",
+    "deskripsi": "Pisahkan objek utama dari latar foto secara lokal di browser untuk stiker dan kolase.",
+    "kategori": ["Menjual", "Menghibur"],
+    "tahap": "Visual & Animasi",
+    "ikon": "✂️",
+    "status": "aktif",
+    "fitur": [
+      "Proses lokal di browser tanpa unggah ke server",
+      "Kuas penyempurnaan tepi objek",
+      "Tambah garis tepi stiker putih otomatis",
+      "Simpan hasil PNG ke Gudang Aset"
+    ]
+  },
+  {
+    "id": "ruang-rekam-suara",
+    "nama": "Ruang Rekam Suara",
+    "deskripsi": "Rekam sulih suara sendiri per adegan dengan hitung mundur 3 detik dan meter level mikrofon.",
+    "kategori": ["Ngajarin", "Menginspirasi", "Menghibur"],
+    "tahap": "Suara & Musik",
+    "ikon": "🎙️",
+    "status": "aktif",
+    "fitur": [
+      "Hitung mundur 3 detik sebelum rekam dimulai",
+      "Meter level suara real-time untuk cegah suara pecah",
+      "Putar ulang, potong, dan simpan rekaman ke IndexedDB",
+      "Pasang langsung ke narasi scene proyek"
+    ]
+  },
+  {
+    "id": "pembersih-audio",
+    "nama": "Pembersih Audio",
+    "deskripsi": "Rapikan rekaman suara dengan normalisasi volume, peredam desis, dan pemotong bagian hening.",
+    "kategori": ["Ngajarin", "Mengabarkan", "Menjual"],
+    "tahap": "Suara & Musik",
+    "ikon": "🎛️",
+    "status": "aktif",
+    "fitur": [
+      "Normalisasi puncak volume agar setara antarsesi",
+      "Filter peredam desis dan dengung rendah",
+      "Pemotongan hening otomatis di awal dan akhir",
+      "Ekspor hasil bersih ke format WAV"
+    ]
+  },
+  {
+    "id": "gudang-efek-suara",
+    "nama": "Gudang Efek Suara",
+    "deskripsi": "Jelajahi 80+ efek suara prosedural dari klik UI, komedi, alam, hingga suasana kota Indonesia.",
+    "kategori": ["Menghibur", "Ngajarin", "Budaya"],
+    "tahap": "Suara & Musik",
+    "ikon": "🔊",
+    "status": "aktif",
+    "fitur": [
+      "80+ efek suara prosedural bebas lisensi",
+      "Atur pitch, durasi, dan volume sebelum dipasang",
+      "8 kelompok kategori termasuk komedi, aksi, dan dapur",
+      "Sisipkan langsung ke timeline proyek aktif"
+    ]
+  },
+  {
+    "id": "pencampur-musik",
+    "nama": "Pencampur Musik",
+    "deskripsi": "Pilih dari 100+ trek musik prosedural termasuk gamelan pentatonik atau unggah musik sendiri.",
+    "kategori": ["Budaya", "Menginspirasi", "Menghibur"],
+    "tahap": "Suara & Musik",
+    "ikon": "🎵",
+    "status": "aktif",
+    "fitur": [
+      "100+ trek musik prosedural mulus tanpa batas hak cipta",
+      "Acak varian, kunci seed, ubah tempo BPM dan intensitas",
+      "Unggah musik pribadi dengan tampilan gelombang suara",
+      "Atur auto-ducking, fade in, dan fade out"
+    ]
+  },
+  {
+    "id": "penerjemah-dubbing",
+    "nama": "Penerjemah & Dubbing",
+    "deskripsi": "Terjemahkan naskah proyek ke bahasa Inggris, Jawa, Sunda, atau lainnya beserta sulih suara TTS.",
+    "kategori": ["Budaya", "Ngajarin", "Mengabarkan"],
+    "tahap": "Suara & Musik",
+    "ikon": "🌐",
+    "status": "aktif",
+    "fitur": [
+      "Terjemahkan seluruh narasi scene dengan AI atau Mode Demo",
+      "Pilihan bahasa target beragam termasuk bahasa daerah",
+      "Pratinjau suara TTS hasil terjemahan",
+      "Simpan subtitle multibahasa ke proyek"
+    ]
+  },
+  {
+    "id": "meja-subtitle",
+    "nama": "Meja Subtitle",
+    "deskripsi": "Pilih 50+ gaya subtitle dari ala Shorts, karaoke, komik, hingga batik dengan zona aman platform.",
+    "kategori": ["Menghibur", "Ngajarin", "Menjual"],
+    "tahap": "Teks Layar",
+    "ikon": "💬",
+    "status": "aktif",
+    "fitur": [
+      "50+ preset gaya subtitle siap pakai",
+      "Mode per kata, kelompok kata, karaoke, dan mesin tik",
+      "Deteksi kata kunci otomatis untuk sorotan warna",
+      "Panduan zona aman Shorts, Reels, dan TikTok"
+    ]
+  },
+  {
+    "id": "editor-srt",
+    "nama": "Editor SRT",
+    "deskripsi": "Impor, sunting teks dan penanda waktu subtitle secara presisi, lalu ekspor ke format .srt dan .vtt.",
+    "kategori": ["Ngajarin", "Mengabarkan", "Budaya"],
+    "tahap": "Teks Layar",
+    "ikon": "📝",
+    "status": "aktif",
+    "fitur": [
+      "Muat subtitle otomatis dari proyek aktif atau file .srt",
+      "Ubah waktu mulai, selesai, dan isi teks per baris",
+      "Validasi tumpang tindih waktu",
+      "Unduh file .srt dan .vtt siap unggah"
+    ]
+  },
+  {
+    "id": "video-lirik",
+    "nama": "Video Lirik",
+    "deskripsi": "Sinkronkan baris lirik atau puisi dengan ketukan tombol mengikuti alunan musik latar.",
+    "kategori": ["Menginspirasi", "Budaya", "Menghibur"],
+    "tahap": "Teks Layar",
+    "ikon": "🎶",
+    "status": "aktif",
+    "fitur": [
+      "Tandai waktu masuk tiap baris lirik dengan tombol spasi",
+      "Pratinjau animasi lirik di atas latar bergaya proyek",
+      "Dukungan musik prosedural atau file audio unggahan",
+      "Ekspor penanda waktu sebagai subtitle proyek"
+    ]
+  },
+  {
+    "id": "pembuat-thumbnail",
+    "nama": "Pembuat Thumbnail",
+    "deskripsi": "Rancang sampul video mencolok dari 30+ templat SVG dengan pemeriksa kontras dan pratinjau ukuran kecil.",
+    "kategori": ["Menjual", "Menghibur", "Ngajarin"],
+    "tahap": "Penerbitan",
+    "ikon": "🖼️",
+    "status": "aktif",
+    "fitur": [
+      "30+ templat thumbnail SVG untuk rasio 9:16, 1:1, dan 16:9",
+      "Pemeriksa kontras teks dan peringatan panjang judul",
+      "Pratinjau 3 ukuran: besar, feed, dan ikon kecil",
+      "Ekspor PNG/JPG dan simpan ke proyek atau Gudang Aset"
+    ]
+  },
+  {
+    "id": "pembuat-karusel",
+    "nama": "Pembuat Karusel",
+    "deskripsi": "Ubah poin penting naskah video menjadi rangkaian slide gambar karusel untuk Instagram dan LinkedIn.",
+    "kategori": ["Ngajarin", "Menjual", "Menginspirasi"],
+    "tahap": "Penerbitan",
+    "ikon": "📑",
+    "status": "aktif",
+    "fitur": [
+      "Konversi otomatis tiap scene menjadi 1 slide",
+      "Konsisten dengan palet gaya proyek",
+      "Nomor halaman dan ajakan geser otomatis",
+      "Ekspor semua slide dalam satu ZIP"
+    ]
+  },
+  {
+    "id": "caption-hashtag",
+    "nama": "Caption & Hashtag",
+    "deskripsi": "Susun takarir menarik beserta kelompok tagar luas, niche, dan tren sesuai batas platform.",
+    "kategori": ["Menjual", "Mengabarkan", "Menghibur"],
+    "tahap": "Penerbitan",
+    "ikon": "#️⃣",
+    "status": "aktif",
+    "fitur": [
+      "Variasi caption pendek untuk TikTok dan panjang untuk Reels",
+      "Pengelompokan 10–15 hashtag relevan",
+      "Ajakan bertindak yang memancing diskusi sehat",
+      "Salin sekali klik ke papan klip"
+    ]
+  },
+  {
+    "id": "jadwal-posting",
+    "nama": "Jadwal Posting",
+    "deskripsi": "Catat rencana tanggal dan jam tayang konten per platform dalam kalender lokal sederhana.",
+    "kategori": ["Menjual", "Mengabarkan", "Ngajarin"],
+    "tahap": "Penerbitan",
+    "ikon": "📅",
+    "status": "aktif",
+    "fitur": [
+      "Kalender mingguan dan daftar antrean tayang",
+      "Tautkan langsung dengan proyek Kanvas Cerita",
+      "Saran jam tayang umum per platform",
+      "Ekspor pengingat jadwal ke format ICS"
+    ]
+  },
+  {
+    "id": "pembuat-tautan-bio",
+    "nama": "Pembuat Tautan Bio",
+    "deskripsi": "Hasilkan halaman tautan bio statis ringan dalam satu file HTML siap unggah tanpa langganan.",
+    "kategori": ["Menjual", "Menginspirasi"],
+    "tahap": "Penerbitan",
+    "ikon": "🔗",
+    "status": "aktif",
+    "fitur": [
+      "Editor daftar tautan, profil singkat, dan warna neo-brutalist",
+      "Pratinjau tampilan ponsel langsung",
+      "Ekspor satu file HTML mandiri",
+      "Tanpa pelacak atau skrip pihak ketiga"
+    ]
+  },
+  {
+    "id": "catatan-performa",
+    "nama": "Catatan Performa",
+    "deskripsi": "Catat hasil penayangan, retensi, dan komentar terbaik dari video yang sudah terbit untuk bahan evaluasi.",
+    "kategori": ["Ngajarin", "Menjual", "Mengabarkan"],
+    "tahap": "Penerbitan",
+    "ikon": "📒",
+    "status": "aktif",
+    "fitur": [
+      "Buku catatan angka tayang, suka, simpan, dan bagikan",
+      "Tandai hook mana yang paling tinggi retensinya",
+      "Ringkasan pelajaran per seri konten",
+      "Ekspor laporan evaluasi ke CSV"
+    ]
+  },
+  {
+    "id": "mode-seri",
+    "nama": "Mode Seri",
+    "deskripsi": "Rencanakan serial video bersambung dengan penomoran episode, tokoh sama, dan benang merah cerita.",
+    "kategori": ["Budaya", "Ngajarin", "Menghibur"],
+    "tahap": "Skala Produksi",
+    "ikon": "🎬",
+    "status": "aktif",
+    "fitur": [
+      "Kelola 5–10 episode dalam satu alur besar",
+      "Bagikan tokoh tetap dan gaya ke seluruh episode",
+      "Template ringkasan episode sebelumnya",
+      "Pantau status selesai tiap bagian"
+    ]
+  },
+  {
+    "id": "brand-kit",
+    "nama": "Brand Kit",
+    "deskripsi": "Simpan paket warna, font, nada bahasa, dan tanda air merek agar semua proyek seragam.",
+    "kategori": ["Menjual", "Mengabarkan", "Ngajarin"],
+    "tahap": "Skala Produksi",
+    "ikon": "💼",
+    "status": "aktif",
+    "fitur": [
+      "Simpan hingga beberapa profil merek atau kanal",
+      "Palet warna utama, sekunder, dan font baku",
+      "Logo SVG dan teks penutup otomatis",
+      "Terapkan satu klik ke proyek baru"
+    ]
+  },
+  {
+    "id": "pabrik-prompt",
+    "nama": "Pabrik Prompt",
+    "deskripsi": "Ubah setiap scene proyek menjadi prompt siap tempel untuk Google Flow/Veo, Krea, Midjourney, dan Umum.",
+    "kategori": ["Menghibur", "Budaya", "Menginspirasi"],
+    "tahap": "Skala Produksi",
+    "ikon": "⚙️",
+    "status": "aktif",
+    "fitur": [
+      "Blok konsistensi tokoh & gaya yang bisa dikunci antar-scene",
+      "4 format target: Google Flow/Veo, Krea, Midjourney, Umum",
+      "Mode Sederhana, Detail, Sinematik, dan variasi sudut kamera",
+      "Pemeriksa kontradiksi dan ekspor TXT/MD/JSON/CSV"
+    ]
+  },
+  {
+    "id": "pemecah-video-panjang",
+    "nama": "Pemecah Video Panjang",
+    "deskripsi": "Pecah transkrip podcast atau video panjang menjadi beberapa potongan topik video pendek mandiri.",
+    "kategori": ["Ngajarin", "Mengabarkan", "Menginspirasi"],
+    "tahap": "Skala Produksi",
+    "ikon": "🪚",
+    "status": "aktif",
+    "fitur": [
+      "Tempel transkrip panjang untuk dicari momen terbaik",
+      "Buat beberapa proyek baru sekaligus dari satu sumber",
+      "Tambahkan hook pembuka untuk tiap potongan",
+      "Pertahankan konteks kutipan asli"
+    ]
+  },
+  {
+    "id": "gudang-aset",
+    "nama": "Gudang Aset",
+    "deskripsi": "Pusat penyimpanan lokal untuk tokoh kustom, rekaman audio, musik unggahan, font, dan thumbnail.",
+    "kategori": ["Menjual", "Ngajarin", "Budaya"],
+    "tahap": "Skala Produksi",
+    "ikon": "🗄️",
+    "status": "aktif",
+    "fitur": [
+      "Kelola aset tokoh kustom dan rekaman lokal",
+      "Pratinjau cepat gambar, audio, dan kutipan",
+      "Pantau kapasitas penyimpanan IndexedDB browser",
+      "Hapus atau ekspor aset satuan"
+    ]
+  },
+  {
+    "id": "impor-ekspor-proyek",
+    "nama": "Impor/Ekspor Proyek",
+    "deskripsi": "Cadangkan dan pindahkan proyek lengkap beserta asetnya dalam format JSON maupun paket ZIP portabel.",
+    "kategori": ["Ngajarin", "Menjual", "Budaya"],
+    "tahap": "Skala Produksi",
+    "ikon": "📦",
+    "status": "aktif",
+    "fitur": [
+      "Ekspor arsip proyek tunggal atau seluruh ruang kerja",
+      "Validasi ketat sebelum impor proyek",
+      "Sertakan aset audio, font, subtitle, dan naskah",
+      "Bebas dari API key pribadi demi keamanan"
+    ]
+  }
+]
