@@ -1,0 +1,291 @@
+// Data terpisah: Profil Suara Alami (>= 12 profil pria/wanita/anak/remaja/dewasa/lansia),
+// Gaya Bicara (10 emosi), Efek Karakter, Kamus Pelafalan, Sisipan Alami, dan Paket Neural WASM Lokal.
+
+export const PROFIL_SUARA_ALAMI = [
+  {
+    id: 'mas-bayu-santai',
+    nama: 'Mas Bayu - santai',
+    kelompok: 'Dewasa',
+    gender: 'pria',
+    usia: 'dewasa',
+    rate: 1.0,
+    pitch: 0.96,
+    jeda: 165,
+    variasiRate: 0.05,
+    variasiPitch: 0.05,
+    efek: 'hangat',
+    karakter: 'Ramah, seperti teman ngobrol santai sambil ngopi.'
+  },
+  {
+    id: 'mbak-sari-ramah',
+    nama: 'Mbak Sari - ramah',
+    kelompok: 'Dewasa',
+    gender: 'wanita',
+    usia: 'dewasa',
+    rate: 1.02,
+    pitch: 1.12,
+    jeda: 155,
+    variasiRate: 0.05,
+    variasiPitch: 0.06,
+    efek: 'bersih',
+    karakter: 'Cerah, jelas, akrab untuk penjelasan dan cerita ringan.'
+  },
+  {
+    id: 'bu-wati-keibuan',
+    nama: 'Bu Wati - keibuan',
+    kelompok: 'Dewasa',
+    gender: 'wanita',
+    usia: 'dewasa',
+    rate: 0.95,
+    pitch: 1.05,
+    jeda: 195,
+    variasiRate: 0.04,
+    variasiPitch: 0.05,
+    efek: 'hangat',
+    karakter: 'Lembut, menenangkan, penuh perhatian.'
+  },
+  {
+    id: 'bocah-raka-ceria',
+    nama: 'Bocah Raka - ceria',
+    kelompok: 'Anak-anak',
+    gender: 'pria',
+    usia: 'anak',
+    rate: 1.08,
+    pitch: 1.36,
+    jeda: 130,
+    variasiRate: 0.07,
+    variasiPitch: 0.07,
+    efek: 'bersih',
+    karakter: 'Antusias, lincah, cocok untuk tokoh anak laki-laki.'
+  },
+  {
+    id: 'dik-nisa-penasaran',
+    nama: 'Dik Nisa - penasaran',
+    kelompok: 'Anak-anak',
+    gender: 'wanita',
+    usia: 'anak',
+    rate: 1.06,
+    pitch: 1.42,
+    jeda: 140,
+    variasiRate: 0.06,
+    variasiPitch: 0.07,
+    efek: 'bersih',
+    karakter: 'Polos, suka bertanya, suara anak perempuan yang jernih.'
+  },
+  {
+    id: 'mbah-joyo-berat-pelan',
+    nama: 'Mbah Joyo - berat dan pelan',
+    kelompok: 'Lansia',
+    gender: 'pria',
+    usia: 'lansia',
+    rate: 0.86,
+    pitch: 0.78,
+    jeda: 245,
+    variasiRate: 0.04,
+    variasiPitch: 0.04,
+    efek: 'hangat',
+    karakter: 'Berwibawa, bijaksana, bertempo tenang khas sesepuh.'
+  },
+  {
+    id: 'nenek-lastri-dongeng',
+    nama: 'Nenek Lastri - pendongeng lembut',
+    kelompok: 'Lansia',
+    gender: 'wanita',
+    usia: 'lansia',
+    rate: 0.88,
+    pitch: 0.94,
+    jeda: 235,
+    variasiRate: 0.04,
+    variasiPitch: 0.05,
+    efek: 'hangat',
+    karakter: 'Hangat dan sabar seperti nenek bercerita sebelum tidur.'
+  },
+  {
+    id: 'narator-malam-bisik-hangat',
+    nama: 'Narator Malam - bisik hangat',
+    kelompok: 'Narator',
+    gender: 'pria',
+    usia: 'dewasa',
+    rate: 0.9,
+    pitch: 0.9,
+    jeda: 230,
+    variasiRate: 0.04,
+    variasiPitch: 0.04,
+    efek: 'gema',
+    karakter: 'Intim, pelan, cocok untuk cerita malam atau renungan.'
+  },
+  {
+    id: 'bang-dika-enerjik',
+    nama: 'Bang Dika - enerjik',
+    kelompok: 'Remaja',
+    gender: 'pria',
+    usia: 'remaja',
+    rate: 1.1,
+    pitch: 1.02,
+    jeda: 120,
+    variasiRate: 0.07,
+    variasiPitch: 0.06,
+    efek: 'bersih',
+    karakter: 'Cepat tanggap, ekspresif, cocok untuk komedi atau fakta cepat.'
+  },
+  {
+    id: 'teh-mila-akrab',
+    nama: 'Teh Mila - akrab',
+    kelompok: 'Remaja',
+    gender: 'wanita',
+    usia: 'remaja',
+    rate: 1.06,
+    pitch: 1.16,
+    jeda: 135,
+    variasiRate: 0.06,
+    variasiPitch: 0.06,
+    efek: 'hangat',
+    karakter: 'Luwes, ceria, bernuansa obrolan anak muda.'
+  },
+  {
+    id: 'pak-hendra-tegas',
+    nama: 'Pak Hendra - tegas',
+    kelompok: 'Dewasa',
+    gender: 'pria',
+    usia: 'dewasa',
+    rate: 0.96,
+    pitch: 0.85,
+    jeda: 185,
+    variasiRate: 0.03,
+    variasiPitch: 0.04,
+    efek: 'bersih',
+    karakter: 'Mantap dan terpercaya untuk dokumenter dan edukasi.'
+  },
+  {
+    id: 'tante-rina-ekspresif',
+    nama: 'Tante Rina - ekspresif',
+    kelompok: 'Komedi',
+    gender: 'wanita',
+    usia: 'dewasa',
+    rate: 1.07,
+    pitch: 1.14,
+    jeda: 130,
+    variasiRate: 0.08,
+    variasiPitch: 0.08,
+    efek: 'bersih',
+    karakter: 'Lincah dan penuh dinamika untuk dialog jenaka.'
+  },
+  {
+    id: 'kang-asep-warung',
+    nama: 'Kang Asep - santai warung',
+    kelompok: 'Komedi',
+    gender: 'pria',
+    usia: 'dewasa',
+    rate: 1.03,
+    pitch: 0.94,
+    jeda: 160,
+    variasiRate: 0.06,
+    variasiPitch: 0.06,
+    efek: 'hangat',
+    karakter: 'Cair dan akrab seperti ngobrol di teras rumah.'
+  },
+  {
+    id: 'kak-tari-edukasi',
+    nama: 'Kak Tari - jelas & ramah',
+    kelompok: 'Narator',
+    gender: 'wanita',
+    usia: 'remaja',
+    rate: 1.0,
+    pitch: 1.1,
+    jeda: 160,
+    variasiRate: 0.05,
+    variasiPitch: 0.05,
+    efek: 'bersih',
+    karakter: 'Artikulasi rapi untuk tutorial, sains, dan cerita anak.'
+  }
+];
+
+export const GAYA_BICARA_EMOSI = [
+  { id: 'biasa', nama: 'Biasa (Natural)', rateFaktor: 1.0, pitchFaktor: 1.0, volumeFaktor: 1.0, jedaTambahanMs: 0, kontur: 'datar-alami' },
+  { id: 'ceria', nama: 'Ceria', rateFaktor: 1.06, pitchFaktor: 1.08, volumeFaktor: 1.0, jedaTambahanMs: -25, kontur: 'naik-ringan' },
+  { id: 'sedih', nama: 'Sedih', rateFaktor: 0.89, pitchFaktor: 0.92, volumeFaktor: 0.88, jedaTambahanMs: 110, kontur: 'turun-lembut' },
+  { id: 'marah', nama: 'Marah / Kesal', rateFaktor: 1.07, pitchFaktor: 0.95, volumeFaktor: 1.0, jedaTambahanMs: -35, kontur: 'tekanan-kuat' },
+  { id: 'takut', nama: 'Takut / Cemas', rateFaktor: 1.05, pitchFaktor: 1.09, volumeFaktor: 0.86, jedaTambahanMs: 65, kontur: 'berhenti-singkat' },
+  { id: 'bisik', nama: 'Bisik', rateFaktor: 0.91, pitchFaktor: 0.96, volumeFaktor: 0.65, jedaTambahanMs: 90, kontur: 'lembut-intim' },
+  { id: 'semangat', nama: 'Semangat', rateFaktor: 1.1, pitchFaktor: 1.07, volumeFaktor: 1.0, jedaTambahanMs: -30, kontur: 'enerjik' },
+  { id: 'bercanda', nama: 'Bercanda', rateFaktor: 1.04, pitchFaktor: 1.06, volumeFaktor: 0.98, jedaTambahanMs: 25, kontur: 'mengayun' },
+  { id: 'mengantuk', nama: 'Mengantuk', rateFaktor: 0.84, pitchFaktor: 0.9, volumeFaktor: 0.8, jedaTambahanMs: 140, kontur: 'melambat' },
+  { id: 'tegas', nama: 'Tegas', rateFaktor: 0.97, pitchFaktor: 0.93, volumeFaktor: 1.0, jedaTambahanMs: 40, kontur: 'stabil-jelas' }
+];
+
+export const EFEK_KARAKTER_REKAMAN = [
+  { id: 'asli', nama: 'Asli (Alami)', pitchSemitone: 0, formantGeser: 1.0, filter: 'bersih', deskripsi: 'Suara rekaman asli tanpa ubah karakter.' },
+  { id: 'anak-kecil', nama: 'Anak Kecil', pitchSemitone: 4.5, formantGeser: 1.24, filter: 'cerah', deskripsi: 'Pitch dinaikkan lembut agar terdengar seperti suara anak yang jernih.' },
+  { id: 'nenek', nama: 'Nenek / Kakek', pitchSemitone: -2.2, formantGeser: 0.92, filter: 'hangat', deskripsi: 'Sedikit lebih rendah dan hangat tanpa bergetar berlebihan.' },
+  { id: 'robot-lucu', nama: 'Robot Lucu', pitchSemitone: 1.5, formantGeser: 1.05, filter: 'robot-ringan', deskripsi: 'Warna metalik bersih yang tetap mudah dimengerti.' },
+  { id: 'raksasa', nama: 'Raksasa', pitchSemitone: -5.5, formantGeser: 0.78, filter: 'dalam', deskripsi: 'Nada dalam dan bertubuh besar tanpa pecah.' },
+  { id: 'bisikan', nama: 'Bisikan', pitchSemitone: 0.5, formantGeser: 1.04, filter: 'bisik', deskripsi: 'Mengurangi nada dasar dan menonjolkan hembusan udara halus.' }
+];
+
+export const KAMUS_PELAFALAN_BAWAAN = {
+  dll: 'dan lain-lain',
+  dsb: 'dan sebagainya',
+  dst: 'dan seterusnya',
+  yg: 'yang',
+  dgn: 'dengan',
+  utk: 'untuk',
+  sdh: 'sudah',
+  blm: 'belum',
+  krn: 'karena',
+  kpd: 'kepada',
+  tdk: 'tidak',
+  tsb: 'tersebut',
+  dr: 'dari',
+  pd: 'pada',
+  sm: 'sama',
+  aja: 'a-ja',
+  nggak: 'enggak',
+  gak: 'enggak',
+  udah: 'u-dah',
+  emang: 'e-mang',
+  gimana: 'gi-ma-na',
+  kenapa: 'ke-na-pa',
+  bgt: 'banget',
+  kmrn: 'kemarin',
+  bsk: 'besok',
+  skrg: 'sekarang',
+  org: 'orang',
+  bkn: 'bukan',
+  UMKM: 'U M K M',
+  AI: 'A I',
+  HP: 'ha pe',
+  TV: 'ti vi',
+  WC: 'we se',
+  SD: 'es de',
+  SMP: 'es em pe',
+  SMA: 'es em a',
+  KTP: 'ka te pe',
+  SIM: 'sim',
+  WIB: 'we i be',
+  WITA: 'wi ta',
+  WIT: 'wit'
+};
+
+export const SISIPAN_ALAMI = {
+  pembuka: ['Nah,', 'Eh,', 'Hmm,'],
+  tengah: ['yah,', 'kan,', 'tuh,'],
+  heran: ['Eh tunggu,', 'Lho,', 'Wah,'],
+  ringan: ['hehe,', 'hmm,']
+};
+
+export const SUARA_NEURAL_WASMS = [
+  {
+    id: 'wasm-id-sari-v1',
+    nama: 'Suara Premium Lokal: Sari (Natural VITS)',
+    ukuranMb: 28,
+    bahasa: 'id-ID',
+    deskripsi: 'Mesin suara saraf ringan berbasis WebAssembly (~28 MB sekali unduh, tersimpan di cache browser).'
+  },
+  {
+    id: 'wasm-id-bayu-v1',
+    nama: 'Suara Premium Lokal: Bayu (Santai VITS)',
+    ukuranMb: 31,
+    bahasa: 'id-ID',
+    deskripsi: 'Suara pria natural berbasis WebAssembly (~31 MB sekali unduh, berjalan 100% offline setelah diunduh).'
+  }
+];

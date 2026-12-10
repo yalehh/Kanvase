@@ -1,4 +1,24 @@
-// Pustaka Suara: 84 preset suara, normalisasi teks Indonesia, estimasi durasi, dan pemetaan tokoh
+// Pustaka Suara: 14 Profil Suara Alami + 84 Preset Kompatibel, 10 Gaya Emosi,
+// Normalisasi Teks Indonesia Lanjut (Rp, tanggal, jam, singkatan, kata lisan, kamus proyek),
+// Estimasi Durasi, & Pemetaan Tokoh.
+import {
+  PROFIL_SUARA_ALAMI,
+  GAYA_BICARA_EMOSI,
+  EFEK_KARAKTER_REKAMAN,
+  KAMUS_PELAFALAN_BAWAAN,
+  SISIPAN_ALAMI,
+  SUARA_NEURAL_WASMS
+} from '../../data/katalog-suara.js';
+import { bacaPengaturan, tulisPengaturan } from '../storage.js';
+
+export {
+  PROFIL_SUARA_ALAMI,
+  GAYA_BICARA_EMOSI,
+  EFEK_KARAKTER_REKAMAN,
+  KAMUS_PELAFALAN_BAWAAN,
+  SISIPAN_ALAMI,
+  SUARA_NEURAL_WASMS
+};
 
 const KELOMPOK_PRESET = [
   {
@@ -135,23 +155,56 @@ function buatId(nama) {
     .replace(/^-|-$/g, '');
 }
 
-export const DAFTAR_PRESET_SUARA = KELOMPOK_PRESET.flatMap((g) =>
+const PRESET_WARISAN = KELOMPOK_PRESET.flatMap((g) =>
   g.variasi.map(([nama, rate, pitch, jeda, efek]) => ({
     id: buatId(nama),
     nama,
     kelompok: g.kelompok,
+    gender: /perempuan|ibu|nenek|tante|mbak|teh|dik nisa|peri|bude/i.test(nama) ? 'wanita' : 'pria',
+    usia: g.kelompok === 'Anak-anak' ? 'anak' : g.kelompok === 'Remaja' ? 'remaja' : g.kelompok === 'Lansia' ? 'lansia' : 'dewasa',
     rate,
     pitch,
     jeda,
-    efek
+    variasiRate: 0.04,
+    variasiPitch: 0.04,
+    efek,
+    alami: false
   }))
 );
+
+export const DAFTAR_PRESET_SUARA = [
+  ...PROFIL_SUARA_ALAMI.map((p) => ({ ...p, alami: true })),
+  ...PRESET_WARISAN
+];
 
 export function ambilPresetSuara(id) {
   return DAFTAR_PRESET_SUARA.find((p) => p.id === id) || DAFTAR_PRESET_SUARA[0];
 }
 
-// Normalisasi angka & singkatan Indonesia sebelum dibaca TTS
+export function ambilGayaEmosi(id) {
+  return GAYA_BICARA_EMOSI.find((g) => g.id === id) || GAYA_BICARA_EMOSI[0];
+}
+
+export function ambilPreferensiSuaraTerakhir() {
+  return bacaPengaturan('preferensi-suara-terakhir', {
+    presetId: 'mas-bayu-santai',
+    gayaBicara: 'biasa',
+    kadarSisipan: 25
+  });
+}
+
+export function simpanPreferensiSuaraTerakhir(pref = {}) {
+  const lama = ambilPreferensiSuaraTerakhir();
+  const baru = {
+    presetId: pref.presetId || lama.presetId || 'mas-bayu-santai',
+    gayaBicara: pref.gayaBicara || lama.gayaBicara || 'biasa',
+    kadarSisipan: Math.max(0, Math.min(100, Number(pref.kadarSisipan ?? lama.kadarSisipan ?? 25)))
+  };
+  tulisPengaturan('preferensi-suara-terakhir', baru);
+  return baru;
+}
+
+// Normalisasi angka hingga ratusan juta/miliar untuk dibaca TTS Indonesia natural
 const SATUAN = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
 
 export function angkaKeKata(n) {
@@ -172,45 +225,73 @@ export function angkaKeKata(n) {
   if (num < 1000000) {
     return `${angkaKeKata(Math.floor(num / 1000))} ribu ${num % 1000 ? angkaKeKata(num % 1000) : ''}`.trim();
   }
+  if (num < 1000000000) {
+    return `${angkaKeKata(Math.floor(num / 1000000))} juta ${num % 1000000 ? angkaKeKata(num % 1000000) : ''}`.trim();
+  }
+  if (num < 1000000000000) {
+    return `${angkaKeKata(Math.floor(num / 1000000000))} miliar ${num % 1000000000 ? angkaKeKata(num % 1000000000) : ''}`.trim();
+  }
   return String(num);
 }
 
-const SINGKATAN_BAKU = {
-  dll: 'dan lain-lain',
-  dsb: 'dan sebagainya',
-  yg: 'yang',
-  dgn: 'dengan',
-  utk: 'untuk',
-  sdh: 'sudah',
-  blm: 'belum',
-  krn: 'karena',
-  kpd: 'kepada',
-  UMKM: 'U M K M',
-  AI: 'A I',
-  HP: 'ha pe',
-  SD: 'es de',
-  SMP: 'es em pe',
-  SMA: 'es em a'
-};
+const NAMA_BULAN_ID = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+];
 
 export function normalisasiTeksIndonesia(teks, kamusKustom = {}) {
-  let out = String(teks || '').replace(/\s*\/\s*/g, ' ');
-  // Mata uang Rp
-  out = out.replace(/Rp\s?([\d.]+)/gi, (_, angka) => {
-    const bersih = angka.replace(/\./g, '');
-    return `${angkaKeKata(Number(bersih))} rupiah`;
+  let out = String(teks || '');
+
+  // 1. Format tanggal angka: DD/MM/YYYY atau DD-MM-YYYY (diproses sebelum menghapus '/')
+  out = out.replace(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/g, (_, d, m, y) => {
+    const bulan = NAMA_BULAN_ID[Math.max(0, Math.min(11, Number(m) - 1))] || angkaKeKata(Number(m));
+    return `${angkaKeKata(Number(d))} ${bulan} ${angkaKeKata(Number(y))}`;
   });
-  // Persen
+
+  out = out.replace(/\s*\/\s*/g, ' ');
+
+  // 2. Mata uang Rp (contoh: Rp 15.000, Rp2.500.000)
+  out = out.replace(/Rp\.?\s*([\d.]+)(?:,(\d{1,2}))?/gi, (_, angka, sen) => {
+    const bersih = angka.replace(/\./g, '');
+    const dasar = `${angkaKeKata(Number(bersih))} rupiah`;
+    if (sen && Number(sen) > 0) {
+      return `${dasar} ${angkaKeKata(Number(sen))} sen`;
+    }
+    return dasar;
+  });
+
+  // 3. Format jam: 08:30, 08.30 WIB, 19:00
+  out = out.replace(/\b([01]?\d|2[0-3])[:.]([0-5]\d)(?:\s*(WIB|WITA|WIT))?\b/g, (_, jam, menit, zona) => {
+    const jamKata = angkaKeKata(Number(jam));
+    const menitNum = Number(menit);
+    const menitKata = menitNum > 0 ? ` lewat ${angkaKeKata(menitNum)}` : ' tepat';
+    const zonaKata = zona ? ` ${KAMUS_PELAFALAN_BAWAAN[zona] || zona}` : '';
+    return `pukul ${jamKata}${menitKata}${zonaKata}`;
+  });
+
+  // 4. Persen & desimal koma (contoh 2,5% atau 12,5)
+  out = out.replace(/(\d+),(\d+)%/g, (_, a, b) => `${angkaKeKata(Number(a))} koma ${angkaKeKata(Number(b))} persen`);
   out = out.replace(/(\d+)%/g, (_, a) => `${angkaKeKata(Number(a))} persen`);
-  // Angka berdiri sendiri (termasuk tahun)
-  out = out.replace(/\b(\d{1,6})\b/g, (_, a) => angkaKeKata(Number(a)));
-  // Kamus pelafalan kustom + singkatan
-  const gabungan = { ...SINGKATAN_BAKU, ...kamusKustom };
+  out = out.replace(/\b(\d+),(\d+)\b/g, (_, a, b) => `${angkaKeKata(Number(a))} koma ${angkaKeKata(Number(b))}`);
+
+  // 5. Angka ribuan bertitik (contoh: 1.500 -> seribu lima ratus)
+  out = out.replace(/\b(\d{1,3}(?:\.\d{3})+)\b/g, (_, a) => angkaKeKata(Number(a.replace(/\./g, ''))));
+
+  // 6. Angka berdiri sendiri (termasuk tahun)
+  out = out.replace(/\b(\d{1,9})\b/g, (_, a) => angkaKeKata(Number(a)));
+
+  // 7. Kamus pelafalan kustom per proyek + bawaan Indonesia lisan
+  const kamusObj = Array.isArray(kamusKustom)
+    ? Object.fromEntries(kamusKustom.map((k) => [k.kata || k.istilah, k.baca || k.padanan]).filter(([a]) => a))
+    : kamusKustom || {};
+  const gabungan = { ...KAMUS_PELAFALAN_BAWAAN, ...kamusObj };
   for (const [kata, ganti] of Object.entries(gabungan)) {
     if (!kata) continue;
     const aman = kata.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    out = out.replace(new RegExp(`\\b${aman}\\b`, 'g'), ganti);
+    const isAkronim = /^[A-Z0-9]{2,6}$/.test(kata);
+    out = out.replace(new RegExp(`\\b${aman}\\b`, isAkronim ? 'g' : 'gi'), ganti);
   }
+
   return out.replace(/\s+/g, ' ').trim();
 }
 
@@ -221,30 +302,37 @@ export function estimasiDurasiNarasi(teks, rate = 1) {
     .split(/\s+/)
     .filter(Boolean).length;
   if (!kata) return 0;
-  // Rata-rata 2.5 kata per detik pada rate 1.0
-  const detik = kata / (2.5 * Math.max(0.5, rate || 1));
+  // Rata-rata 2.5 kata per detik pada rate 1.0 + tambahan jeda tanda baca
+  const tandaBaca = (String(teks || '').match(/[,;.!?]|\.\.\./g) || []).length;
+  const jedaEkstra = tandaBaca * 0.14;
+  const detik = kata / (2.5 * Math.max(0.5, rate || 1)) + jedaEkstra;
   return Number(Math.max(1.5, detik).toFixed(1));
 }
 
 export function petakanTokohKeSuara(tokoh) {
-  if (!tokoh) return 'narator-hangat';
+  if (!tokoh) return 'mas-bayu-santai';
   const kat = (tokoh.kategori || '').toLowerCase();
-  const peran = (tokoh.peran || '').toLowerCase();
+  const peran = `${tokoh.nama || ''} ${tokoh.peran || ''} ${tokoh.deskripsi || ''}`.toLowerCase();
 
-  if (peran.includes('kakek') || peran.includes('sesepuh')) return 'kakek-bijak';
-  if (peran.includes('nenek')) return 'nenek-sabar';
-  if (peran.includes('balita') || peran.includes('murid sd') || peran.includes('adik')) return 'anak-ceria';
+  if (peran.includes('pakde') || peran.includes('kakek') || peran.includes('sesepuh') || peran.includes('mbah')) {
+    return 'mbah-joyo-berat-pelan';
+  }
+  if (peran.includes('nenek')) return 'nenek-lastri-dongeng';
+  if (peran.includes('balita') || peran.includes('murid sd') || peran.includes('adik') || peran.includes('anak') || peran.includes('ningsih') || peran.includes('kirana')) {
+    return /nisa|kirana|ningsih|perempuan|adik/.test(peran) ? 'dik-nisa-penasaran' : 'bocah-raka-ceria';
+  }
   if (peran.includes('robot') || peran.includes('ai')) return 'robot-asisten';
   if (peran.includes('alien')) return 'alien-penasaran';
   if (peran.includes('penyihir')) return 'penyihir-bijak';
   if (peran.includes('peri')) return 'peri-hutan';
   if (peran.includes('hantu')) return 'hantu-lucu-ramah';
   if (peran.includes('raksasa')) return 'raksasa-baik-hati';
-  if (peran.includes('dokter')) return 'dokter-menjelaskan';
-  if (peran.includes('ibu')) return 'ibu-hangat';
-  if (peran.includes('bapak')) return 'bapak-tegas';
-  if (kat.includes('komedi')) return 'tukang-ngeyel';
-  if (kat.includes('pelajar')) return 'remaja-bersemangat';
-  if (kat.includes('bisnis')) return 'pengusaha-umkm-ramah';
-  return 'narator-santais'.replace('santais', 'santai');
+  if (peran.includes('ibu') || peran.includes('bu ') || peran.includes('lestari') || peran.includes('wati')) {
+    return 'bu-wati-keibuan';
+  }
+  if (peran.includes('dokter') || peran.includes('bapak') || peran.includes('pak ')) return 'pak-hendra-tegas';
+  if (kat.includes('komedi')) return 'tante-rina-ekspresif';
+  if (kat.includes('pelajar') || kat.includes('remaja')) return 'bang-dika-enerjik';
+  if (kat.includes('bisnis')) return 'mas-bayu-santai';
+  return 'mbak-sari-ramah';
 }

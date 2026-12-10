@@ -317,76 +317,76 @@
   {
     "id": "ruang-rekam-suara",
     "nama": "Ruang Rekam Suara",
-    "deskripsi": "Rekam sulih suara sendiri per adegan dengan hitung mundur 3 detik dan meter level mikrofon.",
+    "deskripsi": "Rekam narasi 48 kHz mono dengan teleprompter, uji mikrofon 5 detik, hingga 5 take per adegan, dan efek suara karakter.",
     "kategori": ["Ngajarin", "Menginspirasi", "Menghibur"],
     "tahap": "Suara & Musik",
     "ikon": "🎙️",
     "status": "aktif",
     "fitur": [
-      "Hitung mundur 3 detik sebelum rekam dimulai",
-      "Meter level suara real-time untuk cegah suara pecah",
-      "Putar ulang, potong, dan simpan rekaman ke IndexedDB",
-      "Pasang langsung ke narasi scene proyek"
+      "Hitung mundur 3s, pilih mikrofon, uji 5 detik, & echo/noise/AGC toggle",
+      "Teleprompter bergulir otomatis mengikuti laju baca",
+      "Simpan hingga 5 take per adegan dan bandingkan bentuk gelombang",
+      "Efek karakter alami (anak, nenek, robot lucu, raksasa, bisikan)"
     ]
   },
   {
     "id": "pembersih-audio",
     "nama": "Pembersih Audio",
-    "deskripsi": "Rapikan rekaman suara dengan normalisasi volume, peredam desis, dan pemotong bagian hening.",
+    "deskripsi": "Redam dengung listrik 50 Hz, desis, klik mulut, napas keras, de-esser, auto EQ 3 preset, dan potong hening pintar.",
     "kategori": ["Ngajarin", "Mengabarkan", "Menjual"],
     "tahap": "Suara & Musik",
     "ikon": "🎛️",
     "status": "aktif",
     "fitur": [
-      "Normalisasi puncak volume agar setara antarsesi",
-      "Filter peredam desis dan dengung rendah",
-      "Pemotongan hening otomatis di awal dan akhir",
-      "Ekspor hasil bersih ke format WAV"
+      "Pemrosesan Web Worker 48 kHz & normalisasi -16 LUFS",
+      "3 preset EQ vokal: Natural, Siaran Jernih, dan Hangat",
+      "Pemotong hening pintar menyisakan jeda napas 0,2-0,4 detik",
+      "Bandingkan Sebelum/Sesudah secara langsung beserta grafik spektrum"
     ]
   },
   {
     "id": "gudang-efek-suara",
     "nama": "Gudang Efek Suara",
-    "deskripsi": "Jelajahi 80+ efek suara prosedural dari klik UI, komedi, alam, hingga suasana kota Indonesia.",
+    "deskripsi": "Jelajahi 220+ efek suara prosedural lintas 7 kategori, kontrol ruang reverb & pan, serta suasana latar berlapis.",
     "kategori": ["Menghibur", "Ngajarin", "Budaya"],
     "tahap": "Suara & Musik",
     "ikon": "🔊",
     "status": "aktif",
     "fitur": [
-      "80+ efek suara prosedural bebas lisensi",
-      "Atur pitch, durasi, dan volume sebelum dipasang",
-      "8 kelompok kategori termasuk komedi, aksi, dan dapur",
-      "Sisipkan langsung ke timeline proyek aktif"
+      "220+ efek suara prosedural (UI, komedi, alam, kota Indonesia, rumah, fantasi, aksi)",
+      "Kontrol volume, pitch, durasi, reverb ruang (kamar/aula/gua/lapangan), & stereo pan",
+      "Suasana Latar Berlapis mulus seperti Pasar Pagi & Hujan di Warung",
+      "Pencarian kata kunci Indonesia, daftar favorit, dan baru dipakai"
     ]
   },
   {
     "id": "pencampur-musik",
     "nama": "Pencampur Musik",
-    "deskripsi": "Pilih dari 100+ trek musik prosedural termasuk gamelan pentatonik atau unggah musik sendiri.",
+    "deskripsi": "Pilih dari 210+ trek musik lintas 14 genre Nusantara & modern, mixer 5 bus, auto-ducking, atau unggah musik dengan deteksi BPM.",
     "kategori": ["Budaya", "Menginspirasi", "Menghibur"],
     "tahap": "Suara & Musik",
     "ikon": "🎵",
     "status": "aktif",
     "fitur": [
-      "100+ trek musik prosedural mulus tanpa batas hak cipta",
-      "Acak varian, kunci seed, ubah tempo BPM dan intensitas",
-      "Unggah musik pribadi dengan tampilan gelombang suara",
-      "Atur auto-ducking, fade in, dan fade out"
+      "210+ trek 14 genre (Gamelan, Jaipong, Keroncong, Koplo, Pop, Lo-fi, Jazz, dll)",
+      "Struktur intro-inti-bridge-outro rapi + tombol Pilihkan Musik Otomatis",
+      "Mixer 5 bus (Narasi, Dialog, Musik, Efek, Suasana) dengan Mute, Solo, & Pan",
+      "Unggah MP3/WAV/OGG sendiri dengan deteksi BPM & pemotong loop crossfade"
     ]
   },
   {
     "id": "penerjemah-dubbing",
     "nama": "Penerjemah & Dubbing",
-    "deskripsi": "Terjemahkan naskah proyek ke bahasa Inggris, Jawa, Sunda, atau lainnya beserta sulih suara TTS.",
+    "deskripsi": "Terjemahkan naskah ke 12 bahasa termasuk Jawa Ngoko/Krama & Sunda Loma/Lemes lengkap dengan Glosarium, Cek Balik, & dubbing TTS.",
     "kategori": ["Budaya", "Ngajarin", "Mengabarkan"],
     "tahap": "Suara & Musik",
     "ikon": "🌐",
     "status": "aktif",
     "fitur": [
-      "Terjemahkan seluruh narasi scene dengan AI atau Mode Demo",
-      "Pilihan bahasa target beragam termasuk bahasa daerah",
-      "Pratinjau suara TTS hasil terjemahan",
-      "Simpan subtitle multibahasa ke proyek"
+      "12 bahasa dengan badge dukungan TTS, Glosarium Proyek, & penyesuaian idiom",
+      "3 gaya terjemahan (Setia, Natural, Santai), Cek Balik makna, & alternatif Ragu",
+      "Penyesuaian durasi dubbing otomatis agar kalimat padat dan pas dengan adegan",
+      "Pemoles Gaya Bahasa Lisan Indonesia berdampingan (Asli vs Lisan)"
     ]
   },
   {

@@ -1,5 +1,6 @@
 // Model data proyek, migrasi antar-tahap, CRUD, riwayat undo/redo, dan autosave
 import { ambilSemua, ambilSatu, simpanSatu, hapusSatu } from './storage.js';
+import { batasiFps } from './preset-kualitas.js';
 
 export function buatId(awalan = 'pry') {
   return `${awalan}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -79,8 +80,13 @@ export function migrasiProyek(p) {
       bahasa: 'Indonesia santai',
       tujuan: 'Ngajarin',
       nada: 'hangat',
+      gayaBahasa: 'santai',
+      tingkatSantai: 75,
+      profilBicara: 'narator',
       ...(p.pengaturan || {})
     },
+    kamusPelafalan: Array.isArray(p.kamusPelafalan) ? p.kamusPelafalan : [],
+    glosarium: Array.isArray(p.glosarium) ? p.glosarium : [],
     ide: {
       topik: '',
       sumberTeks: '',
@@ -107,7 +113,9 @@ export function migrasiProyek(p) {
               audio: {
                 sumber: 'tts',
                 rekamanId: null,
-                presetId: 'narator-hangat',
+                presetId: 'mas-bayu-santai',
+                gayaBicara: 'biasa',
+                kadarSisipan: 25,
                 durasiNarasi: Math.max(2, teksUntukDurasi.split(/\s+/).filter(Boolean).length / 2.5),
                 ...(s.audio || {})
               },
@@ -147,23 +155,39 @@ export function migrasiProyek(p) {
       latarJenis: 'kertas',
       gerak: 'halus',
       transisiDefault: 'geser',
-      musikRekomendasi: 'ceria-pagi-1'
+      musikRekomendasi: 'pop-akustik-01'
     },
     audio: {
       suara: [],
       musik: {
-        trackId: 'ceria-pagi-01',
+        trackId: 'pop-akustik-01',
         uploadId: null,
         volume: 0.35,
         mulai: 0,
         ulang: true,
         fadeIn: 0.8,
         fadeOut: 1.2,
-        ducking: { aktif: true, kedalaman: 0.65, serang: 0.15, lepas: 0.45 }
+        ducking: { aktif: true, kedalaman: 0.65, serang: 0.15, lepas: 0.45 },
+        ...(p.audio?.musik || {})
       },
-      efek: [],
-      mixer: { narasi: 1, musik: 0.4, efek: 0.75, master: 0.95 },
-      ...(p.audio || {})
+      suasana: {
+        presetId: 'senyap',
+        volume: 0.42,
+        ...(p.audio?.suasana || {})
+      },
+      efek: Array.isArray(p.audio?.efek) ? p.audio.efek : [],
+      mixer: {
+        narasi: 1,
+        dialog: 0.95,
+        musik: 0.4,
+        efek: 0.75,
+        suasana: 0.42,
+        master: 0.95,
+        mute: {},
+        solo: {},
+        pan: {},
+        ...(p.audio?.mixer || {})
+      }
     },
     subtitle: {
       gayaDefault: 'shorts-tebal-kuning',
@@ -182,12 +206,13 @@ export function migrasiProyek(p) {
     ekspor: {
       preset: 'shorts-1080',
       resolusi: '1080x1920',
-      fps: 30,
-      bitrate: 4500000,
+      fps: (p.pengaturan?.rasio || '9:16') === '9:16' ? 60 : 30,
+      bitrate: (p.pengaturan?.rasio || '9:16') === '9:16' ? 8000000 : 4500000,
       format: 'mp4',
       riwayat: [],
       terakhir: null,
-      ...(p.ekspor || {})
+      ...(p.ekspor || {}),
+      fps: batasiFps(p.ekspor?.fps ?? ((p.pengaturan?.rasio || '9:16') === '9:16' ? 60 : 30), 60)
     },
     thumbnail: {
       templateId: 'thm-01',

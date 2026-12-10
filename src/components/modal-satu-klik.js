@@ -13,8 +13,27 @@ import {
   parsePaletWarna,
   buatSesiAlurSatuKlik
 } from '../lib/template-satu-klik.js';
+import { buatPanelPemilihKualitas } from './pemilih-kualitas.js';
+import {
+  normalisasiKualitasVideo,
+  ambilKualitasEfektifTemplate,
+  simpanKualitasTemplate,
+  simpanKualitasTerakhir,
+  formatBadgeKualitas,
+  estimasiEksporVideo,
+  deteksiKemampuanPerangkat,
+  KUALITAS_STANDAR
+} from '../lib/preset-kualitas.js';
+import { PROFIL_SUARA_ALAMI, GAYA_BICARA_EMOSI } from '../lib/suara/pustaka.js';
+import { DAFTAR_GAYA_BAHASA } from '../lib/suara/gaya-bahasa.js';
+import { DAFTAR_TRACK_MUSIK } from '../lib/musik/pustaka.js';
+import { PRESET_SUASANA_BERLAPIS } from '../lib/musik/sintesis.js';
+import {
+  ambilDaftarDropdownSuara,
+  isiSuaraTemplateOtomatis
+} from '../lib/suara/pustaka-permanen.js';
 
-export function bukaDetailTemplateSatuKlik(tpl, { onBuatSekarang } = {}) {
+export function bukaDetailTemplateSatuKlik(tpl, { kualitasAwal, onKualitasUbah, onBuatSekarang } = {}) {
   const box = document.createElement('div');
   box.id = 'modal-detail-template-satu-klik';
   box.style.display = 'flex';
@@ -93,22 +112,163 @@ export function bukaDetailTemplateSatuKlik(tpl, { onBuatSekarang } = {}) {
       </div>
     </div>
 
+    <div id="wadah-pemilih-kualitas-detail"></div>
+
+    <details id="detail-atur-suara-musik" style="border:var(--tebal-garis) solid var(--warna-garis); border-radius:var(--radius-sm); padding:0.75rem 0.9rem; background:var(--warna-permukaan-2);">
+      <summary style="font-weight:800; font-size:0.9rem; cursor:pointer;">🎙️ Atur Suara & Musik (Pustaka Suara & Gaya)</summary>
+      <div id="sk-info-pengganti-suara" style="display:none; margin-top:0.65rem; padding:0.55rem 0.7rem; border:1.5px solid #D97706; border-radius:8px; background:#FEF3C7; color:#78350F; font-size:0.8rem;"></div>
+      <div class="grid-2" style="gap:0.65rem; margin-top:0.75rem;">
+        <div class="bidang">
+          <label class="label-bidang" for="sk-gaya-bahasa">Gaya Bahasa Naskah</label>
+          <select id="sk-gaya-bahasa" class="select">
+            ${DAFTAR_GAYA_BAHASA.map((g) => `<option value="${g.id}" ${(tpl.gayaBahasaBawaan || 'santai') === g.id ? 'selected' : ''}>${bersihkanTeksHtml(g.nama)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="bidang">
+          <label class="label-bidang" for="sk-suara-narator">Suara Narator (Pustaka Suara)</label>
+          <select id="sk-suara-narator" class="select">
+            ${PROFIL_SUARA_ALAMI.map((s) => `<option value="${s.id}" ${(tpl.profilSuaraBawaan?.narator || 'mas-bayu-santai') === s.id ? 'selected' : ''}>${bersihkanTeksHtml(s.nama)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="bidang">
+          <label class="label-bidang" for="sk-gaya-bicara">Emosi Narasi</label>
+          <select id="sk-gaya-bicara" class="select">
+            ${GAYA_BICARA_EMOSI.map((e) => `<option value="${e.id}">${bersihkanTeksHtml(e.nama)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="bidang">
+          <label class="label-bidang" for="sk-instruksi-gaya">Instruksi Gaya Bicara (untuk AI Online)</label>
+          <input id="sk-instruksi-gaya" class="input" type="text" placeholder="Contoh: santai, bisik hangat, ceria..." />
+        </div>
+        <div class="bidang">
+          <label class="label-bidang" for="sk-musik-track">Musik Latar</label>
+          <select id="sk-musik-track" class="select">
+            <option value="">Otomatis sesuai template (${bersihkanTeksHtml(tpl.genreMusikBawaan || 'sesuai suasana')})</option>
+            ${DAFTAR_TRACK_MUSIK.slice(0, 42).map((m) => `<option value="${m.id}" ${tpl.genreMusikBawaan === m.id ? 'selected' : ''}>${bersihkanTeksHtml(m.mood)}: ${bersihkanTeksHtml(m.nama)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="bidang">
+          <label class="label-bidang" for="sk-suasana-latar">Suasana Latar Berlapis</label>
+          <select id="sk-suasana-latar" class="select">
+            <option value="senyap">Tanpa Suasana Latar</option>
+            ${PRESET_SUASANA_BERLAPIS.map((s) => `<option value="${s.id}" ${tpl.suasanaLatarBawaan === s.id ? 'selected' : ''}>${bersihkanTeksHtml(s.nama)} — ${bersihkanTeksHtml(s.deskripsi)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div id="sk-suara-tokoh-wadah" style="margin-top:0.7rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.55rem;"></div>
+      <div style="margin-top:0.6rem; display:flex; justify-content:flex-end;">
+        <a href="#/pustaka-suara" class="btn btn-kecil">Kelola Pustaka Suara Permanen →</a>
+      </div>
+    </details>
+
     <div style="display:flex; justify-content:flex-end; gap:0.65rem; flex-wrap:wrap; margin-top:0.25rem;">
       <button type="button" class="btn" id="btn-detail-tutup" style="min-height:44px;">Tutup</button>
       <button type="button" class="btn btn-utama" id="btn-detail-buat" style="min-height:44px;">Buat Sekarang</button>
     </div>
   `;
 
+  let kualitasDipilih = normalisasiKualitasVideo(
+    kualitasAwal || ambilKualitasEfektifTemplate(tpl),
+    tpl.kualitasBawaan || KUALITAS_STANDAR
+  );
+  const panelKualitas = buatPanelPemilihKualitas({
+    nilaiAwal: kualitasDipilih,
+    rekomendasi: tpl.kualitasBawaan || KUALITAS_STANDAR,
+    durasiDetik: tpl.durasiDetik,
+    judulBagian: 'Preset Kualitas Video',
+    onChange: (baru) => {
+      kualitasDipilih = baru;
+      simpanKualitasTemplate(tpl.id, baru);
+      onKualitasUbah?.(baru);
+    }
+  });
+  box.querySelector('#wadah-pemilih-kualitas-detail').appendChild(panelKualitas.elemen);
+
   const tutup = bukaModal({
     judul: tpl.judul,
     isiNode: box,
-    lebarMaks: 660
+    lebarMaks: 720
   });
+
+  const selNarator = box.querySelector('#sk-suara-narator');
+  const wadahTokohSuara = box.querySelector('#sk-suara-tokoh-wadah');
+  const infoPengganti = box.querySelector('#sk-info-pengganti-suara');
+  let idPustakaSet = new Set();
+
+  Promise.all([
+    ambilDaftarDropdownSuara(),
+    isiSuaraTemplateOtomatis({
+      ...tpl,
+      tokohIds: tokohList.map((t) => t.nama),
+      suaraTokohDefault: Object.fromEntries(
+        tokohList.map((t) => [t.nama, tpl.profilSuaraBawaan?.tokoh?.[t.nama] || tpl.profilSuaraBawaan?.narator || 'lokal-id-bayu'])
+      ),
+      presetSuara: tpl.profilSuaraBawaan?.narator || 'lokal-id-bayu'
+    })
+  ]).then(([dropdown, autoFill]) => {
+    idPustakaSet = new Set(dropdown.semua.map((s) => s.id));
+    const buatOpsiPustaka = (selectedId) => {
+      const grupTerpasang = dropdown.terpasang
+        .map((s) => `<option value="${bersihkanTeksHtml(s.id)}" ${s.id === selectedId ? 'selected' : ''}>[Terpasang · ${bersihkanTeksHtml(s.sumber)}] ${bersihkanTeksHtml(s.nama)}</option>`)
+        .join('');
+      const grupBelum = dropdown.belum
+        .map((s) => `<option value="${bersihkanTeksHtml(s.id)}" ${s.id === selectedId ? 'selected' : ''}>[${bersihkanTeksHtml(s.sumber)}] ${bersihkanTeksHtml(s.nama)}</option>`)
+        .join('');
+      const grupAlami = PROFIL_SUARA_ALAMI
+        .map((s) => `<option value="${bersihkanTeksHtml(s.id)}" ${s.id === selectedId ? 'selected' : ''}>[Alami Bawaan] ${bersihkanTeksHtml(s.nama)}</option>`)
+        .join('');
+      return `
+        ${grupTerpasang ? `<optgroup label="Suara Terpasang (Pustaka Suara)">${grupTerpasang}</optgroup>` : ''}
+        ${grupBelum ? `<optgroup label="Pustaka Suara (Belum Dipasang)">${grupBelum}</optgroup>` : ''}
+        <optgroup label="Profil Alami Bawaan">${grupAlami}</optgroup>
+      `;
+    };
+
+    if (selNarator) {
+      selNarator.innerHTML = buatOpsiPustaka(autoFill.narasiSuaraId);
+    }
+    if (wadahTokohSuara && tokohList.length) {
+      wadahTokohSuara.innerHTML = tokohList
+        .map(
+          (tk, idx) => `
+          <div class="bidang">
+            <label class="label-bidang" for="sk-suara-tokoh-${idx}">Suara Tokoh: ${bersihkanTeksHtml(tk.nama)}</label>
+            <select id="sk-suara-tokoh-${idx}" class="select sk-suara-tokoh" data-tokoh-nama="${bersihkanTeksHtml(tk.nama)}">
+              ${buatOpsiPustaka(autoFill.suaraTokohMap[tk.nama] || autoFill.narasiSuaraId)}
+            </select>
+          </div>
+        `
+        )
+        .join('');
+    }
+    if (infoPengganti && autoFill.pemberitahuan.length) {
+      infoPengganti.style.display = 'block';
+      infoPengganti.textContent = autoFill.pemberitahuan.join(' ');
+    }
+  }).catch(() => {});
 
   box.querySelector('#btn-detail-tutup').addEventListener('click', tutup);
   box.querySelector('#btn-detail-buat').addEventListener('click', () => {
+    simpanKualitasTerakhir(kualitasDipilih);
+    const naratorDipilih = box.querySelector('#sk-suara-narator')?.value || tpl.profilSuaraBawaan?.narator;
+    const suaraTokohPustakaMap = {};
+    box.querySelectorAll('.sk-suara-tokoh').forEach((el) => {
+      if (el.dataset.tokohNama && el.value) {
+        suaraTokohPustakaMap[el.dataset.tokohNama] = el.value;
+      }
+    });
+    const audioOverride = {
+      gayaBahasa: box.querySelector('#sk-gaya-bahasa')?.value || tpl.gayaBahasaBawaan || 'santai',
+      suaraNaratorId: idPustakaSet.has(naratorDipilih) ? tpl.profilSuaraBawaan?.narator : naratorDipilih,
+      naratorSuaraPustakaId: idPustakaSet.has(naratorDipilih) ? naratorDipilih : '',
+      suaraTokohPustakaMap,
+      instruksiGaya: box.querySelector('#sk-instruksi-gaya')?.value || '',
+      gayaBicara: box.querySelector('#sk-gaya-bicara')?.value || 'biasa',
+      trackId: box.querySelector('#sk-musik-track')?.value || '',
+      suasanaId: box.querySelector('#sk-suasana-latar')?.value || tpl.suasanaLatarBawaan || 'senyap'
+    };
     tutup();
-    if (typeof onBuatSekarang === 'function') onBuatSekarang(tpl);
+    if (typeof onBuatSekarang === 'function') onBuatSekarang(tpl, kualitasDipilih, audioOverride);
   });
 }
 
@@ -120,6 +280,10 @@ function ikonStatusTahap(status) {
 }
 
 export function bukaProsesSatuKlik(tpl, opsi = {}) {
+  const kualitasDipakai = normalisasiKualitasVideo(
+    opsi.kualitas || ambilKualitasEfektifTemplate(tpl),
+    tpl.kualitasBawaan || KUALITAS_STANDAR
+  );
   const wadah = document.createElement('div');
   wadah.id = 'modal-alur-satu-klik';
   wadah.style.display = 'flex';
@@ -128,7 +292,10 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
 
   wadah.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-      <span class="tag-kategori" style="background:var(--warna-aksen-2); color:#FFFFFF;">${bersihkanTeksHtml(tpl.genre)}</span>
+      <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+        <span class="tag-kategori" style="background:var(--warna-aksen-2); color:#FFFFFF;">${bersihkanTeksHtml(tpl.genre)}</span>
+        <span class="tag-kategori tabular" style="background:var(--warna-sorot); color:var(--warna-sorot-teks);">${formatBadgeKualitas(kualitasDipakai)} · ${kualitasDipakai.w}x${kualitasDipakai.h} (${kualitasDipakai.rasio})</span>
+      </div>
       <span class="tag-kategori tabular">Target ${formatDurasiLabel(tpl.durasiDetik)} (${tpl.durasiDetik} dtk)</span>
     </div>
 
@@ -240,6 +407,9 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
     const semuaSelesai = daftarTahap.every((x) => x.status === 'selesai');
     if (semuaSelesai && proyek && !pratinjauSudahDimuat) {
       pratinjauSudahDimuat = true;
+      if (Array.isArray(proyek.pemberitahuanSuara) && proyek.pemberitahuanSuara.length > 0) {
+        tampilkanToast(proyek.pemberitahuanSuara[0], 'info');
+      }
       tampilkanPratinjauDanAksi(proyek);
       if (typeof opsi.onSelesai === 'function') {
         opsi.onSelesai(proyek);
@@ -276,6 +446,17 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
          </div>`
       : '';
 
+    const kualitasProyek = normalisasiKualitasVideo(
+      {
+        rasio: proyek.ekspor?.rasio || proyek.pengaturan?.rasio || kualitasDipakai.rasio,
+        resolusi: proyek.ekspor?.resolusiPendek || kualitasDipakai.resolusi,
+        fps: proyek.ekspor?.fps || kualitasDipakai.fps
+      },
+      kualitasDipakai
+    );
+    const infoPerangkat = deteksiKemampuanPerangkat();
+    const estEkspor = estimasiEksporVideo({ ...kualitasProyek, durasiDetik: durasiAktual }, infoPerangkat);
+
     const ringkasanDanAksi = document.createElement('div');
     ringkasanDanAksi.style.borderTop = 'var(--tebal-garis) solid var(--warna-garis)';
     ringkasanDanAksi.style.paddingTop = '0.75rem';
@@ -291,9 +472,18 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
       <div class="bidang">
         <label for="select-preset-ekspor-cepat" class="label-bidang" style="font-size:0.78rem;">Kualitas Ekspor</label>
         <select id="select-preset-ekspor-cepat" class="select" style="min-height:42px; font-size:0.84rem;">
-          ${PRESET_EKSPOR.map((p) => `<option value="${p.id}" ${p.id === (proyek.ekspor?.preset || 'shorts-1080') ? 'selected' : ''}>${bersihkanTeksHtml(p.nama)}</option>`).join('')}
+          <option value="pilihan-proyek" selected>Sesuai Pilihan: ${formatBadgeKualitas(kualitasProyek)} · ${kualitasProyek.w}x${kualitasProyek.h} (${kualitasProyek.rasio})</option>
+          ${PRESET_EKSPOR.map((p) => `<option value="${p.id}">${bersihkanTeksHtml(p.nama)}</option>`).join('')}
         </select>
+        <div class="teks-sekunder tabular" style="font-size:0.74rem; margin-top:0.2rem;">
+          Perkiraan ukuran: <strong>${estEkspor.perkiraanUkuranLabel}</strong> · Estimasi render: <strong>${estEkspor.perkiraanWaktuLabel}</strong> (${estEkspor.totalFrame} frame)
+        </div>
       </div>
+      ${
+        estEkspor.adaPeringatanBerat
+          ? `<div role="status" style="font-size:0.76rem; font-weight:600; padding:0.4rem 0.6rem; border-radius:8px; border:1.5px solid #D97706; background:#FEF3C7; color:#78350F;">⚠️ ${bersihkanTeksHtml(estEkspor.peringatanBerat)}</div>`
+          : ''
+      }
       <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
         <button type="button" class="btn btn-utama" id="btn-satu-klik-ekspor" style="min-height:44px; flex:1 1 130px;">Ekspor Video</button>
         <button type="button" class="btn btn-sorot" id="btn-satu-klik-edit" style="min-height:44px; flex:1 1 130px;">Edit di Studio</button>
@@ -301,10 +491,11 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
       </div>
       <div id="status-ekspor-satu-klik" hidden style="border:var(--tebal-garis) solid var(--warna-garis); border-radius:var(--radius-sm); padding:0.7rem; background:var(--warna-permukaan-2); display:none; flex-direction:column; gap:0.45rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-          <span id="teks-progres-ekspor-sk" style="font-size:0.82rem; font-weight:700;">Menyiapkan ekspor...</span>
-          <button type="button" class="btn btn-kecil" id="btn-batal-ekspor-sk">Batalkan</button>
+          <span id="teks-progres-ekspor-sk" class="tabular" style="font-size:0.82rem; font-weight:700;">Menyiapkan ekspor...</span>
+          <button type="button" class="btn btn-kecil btn-bahaya" id="btn-batal-ekspor-sk">Batalkan</button>
         </div>
         <progress id="bar-progres-ekspor-sk" max="100" value="0" style="width:100%; height:14px;"></progress>
+        <div id="catatan-penyesuaian-ekspor-sk" hidden style="font-size:0.75rem; font-weight:600; padding:0.35rem 0.55rem; border-radius:8px; border:1.5px solid #D97706; background:#FEF3C7; color:#78350F;"></div>
       </div>
     `;
     panelKanan.appendChild(ringkasanDanAksi);
@@ -339,6 +530,7 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
     const statusBox = panelKanan.querySelector('#status-ekspor-satu-klik');
     const teksEkspor = panelKanan.querySelector('#teks-progres-ekspor-sk');
     const barEkspor = panelKanan.querySelector('#bar-progres-ekspor-sk');
+    const catatanPenyesuaianEl = panelKanan.querySelector('#catatan-penyesuaian-ekspor-sk');
     const btnBatal = panelKanan.querySelector('#btn-batal-ekspor-sk');
 
     btnBatal.addEventListener('click', () => {
@@ -349,25 +541,43 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
       pemutar?.hancurkan?.();
       kontrolEkspor = new AbortController();
       btnEkspor.disabled = true;
+      btnBatal.disabled = false;
       statusBox.hidden = false;
       statusBox.style.display = 'flex';
-      barEkspor.value = 5;
-      teksEkspor.textContent = 'Menyiapkan aset dan audio...';
+      catatanPenyesuaianEl.hidden = true;
+      catatanPenyesuaianEl.textContent = '';
+      barEkspor.value = 2;
+      teksEkspor.textContent = 'Memeriksa dukungan codec & menyiapkan aset...';
+
+      const pilihan = selectPreset.value;
+      const opsiEkspor =
+        pilihan === 'pilihan-proyek'
+          ? { kualitas: kualitasProyek, format: proyek.ekspor?.format || 'mp4' }
+          : { presetId: pilihan, format: proyek.ekspor?.format || 'mp4' };
 
       try {
         const hasil = await eksporVideoProyek(
           proyek,
-          { presetId: selectPreset.value, format: proyek.ekspor?.format || 'mp4' },
-          (fraksi, pesan) => {
+          opsiEkspor,
+          (fraksi, pesan, detail) => {
             if (ditutup) return;
             barEkspor.value = Math.round(Math.min(1, Math.max(0, fraksi)) * 100);
             teksEkspor.textContent = pesan || 'Merender video...';
+            if (detail?.tahap === 'penyesuaian' && detail.alasanPenurunan) {
+              catatanPenyesuaianEl.hidden = false;
+              catatanPenyesuaianEl.textContent = `ℹ️ ${detail.alasanPenurunan}`;
+            }
           },
           kontrolEkspor.signal
         );
         if (ditutup) return;
         barEkspor.value = 100;
-        teksEkspor.textContent = `Selesai (${hasil.format.toUpperCase()}) · ${hasil.namaFile}`;
+        teksEkspor.textContent = `Selesai (${hasil.format.toUpperCase()} · ${hasil.resolusiDipakai} ${hasil.fpsDipakai}fps) · ${hasil.namaFile}`;
+        if ((hasil.diturunkan || hasil.fallbackWebm) && hasil.alasanPenurunan) {
+          catatanPenyesuaianEl.hidden = false;
+          catatanPenyesuaianEl.textContent = `ℹ️ ${hasil.alasanPenurunan}`;
+          tampilkanToast(hasil.alasanPenurunan, 'info');
+        }
         const url = URL.createObjectURL(hasil.blob);
         const a = document.createElement('a');
         a.href = url;
@@ -384,7 +594,10 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
         }
       } finally {
         kontrolEkspor = null;
-        if (!ditutup) btnEkspor.disabled = false;
+        if (!ditutup) {
+          btnEkspor.disabled = false;
+          btnBatal.disabled = true;
+        }
       }
     });
   };
@@ -393,6 +606,8 @@ export function bukaProsesSatuKlik(tpl, opsi = {}) {
     sesiAktif = buatSesiAlurSatuKlik(tpl, {
       jedaMs: opsi.jedaMs ?? 90,
       variasiSeed: variasiCounter,
+      kualitas: kualitasDipakai,
+      audioOverride: opsi.audioOverride || {},
       injeksiGagalTahap: opsi.injeksiGagalTahap,
       simpanProyekFn: async (draf) => buatProyek(draf),
       onUpdate: renderTahap

@@ -1,12 +1,19 @@
-// Langkah 2 Wizard: Naskah & Papan Cerita (susun adegan, narasi, durasi, catatan, & ekspor naskah)
+// Langkah 2 Wizard: Naskah & Papan Cerita + Gaya Bahasa Lisan (Asli vs Lisan)
 import { buatSceneBawaan } from '../../lib/proyek.js';
 import { panggilAI, cekApakahModeDemo } from '../../lib/ai.js';
 import { estimasiDurasiNarasi } from '../../lib/suara/pustaka.js';
+import {
+  DAFTAR_GAYA_BAHASA,
+  PROFIL_BICARA_TOKOH,
+  polesGayaBahasaLisan,
+  simpanPreferensiGayaBahasa
+} from '../../lib/suara/gaya-bahasa.js';
 import { buatTeksNaskah, bersihkanNamaFile } from '../../lib/ekspor/mesin.js';
 import { tampilkanToast } from '../../components/toast.js';
 
 export function renderLangkah2(kontainer, proyek, { tandaiUbah, perbaruiFooter }) {
   let sedangProses = false;
+  let pratinjauLisanList = null;
 
   const unduhNaskah = (fmt) => {
     const teks = buatTeksNaskah(proyek, fmt);
@@ -20,9 +27,12 @@ export function renderLangkah2(kontainer, proyek, { tandaiUbah, perbaruiFooter }
 
   const render = () => {
     const totalDur = (proyek.scenes || []).reduce((a, s) => a + Number(s.durasi || 0), 0);
+    const gayaAktif = proyek.pengaturan?.gayaBahasa || 'santai';
+    const tingkatSantai = Number(proyek.pengaturan?.tingkatSantai ?? 75);
+    const profilAktif = proyek.pengaturan?.profilBicara || 'narator';
 
     kontainer.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
         <div>
           <h2>Langkah 2: Naskah & Papan Cerita</h2>
           <p class="teks-sekunder" style="font-size:0.9rem;">
@@ -40,8 +50,117 @@ export function renderLangkah2(kontainer, proyek, { tandaiUbah, perbaruiFooter }
         </div>
       </div>
 
+      <section class="kartu" style="margin-bottom:1rem; display:flex; flex-direction:column; gap:0.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <strong>🗣️ Gaya Bahasa Indonesia Lisan (Seperti Orang Ngobrol)</strong>
+          <button type="button" class="btn btn-sorot btn-kecil" id="btn-pratinjau-lisan">✨ Poles ke Gaya Lisan</button>
+        </div>
+        <div class="grid-3" style="gap:0.65rem;">
+          <div class="bidang">
+            <label class="label-bidang" for="l2-gaya-bahasa">Pilih Gaya Bahasa</label>
+            <select id="l2-gaya-bahasa" class="select">
+              ${DAFTAR_GAYA_BAHASA.map((g) => `<option value="${g.id}" ${gayaAktif === g.id ? 'selected' : ''}>${g.nama}</option>`).join('')}
+            </select>
+          </div>
+          <div class="bidang">
+            <label class="label-bidang" for="l2-profil-bicara">Profil Bicara Tokoh</label>
+            <select id="l2-profil-bicara" class="select">
+              ${PROFIL_BICARA_TOKOH.map((p) => `<option value="${p.id}" ${profilAktif === p.id ? 'selected' : ''}>${p.nama}</option>`).join('')}
+            </select>
+          </div>
+          <div class="bidang">
+            <label class="label-bidang" for="l2-tingkat-santai">Tingkat Santai: <span id="l2-santai-val">${tingkatSantai}%</span></label>
+            <input id="l2-tingkat-santai" type="range" min="0" max="100" step="5" value="${tingkatSantai}" />
+          </div>
+        </div>
+        ${
+          pratinjauLisanList
+            ? `<div style="border-top:1px solid var(--warna-garis-halus); padding-top:0.75rem; display:flex; flex-direction:column; gap:0.6rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+                  <strong style="font-size:0.88rem;">Perbandingan: Naskah Asli vs Naskah Lisan (Bisa Disunting)</strong>
+                  <div style="display:flex; gap:0.4rem;">
+                    <button type="button" class="btn btn-utama btn-kecil" id="btn-terapkan-lisan">✓ Terapkan Semua</button>
+                    <button type="button" class="btn btn-kecil" id="btn-tutup-lisan">Tutup</button>
+                  </div>
+                </div>
+                ${pratinjauLisanList
+                  .map(
+                    (item, i) => `
+                  <div class="grid-2" style="gap:0.5rem; padding:0.5rem; border:1px solid var(--warna-garis); border-radius:8px; background:var(--warna-permukaan-2);">
+                    <div>
+                      <div class="teks-sekunder" style="font-size:0.74rem; font-weight:700;">Adegan ${i + 1} · Naskah Asli</div>
+                      <p style="font-size:0.82rem; margin:0.2rem 0 0;">${item.asli}</p>
+                    </div>
+                    <div>
+                      <div class="teks-sekunder" style="font-size:0.74rem; font-weight:700;">Naskah Lisan (Edit bila perlu)</div>
+                      <textarea class="textarea" rows="2" data-edit-lisan="${i}" style="font-size:0.82rem;">${item.lisan}</textarea>
+                    </div>
+                  </div>`
+                  )
+                  .join('')}
+              </div>`
+            : ''
+        }
+      </section>
+
       <div id="daftar-kartu-scene" style="display:flex; flex-direction:column; gap:1rem;"></div>
     `;
+
+    kontainer.querySelector('#l2-gaya-bahasa').addEventListener('change', (e) => {
+      proyek.pengaturan.gayaBahasa = e.target.value;
+      simpanPreferensiGayaBahasa({ gaya: e.target.value });
+      tandaiUbah();
+    });
+    kontainer.querySelector('#l2-profil-bicara').addEventListener('change', (e) => {
+      proyek.pengaturan.profilBicara = e.target.value;
+      simpanPreferensiGayaBahasa({ profilTokoh: e.target.value });
+      tandaiUbah();
+    });
+    kontainer.querySelector('#l2-tingkat-santai').addEventListener('input', (e) => {
+      proyek.pengaturan.tingkatSantai = Number(e.target.value);
+      kontainer.querySelector('#l2-santai-val').textContent = `${e.target.value}%`;
+      simpanPreferensiGayaBahasa({ tingkatSantai: Number(e.target.value) });
+      tandaiUbah();
+    });
+
+    kontainer.querySelector('#btn-pratinjau-lisan').addEventListener('click', async () => {
+      const gaya = proyek.pengaturan.gayaBahasa || 'santai';
+      const santai = Number(proyek.pengaturan.tingkatSantai ?? 75);
+      const prof = proyek.pengaturan.profilBicara || 'narator';
+      const hasil = [];
+      for (const sc of proyek.scenes) {
+        const res = await polesGayaBahasaLisan(sc.narasi || '', { gaya, tingkatSantai: santai, profilTokoh: prof });
+        hasil.push({ asli: res.asli, lisan: res.lisan });
+      }
+      pratinjauLisanList = hasil;
+      render();
+    });
+
+    if (pratinjauLisanList) {
+      kontainer.querySelectorAll('[data-edit-lisan]').forEach((ta) => {
+        ta.addEventListener('input', () => {
+          pratinjauLisanList[Number(ta.dataset.editLisan)].lisan = ta.value;
+        });
+      });
+      kontainer.querySelector('#btn-terapkan-lisan')?.addEventListener('click', () => {
+        pratinjauLisanList.forEach((item, i) => {
+          if (proyek.scenes[i] && item.lisan.trim()) {
+            proyek.scenes[i].narasi = item.lisan.trim();
+            proyek.scenes[i].audio = proyek.scenes[i].audio || {};
+            proyek.scenes[i].audio.durasiNarasi = estimasiDurasiNarasi(item.lisan);
+          }
+        });
+        pratinjauLisanList = null;
+        tandaiUbah();
+        perbaruiFooter();
+        tampilkanToast('Naskah lisan diterapkan ke semua adegan!', 'sukses');
+        render();
+      });
+      kontainer.querySelector('#btn-tutup-lisan')?.addEventListener('click', () => {
+        pratinjauLisanList = null;
+        render();
+      });
+    }
 
     const daftarEl = kontainer.querySelector('#daftar-kartu-scene');
     if (sedangProses) {
@@ -164,7 +283,7 @@ export function renderLangkah2(kontainer, proyek, { tandaiUbah, perbaruiFooter }
             teksLayar: s.teksLayar || '',
             efekKamera: s.kamera || 'diam',
             latar: { preset: s.latar || 'rumah', warnaUtama: proyek.gaya?.palet?.latar || '#FBF6EC', warnaAksen: proyek.gaya?.palet?.sorot || '#F6C85F', pola: 'halus' },
-            audio: { sumber: 'tts', rekamanId: null, presetId: 'narator-hangat', durasiNarasi: estimasiDurasiNarasi(s.narasi) }
+            audio: { sumber: 'tts', rekamanId: null, presetId: 'mas-bayu-santai', gayaBicara: 'biasa', kadarSisipan: 25, durasiNarasi: estimasiDurasiNarasi(s.narasi) }
           }));
           tandaiUbah();
           tampilkanToast('Naskah & papan cerita disusun!', 'sukses');

@@ -15,9 +15,9 @@ function cekUnik(daftar, label) {
 }
 
 const hasil = [
-  { ...cekUnik(DAFTAR_PRESET_SUARA, 'Preset Suara'), min: 80 },
-  { ...cekUnik(DAFTAR_TRACK_MUSIK, 'Track Musik Prosedural'), min: 100 },
-  { ...cekUnik(DAFTAR_EFEK_SUARA, 'Efek Suara Prosedural'), min: 80 },
+  { ...cekUnik(DAFTAR_PRESET_SUARA, 'Preset Suara'), min: 90 },
+  { ...cekUnik(DAFTAR_TRACK_MUSIK, 'Track Musik Prosedural'), min: 200 },
+  { ...cekUnik(DAFTAR_EFEK_SUARA, 'Efek Suara Prosedural'), min: 200 },
   { ...cekUnik(DAFTAR_GAYA_SUBTITLE, 'Gaya Subtitle'), min: 50 }
 ];
 

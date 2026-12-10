@@ -454,14 +454,42 @@
   align-items: start;
 }
 
+.satu-klik-hasil-grid > * {
+  min-width: 0;
+}
+
 @media (min-width: 720px) {
   .satu-klik-hasil-grid {
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
   }
 }
 
 .satu-klik-hasil-grid .panggung-svg-bingkai[data-rasio="9:16"] {
   max-width: 215px;
+}
+
+.satu-klik-hasil-grid .panggung-svg-bingkai[data-rasio="1:1"],
+.satu-klik-hasil-grid .panggung-svg-bingkai[data-rasio="16:9"] {
+  max-width: 100%;
+}
+
+.pemilih-kualitas-panel {
+  min-width: 0;
+}
+
+.pemilih-kualitas-panel .chip-filter {
+  white-space: normal;
+  text-align: left;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .pemilih-kualitas-panel {
+    padding: 0.65rem !important;
+  }
+  .pemilih-kualitas-panel .btn-kecil {
+    width: 100%;
+  }
 }
 
 .carousel-horizontal {

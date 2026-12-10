@@ -1,6 +1,6 @@
 // Penyimpanan lokal berbasis IndexedDB ("kanvas-cerita") dengan fallback localStorage
 const NAMA_DB = 'kanvas-cerita';
-const VERSI_DB = 3;
+const VERSI_DB = 4;
 const DAFTAR_STORE = [
   'proyek',
   'kutipan',
@@ -12,7 +12,8 @@ const DAFTAR_STORE = [
   'performa',
   'tautanBio',
   'presetPengguna',
-  'cadangan'
+  'cadangan',
+  'pustakaSuara'
 ];
 const PREFIX_PENGATURAN = 'kanvas-cerita:';
 
@@ -178,19 +179,55 @@ export async function hapusSemuaDataAplikasi() {
   }
 }
 
+export async function cekStatusPersisten() {
+  if (typeof navigator !== 'undefined' && navigator.storage?.persisted) {
+    try {
+      return await navigator.storage.persisted();
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+export async function mintaPenyimpananPersisten() {
+  if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
+    try {
+      const sudah = await cekStatusPersisten();
+      if (sudah) return { didukung: true, diizinkan: true };
+      const diizinkan = await navigator.storage.persist();
+      return { didukung: true, diizinkan: Boolean(diizinkan) };
+    } catch {
+      return { didukung: false, diizinkan: false };
+    }
+  }
+  return { didukung: false, diizinkan: false };
+}
+
 export async function infoKuotaPenyimpanan() {
+  const persisten = await cekStatusPersisten();
   if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
     try {
       const est = await navigator.storage.estimate();
       const dipakai = est.usage || 0;
       const kuota = est.quota || 0;
+      const sisaByte = Math.max(0, kuota - dipakai);
       const persen = kuota > 0 ? Math.min(100, Math.round((dipakai / kuota) * 1000) / 10) : 0;
-      return { tersedia: true, dipakai, kuota, persen };
+      const hampirPenuh = persen >= 80 || (kuota > 0 && sisaByte < 45 * 1024 * 1024);
+      return { tersedia: true, dipakai, kuota, sisaByte, persen, persisten, hampirPenuh };
     } catch {
       // Lanjut fallback
     }
   }
-  return { tersedia: false, dipakai: 0, kuota: 0, persen: 0 };
+  return {
+    tersedia: false,
+    dipakai: 0,
+    kuota: 0,
+    sisaByte: 0,
+    persen: 0,
+    persisten,
+    hampirPenuh: false
+  };
 }
 
 // Auto-cadangan bergulir (maksimal 5 versi terbaru di store 'cadangan')

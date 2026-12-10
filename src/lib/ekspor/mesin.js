@@ -12,13 +12,21 @@ import { sanitasiUntukEkspor, imporProyekJson } from '../proyek.js';
 import { buatZipUint8, bacaZipUint8 } from './zip.js';
 import { bungkusSvgTokohMandiri } from '../tokoh/rig.js';
 import { bacaPengaturan, tulisPengaturan } from '../storage.js';
+import {
+  presetKualitas,
+  batasiFps,
+  normalisasiKualitasVideo,
+  hitungDimensiPiksel,
+  hitungBitrateVideo,
+  formatWaktuPerkiraan
+} from '../preset-kualitas.js';
 
 export const PRESET_EKSPOR = [
-  { id: 'shorts-1080', nama: 'Shorts / Reels / TikTok (1080x1920, 30 fps)', w: 1080, h: 1920, fps: 30, bitrate: 5000000 },
-  { id: 'persegi-1080', nama: 'Persegi Feed (1080x1080, 30 fps)', w: 1080, h: 1080, fps: 30, bitrate: 4500000 },
-  { id: 'lanskap-1080', nama: 'Lanskap YouTube (1920x1080, 30 fps)', w: 1920, h: 1080, fps: 30, bitrate: 6000000 },
-  { id: 'hemat-720', nama: 'Hemat Ukuran (720x1280, 24 fps)', w: 720, h: 1280, fps: 24, bitrate: 2000000 },
-  { id: 'draf-480', nama: 'Draf Cepat (480x854, 24 fps)', w: 480, h: 854, fps: 24, bitrate: 1200000 }
+  { id: 'shorts-1080', nama: 'Shorts / Reels / TikTok (1080x1920, 60 fps)', w: 1080, h: 1920, rasio: '9:16', resolusi: 1080, fps: 60, bitrate: 8000000 },
+  { id: 'persegi-1080', nama: 'Persegi Feed (1080x1080, 30 fps)', w: 1080, h: 1080, rasio: '1:1', resolusi: 1080, fps: 30, bitrate: 4500000 },
+  { id: 'lanskap-1080', nama: 'Lanskap YouTube (1920x1080, 30 fps)', w: 1920, h: 1080, rasio: '16:9', resolusi: 1080, fps: 30, bitrate: 6000000 },
+  { id: 'hemat-720', nama: 'Hemat Ukuran (720x1280, 24 fps)', w: 720, h: 1280, rasio: '9:16', resolusi: 720, fps: 24, bitrate: 2000000 },
+  { id: 'draf-480', nama: 'Draf Cepat (480x854, 24 fps)', w: 480, h: 854, rasio: '9:16', resolusi: 480, fps: 24, bitrate: 1200000 }
 ];
 
 export function bersihkanNamaFile(nama) {
@@ -30,19 +38,212 @@ export function bersihkanNamaFile(nama) {
   );
 }
 
-async function cariCodecH264(w, h, fps, bitrate) {
-  if (typeof window === 'undefined' || typeof window.VideoEncoder === 'undefined') return null;
-  const kandidat = ['avc1.4d002a', 'avc1.420028', 'avc1.64002a', 'avc1.42001f'];
+async function cariCodecH264(w, h, fps, bitrate, videoEncoderApi = null) {
+  const VE = videoEncoderApi || (typeof window !== 'undefined' ? window.VideoEncoder : undefined);
+  if (!VE) return null;
+  // Sertakan profil Level 5.1/5.2 agar 1080p60, 1440p, dan 2160p 4K bisa diuji dengan benar
+  const kandidat = [
+    'avc1.640034',
+    'avc1.640033',
+    'avc1.4d0033',
+    'avc1.640032',
+    'avc1.64002a',
+    'avc1.4d002a',
+    'avc1.420028',
+    'avc1.42001f'
+  ];
   for (const codec of kandidat) {
     try {
-      const cfg = { codec, width: w, height: h, bitrate, framerate: fps };
-      const res = await window.VideoEncoder.isConfigSupported(cfg);
-      if (res?.supported) return cfg;
+      const cfg = { codec, width: w, height: h, bitrate, framerate: batasiFps(fps) };
+      const res = await VE.isConfigSupported(cfg);
+      if (res?.supported) return { cfg, muxerCodec: 'avc' };
     } catch {
       // lanjut kandidat berikutnya
     }
   }
   return null;
+}
+
+async function cariCodecVp9(w, h, fps, bitrate, videoEncoderApi = null) {
+  const VE = videoEncoderApi || (typeof window !== 'undefined' ? window.VideoEncoder : undefined);
+  if (!VE) return null;
+  for (const codec of ['vp09.00.51.08', 'vp09.00.41.08', 'vp09.00.31.08']) {
+    try {
+      const cfg = { codec, width: w, height: h, bitrate, framerate: batasiFps(fps) };
+      const res = await VE.isConfigSupported(cfg);
+      if (res?.supported) return { cfg, muxerCodec: 'vp9' };
+    } catch {
+      // lanjut kandidat berikutnya
+    }
+  }
+  return null;
+}
+
+function susunKandidatFallback(kualitasAsli) {
+  const daftarRes = [...presetKualitas.resolusi.map((r) => r.id)].sort((a, b) => b - a);
+  const daftarFps = [...presetKualitas.fps.map((f) => f.nilai)].filter((v) => v <= 60).sort((a, b) => b - a);
+  const hasil = [];
+  const sudah = new Set();
+
+  const tambah = (res, fps) => {
+    const fpsSah = batasiFps(fps);
+    const kunci = `${res}_${fpsSah}`;
+    if (sudah.has(kunci)) return;
+    sudah.add(kunci);
+    const { w, h } = hitungDimensiPiksel(res, kualitasAsli.rasio);
+    const bitrate = hitungBitrateVideo(res, fpsSah);
+    hasil.push({
+      ...normalisasiKualitasVideo({ rasio: kualitasAsli.rasio, resolusi: res, fps: fpsSah }),
+      w,
+      h,
+      bitrate
+    });
+  };
+
+  // 1. Pilihan asli
+  tambah(kualitasAsli.resolusi, kualitasAsli.fps);
+  // 2. Resolusi sama dengan fps lebih rendah
+  for (const f of daftarFps) {
+    if (f < kualitasAsli.fps) tambah(kualitasAsli.resolusi, f);
+  }
+  // 3. Resolusi lebih rendah bertahap
+  for (const r of daftarRes) {
+    if (r < kualitasAsli.resolusi) {
+      tambah(r, Math.min(kualitasAsli.fps, 30));
+      for (const f of daftarFps) {
+        if (f <= kualitasAsli.fps) tambah(r, f);
+      }
+    }
+  }
+  return hasil;
+}
+
+// Cek dukungan format & codec browser sebelum ekspor; otomatis turunkan ke preset terdekat yang didukung bila perlu
+export async function cekDukunganDanSesuaikanPreset(kualitasDiminta = {}, formatDiminta = 'mp4', env = null) {
+  const win = env?.window ?? (typeof window !== 'undefined' ? window : null);
+  const VE = env?.VideoEncoder ?? win?.VideoEncoder;
+  const VF = env?.VideoFrame ?? win?.VideoFrame;
+  const MR = env?.MediaRecorder ?? win?.MediaRecorder;
+  const nav = env?.navigator ?? (typeof navigator !== 'undefined' ? navigator : null);
+
+  const kualitasAsli = normalisasiKualitasVideo(kualitasDiminta);
+  const webCodecsTersedia = Boolean(VE && VF);
+  const kandidat = susunKandidatFallback(kualitasAsli);
+
+  // 1. Prioritaskan WebCodecs (stabil frame-demi-frame, tidak tergantung kecepatan layar)
+  if (formatDiminta === 'mp4' && webCodecsTersedia) {
+    for (let i = 0; i < kandidat.length; i++) {
+      const k = kandidat[i];
+      const h264 = await cariCodecH264(k.w, k.h, k.fps, k.bitrate, VE);
+      const vp9 = h264 ? null : await cariCodecVp9(k.w, k.h, k.fps, k.bitrate, VE);
+      const terpilih = h264 || vp9;
+      if (terpilih) {
+        const diturunkan = i > 0;
+        return {
+          didukung: true,
+          metode: 'webcodecs-mp4',
+          formatAkhir: 'mp4',
+          fallbackWebm: false,
+          diturunkan,
+          kualitasAsli,
+          kualitasDipakai: k,
+          w: k.w,
+          h: k.h,
+          fps: k.fps,
+          bitrate: k.bitrate,
+          videoConfig: terpilih.cfg,
+          muxerVideoCodec: terpilih.muxerCodec,
+          alasanPenurunan: diturunkan
+            ? `Browser atau perangkat tidak mendukung ${kualitasAsli.resolusi}p ${kualitasAsli.fps}fps (${kualitasAsli.w}x${kualitasAsli.h}). Otomatis diturunkan ke ${k.resolusi}p ${k.fps}fps (${k.w}x${k.h}) agar ekspor tetap berjalan.`
+            : ''
+        };
+      }
+    }
+  }
+
+  // 2. Fallback ke MediaRecorder dari kanvas (WebM atau MP4 MediaRecorder)
+  let mimeMp4 = '';
+  let mimeWebm = '';
+  if (MR && typeof MR.isTypeSupported === 'function') {
+    for (const mime of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4']) {
+      if (MR.isTypeSupported(mime)) {
+        mimeMp4 = mime;
+        break;
+      }
+    }
+    for (const mime of ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) {
+      if (MR.isTypeSupported(mime)) {
+        mimeWebm = mime;
+        break;
+      }
+    }
+  } else if (MR) {
+    mimeWebm = 'video/webm';
+  }
+
+  const pakaiMp4Media = formatDiminta === 'mp4' && Boolean(mimeMp4);
+  const mimeDipakai = pakaiMp4Media ? mimeMp4 : mimeWebm;
+  if (!mimeDipakai) {
+    return {
+      didukung: false,
+      metode: 'tidak-didukung',
+      formatAkhir: formatDiminta,
+      fallbackWebm: false,
+      diturunkan: false,
+      kualitasAsli,
+      kualitasDipakai: kualitasAsli,
+      w: kualitasAsli.w,
+      h: kualitasAsli.h,
+      fps: kualitasAsli.fps,
+      bitrate: kualitasAsli.bitrate,
+      videoConfig: null,
+      muxerVideoCodec: null,
+      alasanPenurunan: 'Browser ini tidak mendukung penyandi video WebCodecs maupun MediaRecorder.'
+    };
+  }
+
+  // Pada perekam kanvas cadangan (tanpa WebCodecs), batasi resolusi/fps yang terlalu berat agar browser tidak macet
+  const memoriGb = Number(nav?.deviceMemory || 4);
+  const maksResFallback = memoriGb <= 2 ? 720 : 1080;
+  const maksFpsFallback = 30;
+  let kDipakai = kualitasAsli;
+  if (kualitasAsli.resolusi > maksResFallback || kualitasAsli.fps > maksFpsFallback) {
+    const kandidatAman = kandidat.find((c) => c.resolusi <= maksResFallback && c.fps <= maksFpsFallback);
+    if (kandidatAman) kDipakai = kandidatAman;
+  }
+
+  const formatAkhir = pakaiMp4Media ? 'mp4' : 'webm';
+  const fallbackWebm = formatDiminta === 'mp4' && formatAkhir === 'webm';
+  const diturunkan =
+    kDipakai.resolusi !== kualitasAsli.resolusi || kDipakai.fps !== kualitasAsli.fps;
+
+  const bagianPesan = [];
+  if (diturunkan) {
+    bagianPesan.push(
+      `Preset ${kualitasAsli.resolusi}p ${kualitasAsli.fps}fps diturunkan ke ${kDipakai.resolusi}p ${kDipakai.fps}fps (${kDipakai.w}x${kDipakai.h}) karena mode perekam kanvas cadangan tidak mendukung beban penuh.`
+    );
+  }
+  if (fallbackWebm) {
+    bagianPesan.push('Codec MP4/H.264 tidak tersedia di browser ini, format otomatis dialihkan ke WebM.');
+  }
+
+  return {
+    didukung: true,
+    metode: pakaiMp4Media ? 'mediarecorder-mp4' : 'mediarecorder-webm',
+    formatAkhir,
+    mimeDipakai,
+    fallbackWebm,
+    diturunkan,
+    kualitasAsli,
+    kualitasDipakai: kDipakai,
+    w: kDipakai.w,
+    h: kDipakai.h,
+    fps: kDipakai.fps,
+    bitrate: kDipakai.bitrate,
+    videoConfig: null,
+    muxerVideoCodec: null,
+    alasanPenurunan: bagianPesan.join(' ')
+  };
 }
 
 export async function deteksiKemampuanEkspor() {
@@ -119,7 +320,7 @@ export async function deteksiKemampuanEkspor() {
     dukungWebm,
     mimeWebm,
     catatanMp4: dukungH264
-      ? `Browser mendukung ekspor MP4 vertikal 1080x1920 (H.264 + ${dukungAac ? 'AAC' : dukungOpus ? 'Opus' : 'Audio'}) langsung secara offline.`
+      ? `Browser mendukung ekspor MP4 WebCodecs hingga 60 fps (H.264 + ${dukungAac ? 'AAC' : dukungOpus ? 'Opus' : 'Audio'}) langsung secara offline.`
       : dukungMp4Media
         ? 'Browser mendukung perekaman MP4 (video/mp4) langsung.'
         : 'Browser saat ini tidak menyertakan penyandi H.264/MP4; bila memilih MP4, ekspor otomatis menggunakan fallback WebM berkualitas tinggi (atau buka di Chrome/Edge desktop untuk MP4 asli).'
@@ -148,10 +349,9 @@ async function eksporMp4WebCodecs({
   w,
   h,
   fps,
-  bitrate,
-  totalDur,
   totalFrame,
   videoConfig,
+  muxerVideoCodec = 'avc',
   onProgress,
   signal
 }) {
@@ -178,7 +378,7 @@ async function eksporMp4WebCodecs({
 
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
-    video: { codec: 'avc', width: w, height: h, frameRate: fps },
+    video: { codec: muxerVideoCodec, width: w, height: h, frameRate: fps },
     ...(audioConfig ? { audio: { codec: muxerAudioCodec, numberOfChannels: 1, sampleRate: audioBuffer.sampleRate } } : {}),
     fastStart: 'in-memory'
   });
@@ -202,7 +402,7 @@ async function eksporMp4WebCodecs({
     });
     audioEncoder.configure(audioConfig);
 
-    if (onProgress) onProgress(0.24, `Menyandikan audio ${muxerAudioCodec.toUpperCase()} ke MP4...`);
+    if (onProgress) onProgress(0.24, `Menyandikan audio ${muxerAudioCodec.toUpperCase()} ke MP4...`, { tahap: 'audio' });
     const chData = audioBuffer.getChannelData(0);
     const sr = audioBuffer.sampleRate;
     const chunkLen = muxerAudioCodec === 'opus' ? 960 : 4096;
@@ -226,7 +426,9 @@ async function eksporMp4WebCodecs({
     }
   }
 
-  const durasiUs = Math.round(1_000_000 / fps);
+  const mulaiEncodeMs = performance.now();
+  const intervalLapor = Math.max(1, Math.min(8, Math.floor(fps / 4)));
+
   for (let frame = 0; frame < totalFrame; frame++) {
     if (signal?.aborted) throw new Error('Ekspor dibatalkan oleh pengguna.');
     if (encodeError) throw encodeError;
@@ -236,9 +438,12 @@ async function eksporMp4WebCodecs({
     await gambarSceneKeCanvas(scene, proyekRentang, waktuDalamScene, ctx, w, h);
     gambarSubtitleKeCanvas(ctx, segmenSub, t, proyekRentang, w, h);
 
+    // Hitung timestamp mikrodetik tanpa akumulasi pembulatan agar durasi video tepat pada fps berapa pun
+    const tsUs = Math.round((frame * 1_000_000) / fps);
+    const nextTsUs = Math.round(((frame + 1) * 1_000_000) / fps);
     const vf = new window.VideoFrame(canvas, {
-      timestamp: Math.round(frame * durasiUs),
-      duration: durasiUs
+      timestamp: tsUs,
+      duration: Math.max(1, nextTsUs - tsUs)
     });
     videoEncoder.encode(vf, { keyFrame: frame % (fps * 2) === 0 });
     vf.close();
@@ -249,16 +454,23 @@ async function eksporMp4WebCodecs({
       await new Promise((r) => setTimeout(r, 8));
     }
 
-    if (frame % Math.max(1, Math.floor(fps / 4)) === 0 || frame === totalFrame - 1) {
-      const persen = 0.25 + ((frame + 1) / totalFrame) * 0.7;
+    if (frame % intervalLapor === 0 || frame === totalFrame - 1) {
+      const selesaiFrame = frame + 1;
+      const persen = 0.25 + (selesaiFrame / totalFrame) * 0.7;
+      const elapsedDetik = Math.max(0.05, (performance.now() - mulaiEncodeMs) / 1000);
+      const sisaDetik = Math.max(0, Math.round(((totalFrame - selesaiFrame) / selesaiFrame) * elapsedDetik));
       if (onProgress) {
-        onProgress(persen, `Menyandikan frame MP4 ${frame + 1}/${totalFrame}...`);
+        onProgress(
+          persen,
+          `Frame ${selesaiFrame}/${totalFrame} • sisa ${formatWaktuPerkiraan(sisaDetik)}`,
+          { frame: selesaiFrame, totalFrame, sisaDetik, tahap: 'render', metode: 'WebCodecs' }
+        );
       }
       await new Promise((r) => setTimeout(r, 0));
     }
   }
 
-  if (onProgress) onProgress(0.97, 'Menyusun kontainer MP4...');
+  if (onProgress) onProgress(0.97, 'Menyusun kontainer MP4...', { frame: totalFrame, totalFrame, sisaDetik: 0, tahap: 'finalisasi' });
   await videoEncoder.flush();
   if (audioEncoder) await audioEncoder.flush();
   if (encodeError) throw encodeError;
@@ -269,15 +481,64 @@ async function eksporMp4WebCodecs({
   return new Blob([muxer.target.buffer], { type: 'video/mp4' });
 }
 
-// Ekspor video offline frame-demi-frame ke Canvas + audio mixer (MP4 H.264 1080x1920 atau WebM)
+function selesaikanKualitasDiminta(proyek, opsi = {}) {
+  const eks = proyek?.ekspor || {};
+  const presetEksplisit =
+    opsi.presetId && (!eks.resolusiPendek || opsi.presetId !== eks.preset)
+      ? PRESET_EKSPOR.find((p) => p.id === opsi.presetId)
+      : null;
+
+  if (opsi.kualitas) {
+    return normalisasiKualitasVideo(opsi.kualitas);
+  }
+  if (presetEksplisit && !opsi.resolusi && !opsi.fps && !opsi.rasio) {
+    return normalisasiKualitasVideo({
+      rasio: presetEksplisit.rasio,
+      resolusi: presetEksplisit.resolusi,
+      fps: presetEksplisit.fps
+    });
+  }
+
+  const presetFallback = PRESET_EKSPOR.find((p) => p.id === (opsi.presetId || eks.preset)) || PRESET_EKSPOR[0];
+  let resolusiDariTeks = eks.resolusiPendek;
+  if (!resolusiDariTeks && typeof eks.resolusi === 'string' && eks.resolusi.includes('x')) {
+    const [rw, rh] = eks.resolusi.split('x').map(Number);
+    if (rw > 0 && rh > 0) resolusiDariTeks = Math.min(rw, rh);
+  }
+
+  return normalisasiKualitasVideo({
+    rasio: opsi.rasio || eks.rasio || proyek?.pengaturan?.rasio || presetFallback.rasio,
+    resolusi: opsi.resolusi || resolusiDariTeks || presetFallback.resolusi,
+    fps: batasiFps(opsi.fps || eks.fps || presetFallback.fps)
+  });
+}
+
+// Ekspor video offline frame-demi-frame ke Canvas + audio mixer (prioritas WebCodecs MP4, cadangan MediaRecorder)
 export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
   const mulaiWaktu = performance.now();
-  const preset = PRESET_EKSPOR.find((p) => p.id === (opsi.presetId || proyek?.ekspor?.preset)) || PRESET_EKSPOR[0];
-  const w = Number(opsi.w || preset.w);
-  const h = Number(opsi.h || preset.h);
-  const fps = Math.max(15, Math.min(60, Number(opsi.fps || preset.fps)));
-  const bitrate = Number(opsi.bitrate || preset.bitrate);
   const formatDiminta = opsi.format || proyek?.ekspor?.format || 'mp4';
+  const kualitasDiminta = selesaikanKualitasDiminta(proyek, opsi);
+
+  if (onProgress) onProgress(0.02, 'Memeriksa dukungan codec browser...', { tahap: 'cek-codec' });
+  const penyesuaian = await cekDukunganDanSesuaikanPreset(kualitasDiminta, formatDiminta);
+  if (!penyesuaian.didukung) {
+    throw new Error(penyesuaian.alasanPenurunan || 'Browser tidak mendukung ekspor video.');
+  }
+
+  const w = Number(opsi.w || penyesuaian.w);
+  const h = Number(opsi.h || penyesuaian.h);
+  const fps = batasiFps(opsi.fps || penyesuaian.fps);
+  const bitrate = Number(opsi.bitrate || penyesuaian.bitrate);
+
+  if ((penyesuaian.diturunkan || penyesuaian.fallbackWebm) && onProgress) {
+    onProgress(0.04, penyesuaian.alasanPenurunan, {
+      tahap: 'penyesuaian',
+      diturunkan: penyesuaian.diturunkan,
+      fallbackWebm: penyesuaian.fallbackWebm,
+      alasanPenurunan: penyesuaian.alasanPenurunan,
+      kualitasDipakai: penyesuaian.kualitasDipakai
+    });
+  }
 
   const scenesTerpilih =
     opsi.sceneId && opsi.sceneId !== 'semua'
@@ -289,12 +550,12 @@ export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
   const totalDur = hitungTotalDurasiProyek(proyekRentang);
   const totalFrame = Math.max(1, Math.round(totalDur * fps));
 
-  if (onProgress) onProgress(0.05, 'Menyiapkan aset dan audio...');
-  const sampleRateTarget = formatDiminta === 'mp4' ? 48000 : 44100;
+  if (onProgress) onProgress(0.06, 'Menyiapkan aset dan audio 48 kHz...', { tahap: 'audio', totalFrame });
+  const sampleRateTarget = 48000;
   const audioBuffer = await renderAudioProyekOffline(
     proyekRentang,
     (p, msg) => {
-      if (onProgress) onProgress(0.05 + p * 0.2, msg);
+      if (onProgress) onProgress(0.06 + p * 0.18, msg, { tahap: 'audio', totalFrame });
     },
     sampleRateTarget
   );
@@ -308,49 +569,55 @@ export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
   const segmenSub = kumpulkanSemuaSegmenProyek(proyekRentang);
 
   try {
-    // Jalur 1: MP4 (H.264 + AAC) via WebCodecs + mp4-muxer
-    if (formatDiminta === 'mp4') {
-      const videoConfig = await cariCodecH264(w, h, fps, bitrate);
-      if (videoConfig) {
-        const blob = await eksporMp4WebCodecs({
-          proyekRentang,
-          scenesTerpilih,
-          audioBuffer,
-          segmenSub,
-          canvas,
-          ctx,
-          w,
-          h,
-          fps,
-          bitrate,
-          totalDur,
-          totalFrame,
-          videoConfig,
-          onProgress,
-          signal
-        });
-        const waktuProsesDetik = Number(((performance.now() - mulaiWaktu) / 1000).toFixed(2));
-        tulisPengaturan('diag-ekspor-terakhir', {
-          waktuProsesDetik,
-          resolusi: `${w}x${h}`,
-          format: 'mp4',
-          durasiVideo: totalDur,
-          ukuranByte: blob.size,
-          diperbarui: new Date().toISOString()
-        });
-        const namaFile = `${bersihkanNamaFile(proyek.judul)}_${w}x${h}_${fps}fps.mp4`;
-        return { blob, namaFile, format: 'mp4', fallbackWebm: false, durasi: totalDur, ukuran: blob.size, waktuProsesDetik };
-      }
+    // Jalur 1 (Prioritas): WebCodecs + mp4-muxer (stabil frame demi frame, tidak tergantung kecepatan layar)
+    if (penyesuaian.metode === 'webcodecs-mp4' && penyesuaian.videoConfig) {
+      const blob = await eksporMp4WebCodecs({
+        proyekRentang,
+        scenesTerpilih,
+        audioBuffer,
+        segmenSub,
+        canvas,
+        ctx,
+        w,
+        h,
+        fps,
+        totalFrame,
+        videoConfig: penyesuaian.videoConfig,
+        muxerVideoCodec: penyesuaian.muxerVideoCodec || 'avc',
+        onProgress,
+        signal
+      });
+      const waktuProsesDetik = Number(((performance.now() - mulaiWaktu) / 1000).toFixed(2));
+      tulisPengaturan('diag-ekspor-terakhir', {
+        waktuProsesDetik,
+        resolusi: `${w}x${h}`,
+        fps,
+        format: 'mp4',
+        durasiVideo: totalDur,
+        ukuranByte: blob.size,
+        diperbarui: new Date().toISOString()
+      });
+      const namaFile = `${bersihkanNamaFile(proyek.judul)}_${w}x${h}_${fps}fps.mp4`;
+      return {
+        blob,
+        namaFile,
+        format: 'mp4',
+        fallbackWebm: false,
+        diturunkan: penyesuaian.diturunkan,
+        alasanPenurunan: penyesuaian.alasanPenurunan,
+        kualitasDipakai: penyesuaian.kualitasDipakai,
+        resolusiDipakai: `${w}x${h}`,
+        fpsDipakai: fps,
+        metode: 'WebCodecs',
+        durasi: totalDur,
+        ukuran: blob.size,
+        waktuProsesDetik
+      };
     }
 
-    // Jalur 2/3: MediaRecorder (MP4 bila didukung browser, atau fallback WebM)
-    const cek = await deteksiKemampuanEkspor();
-    const pakaiMp4Media = formatDiminta === 'mp4' && cek.dukungMp4Media;
-    const mimePakai = pakaiMp4Media ? cek.mimeMp4 : cek.mimeWebm;
-    const ekstensi = pakaiMp4Media ? 'mp4' : 'webm';
-    if (!pakaiMp4Media && !cek.dukungWebm && typeof MediaRecorder === 'undefined') {
-      throw new Error('Browser tidak mendukung perekaman kanvas MediaRecorder.');
-    }
+    // Jalur 2 (Cadangan): MediaRecorder dari kanvas dengan requestFrame manual agar stabil
+    const mimePakai = penyesuaian.mimeDipakai || 'video/webm';
+    const ekstensi = penyesuaian.formatAkhir || 'webm';
 
     const AC = window.AudioContext || window.webkitAudioContext;
     const ac = new AC();
@@ -359,8 +626,11 @@ export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
     srcAudio.buffer = audioBuffer;
     srcAudio.connect(dest);
 
-    const canvasStream = canvas.captureStream(fps);
-    const tracksGabungan = [...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()];
+    const canvasStream = canvas.captureStream(0);
+    const videoTrack = canvasStream.getVideoTracks()[0];
+    const punyaRequestFrame = typeof videoTrack?.requestFrame === 'function';
+    const streamPakai = punyaRequestFrame ? canvasStream : canvas.captureStream(fps);
+    const tracksGabungan = [...streamPakai.getVideoTracks(), ...dest.stream.getAudioTracks()];
     const streamGabungan = new MediaStream(tracksGabungan);
 
     const chunks = [];
@@ -377,17 +647,19 @@ export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
       recorder.onerror = () => reject(new Error('Gagal menyandikan video.'));
     });
 
+    const mulaiRekamMs = performance.now();
     recorder.start(250);
     srcAudio.start(0);
 
     const durPerFrameMs = 1000 / fps;
+    const intervalLapor = Math.max(1, Math.min(8, Math.floor(fps / 4)));
     let frame = 0;
 
     try {
       while (frame < totalFrame) {
         if (signal?.aborted) {
-          recorder.stop();
-          srcAudio.stop();
+          try { recorder.stop(); } catch {}
+          try { srcAudio.stop(); } catch {}
           throw new Error('Ekspor dibatalkan oleh pengguna.');
         }
 
@@ -395,23 +667,37 @@ export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
         const { scene, waktuDalamScene } = cariScenePadaWaktu(scenesTerpilih, t);
         await gambarSceneKeCanvas(scene, proyekRentang, waktuDalamScene, ctx, w, h);
         gambarSubtitleKeCanvas(ctx, segmenSub, t, proyekRentang, w, h);
+        if (punyaRequestFrame) {
+          try { videoTrack.requestFrame(); } catch {}
+        }
 
         frame++;
-        if (frame % Math.max(1, Math.floor(fps / 4)) === 0 || frame === totalFrame) {
+        if (frame % intervalLapor === 0 || frame === totalFrame) {
           const persen = 0.25 + (frame / totalFrame) * 0.72;
-          const sisa = Math.max(0, Math.round(((totalFrame - frame) * durPerFrameMs) / 1000));
+          const elapsedDetik = Math.max(0.05, (performance.now() - mulaiRekamMs) / 1000);
+          const sisaRender = ((totalFrame - frame) / frame) * elapsedDetik;
+          const sisaWaktuVideo = Math.max(0, totalDur - frame / fps);
+          const sisaDetik = Math.max(0, Math.round(Math.max(sisaRender, sisaWaktuVideo)));
           if (onProgress) {
-            onProgress(persen, `Merender frame ${frame}/${totalFrame} • sisa ~${sisa} dtk`);
+            onProgress(
+              persen,
+              `Frame ${frame}/${totalFrame} • sisa ${formatWaktuPerkiraan(sisaDetik)}`,
+              { frame, totalFrame, sisaDetik, tahap: 'render', metode: 'MediaRecorder' }
+            );
           }
         }
 
         const targetElapsed = frame * durPerFrameMs;
-        const elapsed = performance.now() - mulaiWaktu;
+        const elapsed = performance.now() - mulaiRekamMs;
         const tunggu = Math.max(0, targetElapsed - elapsed);
-        await new Promise((r) => setTimeout(r, Math.min(45, tunggu)));
+        if (tunggu > 0) {
+          await new Promise((r) => setTimeout(r, tunggu));
+        } else if (frame % 3 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
+        }
       }
 
-      if (onProgress) onProgress(0.98, 'Menggabungkan video dan audio...');
+      if (onProgress) onProgress(0.98, 'Menggabungkan video dan audio...', { frame: totalFrame, totalFrame, sisaDetik: 0, tahap: 'finalisasi' });
       try { srcAudio.stop(); } catch {}
       recorder.stop();
       const blob = await selesaiPromise;
@@ -420,6 +706,7 @@ export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
       tulisPengaturan('diag-ekspor-terakhir', {
         waktuProsesDetik,
         resolusi: `${w}x${h}`,
+        fps,
         format: ekstensi,
         durasiVideo: totalDur,
         ukuranByte: blob.size,
@@ -431,13 +718,20 @@ export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
         blob,
         namaFile,
         format: ekstensi,
-        fallbackWebm: formatDiminta === 'mp4' && ekstensi === 'webm',
+        fallbackWebm: penyesuaian.fallbackWebm,
+        diturunkan: penyesuaian.diturunkan,
+        alasanPenurunan: penyesuaian.alasanPenurunan,
+        kualitasDipakai: penyesuaian.kualitasDipakai,
+        resolusiDipakai: `${w}x${h}`,
+        fpsDipakai: fps,
+        metode: 'MediaRecorder',
         durasi: totalDur,
         ukuran: blob.size,
         waktuProsesDetik
       };
     } finally {
       canvasStream.getTracks().forEach((tr) => tr.stop());
+      streamPakai.getTracks().forEach((tr) => tr.stop());
       dest.stream.getTracks().forEach((tr) => tr.stop());
       await ac.close().catch(() => {});
     }

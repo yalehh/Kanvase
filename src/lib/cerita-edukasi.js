@@ -316,7 +316,7 @@ export function buatOpsiProyekCeritaEdukasi({
     ekspor: {
       preset: 'shorts-1080',
       resolusi: '1080x1920',
-      fps: 30,
+      fps: 60,
       bitrate: 5000000,
       format: 'mp4',
       riwayat: [],

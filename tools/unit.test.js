@@ -916,5 +916,661 @@ test('Template Preset Satu Klik: data terpisah, 3 template awal, rincianAdegan, 
   assert.notEqual(hasilVariasi.proyek.judul, hasilPulih.proyek.judul);
 });
 
+test('Preset Kualitas Video: struktur konstan terpisah, batas mutlak <= 60 fps, dimensi piksel, paket cepat & kualitasBawaan template', async () => {
+  const pkData = await import('../src/data/preset-kualitas.js');
+  const pkLib = await import('../src/lib/preset-kualitas.js');
+  const dataTpl = await import('../src/data/template-satu-klik.js');
+  const tplLib = await import('../src/lib/template-satu-klik.js');
 
+  const { presetKualitas } = pkData;
+  assert.equal(presetKualitas.fpsMaksimum, 60);
+  assert.deepEqual(
+    presetKualitas.rasio.map((r) => r.id),
+    ['16:9', '9:16', '1:1']
+  );
+  assert.deepEqual(
+    presetKualitas.resolusi.map((r) => r.id),
+    [480, 720, 1080, 1440, 2160]
+  );
+  const res4k = presetKualitas.resolusi.find((r) => r.id === 2160);
+  assert.ok(res4k.labelPeringatan.includes('Berat, butuh perangkat kuat'));
+
+  assert.deepEqual(
+    presetKualitas.fps.map((f) => f.nilai),
+    [24, 30, 60]
+  );
+  assert.equal(presetKualitas.fps.some((f) => f.nilai > 60), false);
+  assert.deepEqual(
+    presetKualitas.paketCepat.map((p) => p.nama),
+    ['Hemat Cepat', 'Standar Sosmed', 'Jernih Sosmed Vertikal', 'Mulus Maksimal', 'Ultra']
+  );
+  const paketVertikal = presetKualitas.paketCepat.find((p) => p.id === 'jernih-sosmed-vertikal');
+  assert.equal(paketVertikal.rasio, '9:16');
+  assert.equal(paketVertikal.resolusi, 1080);
+  assert.equal(paketVertikal.fps, 60);
+  assert.deepEqual(pkLib.KUALITAS_STANDAR, { rasio: '9:16', resolusi: 1080, fps: 60 });
+  assert.equal(migrasiProyek({ judul: 'Uji 9:16 Default', pengaturan: { rasio: '9:16' } }).ekspor.fps, 60);
+
+  // Verifikasi kualitasBawaan pada 3 template awal
+  const tigaDetik = dataTpl.TEMPLATE_PRESET_SATU_KLIK.find((t) => t.id === 'tiga-detik');
+  const pustakawan = dataTpl.TEMPLATE_PRESET_SATU_KLIK.find((t) => t.id === 'pustakawan-bulan');
+  const sawah = dataTpl.TEMPLATE_PRESET_SATU_KLIK.find((t) => t.id === 'lima-musim-sawah');
+  assert.deepEqual(tigaDetik.kualitasBawaan, { resolusi: 1080, fps: 60, rasio: '9:16' });
+  assert.deepEqual(pustakawan.kualitasBawaan, { resolusi: 1080, fps: 30, rasio: '16:9' });
+  assert.deepEqual(sawah.kualitasBawaan, { resolusi: 1080, fps: 30, rasio: '16:9' });
+
+  // Pembatasan mutlak <= 60 fps dari sumber mana pun
+  assert.equal(pkLib.batasiFps(120), 60);
+  assert.equal(pkLib.batasiFps(240), 60);
+  assert.equal(pkLib.normalisasiKualitasVideo({ rasio: '16:9', resolusi: 1080, fps: 144 }).fps, 60);
+  assert.equal(migrasiProyek({ judul: 'Uji Clamp', ekspor: { fps: 120 } }).ekspor.fps, 60);
+
+  // Dimensi piksel untuk semua rasio dan resolusi
+  assert.deepEqual(pkLib.hitungDimensiPiksel(1080, '16:9'), { w: 1920, h: 1080 });
+  assert.deepEqual(pkLib.hitungDimensiPiksel(1080, '9:16'), { w: 1080, h: 1920 });
+  assert.deepEqual(pkLib.hitungDimensiPiksel(1080, '1:1'), { w: 1080, h: 1080 });
+  assert.deepEqual(pkLib.hitungDimensiPiksel(2160, '16:9'), { w: 3840, h: 2160 });
+  assert.deepEqual(pkLib.hitungDimensiPiksel(480, '9:16'), { w: 480, h: 854 });
+
+  // Paket cepat & perubahan manual -> Kustom
+  const mulus = pkLib.terapkanPaketCepat('mulus-maksimal', { rasio: '9:16', resolusi: 720, fps: 30 });
+  assert.equal(mulus.resolusi, 1080);
+  assert.equal(mulus.fps, 60);
+  assert.equal(mulus.rasio, '16:9');
+  assert.equal(mulus.paketId, 'mulus-maksimal');
+
+  const kustom = pkLib.normalisasiKualitasVideo({ ...mulus, fps: 30, paketId: 'kustom' });
+  assert.equal(kustom.paketId, 'kustom');
+  assert.equal(pkLib.namaPaketCepat(kustom.paketId), 'Kustom');
+
+  // Durasi timeline tetap akurat dan tidak bergantung FPS (24, 30, 60, atau input >60 yang diclamp)
+  for (const fpsUji of [24, 30, 60, 120]) {
+    const draf = tplLib.susunLinimasaTemplate(
+      tigaDetik,
+      tplLib.bangunNaskahTemplate(tigaDetik),
+      tplLib.bangunTokohTemplate(tigaDetik),
+      { kualitas: { rasio: '9:16', resolusi: 1080, fps: fpsUji } }
+    );
+    const totalDur = draf.scenes.reduce((s, x) => s + Number(x.durasi || 0), 0);
+    assert.ok(Math.abs(totalDur - tigaDetik.durasiDetik) <= 3);
+    assert.equal(draf.ekspor.fps, Math.min(60, fpsUji));
+    assert.equal(draf.ekspor.resolusi, '1080x1920');
+  }
+});
+
+test('Preset Kualitas Video: estimasi ukuran & waktu, peringatan berat, deteksi perangkat, auto-downgrade codec, vektor SVG, & persistensi lokal', async () => {
+  const pkLib = await import('../src/lib/preset-kualitas.js');
+  const { cekDukunganDanSesuaikanPreset } = await import('../src/lib/ekspor/mesin.js');
+  const { TEMPLATE_PRESET_SATU_KLIK } = await import('../src/data/template-satu-klik.js');
+
+  // 1. Deteksi kemampuan perangkat lemah vs kuat
+  const devLemah = pkLib.deteksiKemampuanPerangkat({
+    navigator: { deviceMemory: 2, hardwareConcurrency: 2 },
+    window: {}
+  });
+  assert.equal(devLemah.tidakKuat, true);
+  assert.equal(devLemah.rekomendasiPaketId, 'hemat-cepat');
+  assert.ok(devLemah.pesanRekomendasi.includes('Hemat Cepat'));
+
+  const devKuat = pkLib.deteksiKemampuanPerangkat({
+    navigator: { deviceMemory: 16, hardwareConcurrency: 8 },
+    window: { VideoEncoder: function () {}, VideoFrame: function () {}, MediaRecorder: function () {} }
+  });
+  assert.equal(devKuat.tidakKuat, false);
+  assert.equal(devKuat.skorPerangkat, 'kuat');
+
+  // 2. Estimasi ukuran & render + peringatan kuning untuk kombinasi berat
+  const estRingan = pkLib.estimasiEksporVideo({ rasio: '9:16', resolusi: 480, fps: 24, durasiDetik: 60 }, devKuat);
+  assert.equal(estRingan.totalFrame, 1440);
+  assert.equal(estRingan.adaPeringatanBerat, false);
+  assert.ok(estRingan.perkiraanUkuranByte > 0 && estRingan.perkiraanWaktuDetik > 0);
+
+  const est4k60 = pkLib.estimasiEksporVideo({ rasio: '16:9', resolusi: 2160, fps: 60, durasiDetik: 60 }, devKuat);
+  assert.equal(est4k60.totalFrame, 3600);
+  assert.equal(est4k60.adaPeringatanBerat, true);
+  assert.ok(est4k60.peringatanBerat.includes('2160p'));
+
+  const estSawahQhd = pkLib.estimasiEksporVideo({ rasio: '16:9', resolusi: 1440, fps: 30, durasiDetik: 210 }, devKuat);
+  assert.equal(estSawahQhd.adaPeringatanBerat, true);
+  assert.ok(estSawahQhd.peringatanBerat.includes('di atas 3 menit'));
+
+  // 3. Auto-downgrade codec ketika WebCodecs menolak 4K 60fps tetapi mendukung 1080p 30fps
+  const hasilWebCodecsTurun = await cekDukunganDanSesuaikanPreset(
+    { rasio: '16:9', resolusi: 2160, fps: 60 },
+    'mp4',
+    {
+      VideoEncoder: {
+        isConfigSupported: async (cfg) => ({ supported: cfg.width <= 1920 && cfg.framerate <= 30 })
+      },
+      VideoFrame: function () {},
+      window: {}
+    }
+  );
+  assert.equal(hasilWebCodecsTurun.didukung, true);
+  assert.equal(hasilWebCodecsTurun.metode, 'webcodecs-mp4');
+  assert.equal(hasilWebCodecsTurun.diturunkan, true);
+  assert.equal(hasilWebCodecsTurun.w, 1920);
+  assert.equal(hasilWebCodecsTurun.h, 1080);
+  assert.equal(hasilWebCodecsTurun.fps, 30);
+  assert.ok(hasilWebCodecsTurun.alasanPenurunan.includes('Otomatis diturunkan'));
+
+  // 4. Fallback MediaRecorder dengan pembatasan aman saat WebCodecs tidak tersedia
+  const hasilMediaTurun = await cekDukunganDanSesuaikanPreset(
+    { rasio: '16:9', resolusi: 2160, fps: 60 },
+    'mp4',
+    {
+      MediaRecorder: { isTypeSupported: (m) => m.includes('webm') },
+      navigator: { deviceMemory: 4 },
+      window: {}
+    }
+  );
+  assert.equal(hasilMediaTurun.didukung, true);
+  assert.equal(hasilMediaTurun.metode, 'mediarecorder-webm');
+  assert.equal(hasilMediaTurun.fallbackWebm, true);
+  assert.equal(hasilMediaTurun.diturunkan, true);
+  assert.equal(hasilMediaTurun.kualitasDipakai.resolusi, 1080);
+  assert.equal(hasilMediaTurun.fps, 30);
+
+  // 5. Render vektor SVG pada dimensi target ekspor penuh (tidak upscale bitmap)
+  const proyekUji = migrasiProyek({
+    judul: 'Uji Vektor 4K',
+    pengaturan: { rasio: '16:9' },
+    scenes: [{ id: 's1', urutan: 1, durasi: 5, narasi: 'Halo vektor tajam!' }]
+  });
+  const svg4k = buatSvgStringScene(proyekUji.scenes[0], proyekUji, 1, { lebarPx: 3840, tinggiPx: 2160 });
+  assert.ok(svg4k.includes('width="3840" height="2160"'));
+  assert.ok(svg4k.includes('viewBox="0 0 640 360"'));
+
+  // 6. Persistensi preferensi kualitas global & per-template
+  const storageSebelumnya = globalThis.localStorage;
+  const mem = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+  try {
+    pkLib.simpanKualitasGlobal({ rasio: '1:1', resolusi: 720, fps: 30 });
+    assert.equal(pkLib.ambilKualitasGlobal().rasio, '1:1');
+
+    const tplSawah = TEMPLATE_PRESET_SATU_KLIK.find((t) => t.id === 'lima-musim-sawah');
+    const dariGlobal = pkLib.ambilKualitasEfektifTemplate(tplSawah);
+    assert.equal(dariGlobal.sumber, 'global');
+    assert.equal(dariGlobal.resolusi, 720);
+
+    pkLib.simpanKualitasTemplate(tplSawah.id, { rasio: '16:9', resolusi: 1440, fps: 99 });
+    const dariKartu = pkLib.ambilKualitasEfektifTemplate(tplSawah);
+    assert.equal(dariKartu.sumber, 'kartu');
+    assert.equal(dariKartu.resolusi, 1440);
+    assert.equal(dariKartu.fps, 60);
+  } finally {
+    if (storageSebelumnya === undefined) {
+      delete globalThis.localStorage;
+    } else {
+      globalThis.localStorage = storageSebelumnya;
+    }
+  }
+});
+
+function buatMockAudioContext(sr = 48000) {
+  return {
+    sampleRate: sr,
+    createBuffer(channels, length, sampleRate = sr) {
+      const chs = Array.from({ length: channels }, () => new Float32Array(length));
+      return {
+        numberOfChannels: channels,
+        length,
+        sampleRate,
+        duration: length / sampleRate,
+        getChannelData: (c) => chs[c],
+        copyToChannel: (arr, c) => chs[c].set(arr.subarray(0, length))
+      };
+    }
+  };
+}
+
+test('Suara & Musik (A & C): mesin audio 48 kHz, fade, crossfade, -16 LUFS, pembersih 50Hz, EQ 3 preset, trim 0.2-0.4s, spektrum & efek karakter', async () => {
+  const mesinAudio = await import('../src/lib/audio-mesin.js');
+  const pembersih = await import('../src/lib/suara/pembersih.js');
+
+  assert.equal(mesinAudio.SAMPLE_RATE_UTAMA, 48000);
+  const ctx = buatMockAudioContext(48000);
+
+  // Buat buffer sinyal 48 kHz dengan dengung 50Hz + suara 220Hz + hening awal/akhir panjang
+  const sr = 48000;
+  const bufKotor = ctx.createBuffer(1, sr * 3, sr);
+  const arrKotor = bufKotor.getChannelData(0);
+  for (let i = 0; i < arrKotor.length; i++) {
+    const t = i / sr;
+    const suara = t > 0.9 && t < 2.1 ? Math.sin(2 * Math.PI * 220 * t) * 0.2 : 0;
+    const hum50 = Math.sin(2 * Math.PI * 50 * t) * 0.1;
+    arrKotor[i] = suara + hum50;
+  }
+
+  // Test fade edge & normalisasi -16 LUFS
+  const bufNorm = mesinAudio.normalisasiBufferKeLufs(mesinAudio.terapkanFadePotongan(ctx.createBuffer(1, sr, sr), 10, 12), -16);
+  assert.equal(bufNorm.getChannelData(0)[0], 0);
+
+  // Test pembersih PCM lokal: trim hening pintar sisakan jeda ~0.28s, hapus dengung 50Hz, normalisasi ~-16 LUFS
+  assert.equal(pembersih.PRESET_EQ_PEMBERSIH.length, 3);
+  const bersih = pembersih.prosesBersihPcmLokal(arrKotor, sr, {
+    kurangiDengung: true,
+    kurangiDesis: true,
+    hilangkanKlik: true,
+    kurangiNapas: true,
+    deEsser: true,
+    presetEq: 'siaran-jernih',
+    potongHening: true,
+    jedaNapasDetik: 0.28,
+    kompresor: true,
+    normalisasi: true
+  });
+  assert.ok(bersih.length < arrKotor.length, 'Pemotong hening pintar memangkas hening berlebih namun menyisakan jeda natural');
+  assert.ok(bersih.length > sr * 1.1, 'Pemotong hening tidak memotong kalimat sampai habis');
+  const lufsAkhir = mesinAudio.ukurLoudnessLufs(bersih);
+  assert.ok(lufsAkhir > -21 && lufsAkhir < -11, `Loudness setelah normalisasi berada di sekitar -16 LUFS (actual: ${lufsAkhir})`);
+
+  // Spektrum sederhana & BPM deteksi
+  const spek = pembersih.hitungSpektrumSederhana(bersih, sr, 20);
+  assert.equal(spek.length, 20);
+  const bpm = await pembersih.deteksiBpmAudioBuffer(bufKotor);
+  assert.ok(bpm >= 65 && bpm <= 165);
+
+  // Crossfade loop 0.3-1.0s & Efek karakter pasca-rekam
+  const loopCf = mesinAudio.buatLoopCrossfadeMusik(ctx, bufKotor, 0.5);
+  assert.ok(loopCf.length < bufKotor.length);
+  for (const efId of ['asli', 'anak-kecil', 'nenek', 'robot-lucu', 'raksasa', 'bisikan']) {
+    const outEf = pembersih.terapkanEfekKarakterPcm(bersih.subarray(0, sr), sr, efId);
+    assert.equal(outEf.length, sr);
+  }
+});
+
+test('Suara & Musik (D & E): >=200 SFX 7 grup + suasana berlapis & >=200 musik 14 genre + pilihkan otomatis + loop crossfade', async () => {
+  const musikPustaka = await import('../src/lib/musik/pustaka.js');
+  const sintesis = await import('../src/lib/musik/sintesis.js');
+
+  assert.ok(sintesis.DAFTAR_EFEK_SUARA.length >= 200);
+  assert.equal(sintesis.KELOMPOK_SFX.filter((x) => x !== 'Semua').length, 7);
+  assert.ok(sintesis.PRESET_SUASANA_BERLAPIS.length >= 6);
+
+  assert.ok(musikPustaka.DAFTAR_TRACK_MUSIK.length >= 200);
+  assert.equal(musikPustaka.KELOMPOK_MOOD_MUSIK.filter((x) => x !== 'Semua').length, 14);
+
+  const ctx = buatMockAudioContext(48000);
+  const bufSfx = sintesis.buatBufferEfek(ctx, 'bajaj-lewat', { reverb: 'aula', acak: true });
+  assert.equal(bufSfx.sampleRate, 48000);
+  assert.ok(bufSfx.length > 0);
+
+  const bufSuasana = sintesis.buatBufferSuasanaBerlapis(ctx, 'suasana-pasar-pagi', 4);
+  assert.equal(bufSuasana.sampleRate, 48000);
+  assert.ok(bufSuasana.length > 0);
+
+  const auto = musikPustaka.pilihkanMusikOtomatis({ judul: 'Pagi di Sawah Pakde Jarwo' }, 2);
+  assert.equal(auto.mood, 'Gamelan Pentatonik');
+  const bufMus = sintesis.buatBufferMusik(ctx, auto.id, 8, { strukturOtomatis: true });
+  assert.equal(bufMus.length, 48000 * 8);
+
+  const loopUp = sintesis.potongLoopMulus(ctx, bufMus, 6, 0.5);
+  assert.ok(loopUp.length < 48000 * 6);
+});
+
+test('Suara & Musik (F, G, H, I): suara alami & prosodi, 7 gaya bahasa lisan, penerjemah 12 bahasa, glosarium, cek balik, durasi fit & template', async () => {
+  const suaraPustaka = await import('../src/lib/suara/pustaka.js');
+  const tts = await import('../src/lib/suara/tts.js');
+  const gayaBahasa = await import('../src/lib/suara/gaya-bahasa.js');
+  const penerjemah = await import('../src/lib/suara/penerjemah.js');
+  const { TEMPLATE_PRESET_SATU_KLIK } = await import('../src/data/template-satu-klik.js');
+  const { susunLinimasaTemplate, pasangAudioTemplate, bangunNaskahTemplate, bangunTokohTemplate } = await import('../src/lib/template-satu-klik.js');
+
+  // F. Suara alami, normalisasi Rp/jam/tanggal/kamus, prosodi tanya vs pernyataan
+  assert.ok(suaraPustaka.PROFIL_SUARA_ALAMI.length >= 12);
+  assert.equal(suaraPustaka.GAYA_BICARA_EMOSI.length, 10);
+  const norm = suaraPustaka.normalisasiTeksIndonesia('Bayar Rp 25.000 pada 17/08/2025 pukul 08:30 WIB utk Kirana.', { Kirana: 'Ki-ra-na' });
+  assert.ok(norm.includes('dua puluh lima ribu rupiah'));
+  assert.ok(norm.includes('Agustus'));
+  assert.ok(norm.includes('pukul delapan lewat tiga puluh'));
+  assert.ok(norm.includes('Ki-ra-na'));
+
+  const segs = tts.susunSegmenProsodi('Kenapa lampu lalu lintas berubah? Karena sensor mendeteksi kendaraan.', {
+    presetId: 'mbak-sari-ramah',
+    gayaBicara: 'semangat',
+    kadarSisipan: 80
+  });
+  assert.equal(segs.length, 2);
+  assert.equal(segs[0].kontur, 'naik');
+  assert.equal(segs[1].kontur, 'turun');
+  assert.ok(segs[0].pitch > segs[1].pitch);
+
+  const simTts = await tts.ucapkanTeks('Halo teman, yuk cek cerita ini!', { presetId: 'mas-bayu-santai' });
+  assert.equal(simTts.sumber, 'simulasi');
+  assert.ok(simTts.durasi >= 1.2);
+  assert.ok(typeof tts.cekDukunganNeuralTts().tersediaWasm === 'boolean');
+
+  // G. 7 Gaya Bahasa Lisan Indonesia
+  assert.equal(gayaBahasa.DAFTAR_GAYA_BAHASA.length, 7);
+  const kaku = 'Oleh karena itu hal tersebut sangat bermanfaat apabila anda tidak terburu-buru.';
+  const lisan = gayaBahasa.ubahGayaBahasaLisan(kaku, { gaya: 'santai', tingkatSantai: 90, profilTokoh: 'narator' });
+  assert.ok(lisan.toLowerCase().includes('makanya'));
+  assert.equal(lisan.toLowerCase().includes('oleh karena itu'), false);
+  assert.equal(lisan.toLowerCase().includes('tersebut'), false);
+
+  // H. Penerjemah 12 bahasa, glosarium terkunci, idiom, cek balik & durasi fit
+  assert.equal(penerjemah.DAFTAR_BAHASA_PENERJEMAH.length, 12);
+  const terj = await penerjemah.terjemahkanNaskahKontekstual(
+    ['Jangan lupa sapa Kirana setiap pagi dan jangan terlambat datang ke pasar sangat ramai hari ini.'],
+    {
+      bahasaTarget: 'Inggris',
+      gayaTerjemahan: 'natural',
+      glosarium: 'Kirana=Kirana',
+      durasiAdegan: [3]
+    }
+  );
+  assert.equal(terj.hasil.length, 1);
+  assert.ok(terj.hasil[0].teks.includes('Kirana'), 'Glosarium menjaga nama Kirana tidak diterjemahkan');
+  assert.ok(terj.hasil[0].teks.toLowerCase().includes("don't forget"), 'Idiom jangan lupa diterjemahkan alami');
+  assert.ok(Array.isArray(terj.hasil[0].alternatif) && terj.hasil[0].alternatif.length >= 1);
+  assert.equal(terj.hasil[0].perluDipadatkan, true);
+  assert.ok(terj.pemberitahuanAkurasi.length > 10);
+
+  const cekNeg = penerjemah.cekBalikTerjemahan('Jangan pergi hari ini', 'Go today', 'Inggris', []);
+  assert.equal(cekNeg.sesuaiMakna, false);
+
+  const terjJawa = await penerjemah.terjemahkanNaskahKontekstual(['Saya mau makan pagi'], {
+    bahasaTarget: 'Jawa',
+    tingkatTutur: 'krama'
+  });
+  assert.ok(terjJawa.hasil[0].teks.toLowerCase().includes('kula'));
+
+  // I. Integrasi Template Preset Satu Klik dengan preferensi suara & musik bawaan + override
+  for (const tpl of TEMPLATE_PRESET_SATU_KLIK) {
+    assert.ok(tpl.profilSuaraBawaan, `Template ${tpl.id} wajib punya profilSuaraBawaan`);
+    assert.ok(tpl.gayaBahasaBawaan, `Template ${tpl.id} wajib punya gayaBahasaBawaan`);
+    assert.ok(tpl.genreMusikBawaan, `Template ${tpl.id} wajib punya genreMusikBawaan`);
+    assert.ok(tpl.suasanaLatarBawaan, `Template ${tpl.id} wajib punya suasanaLatarBawaan`);
+  }
+  const tplTest = TEMPLATE_PRESET_SATU_KLIK[0];
+  const drafLinimasa = susunLinimasaTemplate(
+    tplTest,
+    bangunNaskahTemplate(tplTest, { gayaBahasa: 'gaul-jakarta' }),
+    bangunTokohTemplate(tplTest)
+  );
+  const drafOverride = pasangAudioTemplate(tplTest, drafLinimasa, {
+    audioOverride: {
+      suaraNaratorId: 'teh-mila-akrab',
+      gayaBicara: 'ceria',
+      trackId: 'keroncong-01',
+      suasanaId: 'suasana-hujan-warung',
+      gayaBahasa: 'gaul-jakarta'
+    }
+  });
+  assert.equal(drafOverride.audio.musik.trackId, 'keroncong-01');
+  assert.equal(drafOverride.audio.suasana.presetId, 'suasana-hujan-warung');
+  assert.equal(drafOverride.scenes[0].audio.presetId, 'teh-mila-akrab');
+  assert.equal(drafOverride.scenes[0].audio.gayaBicara, 'ceria');
+  assert.equal(drafOverride.pengaturan.gayaBahasa, 'gaul-jakarta');
+});
+
+test('Pustaka Suara Permanen: 4 sumber, WASM offline, AI Online cache, Rekaman Sendiri, fallback, substitusi template & ekspor/impor', async () => {
+  const storage = await import('../src/lib/storage.js');
+  const wasmTts = await import('../src/lib/suara/wasm-tts.js');
+  const pustakaPermanen = await import('../src/lib/suara/pustaka-permanen.js');
+  const tts = await import('../src/lib/suara/tts.js');
+  const { buatSesiAlurSatuKlik } = await import('../src/lib/template-satu-klik.js');
+
+  // Pasang mock localStorage, Cache Storage, window.speechSynthesis, navigator, dan fetch sementara
+  const lsMap = new Map();
+  const prevLs = globalThis.localStorage;
+  const prevCaches = globalThis.caches;
+  const prevWindow = globalThis.window;
+  const prevNavigator = globalThis.navigator;
+  const prevFetch = globalThis.fetch;
+
+  const cacheStoreMap = new Map();
+  const mockCaches = {
+    async open(nama) {
+      if (!cacheStoreMap.has(nama)) cacheStoreMap.set(nama, new Map());
+      const bucket = cacheStoreMap.get(nama);
+      return {
+        async match(k) {
+          return bucket.get(k) || undefined;
+        },
+        async put(k, resp) {
+          bucket.set(k, resp.clone ? resp.clone() : resp);
+        },
+        async delete(k) {
+          return bucket.delete(k);
+        }
+      };
+    }
+  };
+
+  let onLineMock = true;
+  let fetchCalls = 0;
+
+  // Buat buffer WAV PCM 16-bit mono 48kHz (0.6 detik gelombang 220Hz) untuk simulasi rekaman sendiri
+  const sr = 48000;
+  const totalSampel = Math.floor(sr * 0.6);
+  const wavBuf = new ArrayBuffer(44 + totalSampel * 2);
+  const view = new DataView(wavBuf);
+  const tulisStr = (off, s) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+  };
+  tulisStr(0, 'RIFF');
+  view.setUint32(4, 36 + totalSampel * 2, true);
+  tulisStr(8, 'WAVE');
+  tulisStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sr, true);
+  view.setUint32(28, sr * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  tulisStr(36, 'data');
+  view.setUint32(40, totalSampel * 2, true);
+  for (let i = 0; i < totalSampel; i++) {
+    const sample = Math.sin((2 * Math.PI * 220 * i) / sr) * 0.45;
+    view.setInt16(44 + i * 2, Math.round(sample * 32767), true);
+  }
+  const wavBase64 = pustakaPermanen.uint8ArrayKeBase64(new Uint8Array(wavBuf));
+
+  globalThis.localStorage = {
+    get length() {
+      return lsMap.size;
+    },
+    key(idx) {
+      return Array.from(lsMap.keys())[idx] || null;
+    },
+    getItem(k) {
+      return lsMap.has(k) ? lsMap.get(k) : null;
+    },
+    setItem(k, v) {
+      lsMap.set(k, String(v));
+    },
+    removeItem(k) {
+      lsMap.delete(k);
+    }
+  };
+  globalThis.caches = mockCaches;
+  globalThis.window = {
+    speechSynthesis: {
+      getVoices() {
+        return [
+          { name: 'Damayanti', voiceURI: 'Damayanti', lang: 'id-ID', localService: true },
+          { name: 'Andi System', voiceURI: 'Andi-ID', lang: 'id-ID', localService: false }
+        ];
+      },
+      cancel() {}
+    }
+  };
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      get onLine() {
+        return onLineMock;
+      },
+      storage: {
+        async persisted() {
+          return true;
+        },
+        async persist() {
+          return true;
+        },
+        async estimate() {
+          // 85 MB terpakai dari 100 MB -> 85% (hampir penuh >= 80%)
+          return { usage: 85 * 1024 * 1024, quota: 100 * 1024 * 1024 };
+        }
+      }
+    }
+  });
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('/api/tts/status')) {
+      return new Response(JSON.stringify({ tersedia: true, modelDefault: 'gemini-3.8-flash-lite-tts' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    if (String(url).includes('/api/tts')) {
+      fetchCalls++;
+      return new Response(JSON.stringify({ audioBase64: wavBase64, mimeType: 'audio/wav', voiceName: 'Kore' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    throw new Error('URL tak dikenal di mock fetch');
+  };
+
+  try {
+    // 1. Validasi biner WebAssembly & sintesis offline 48 kHz
+    assert.equal(WebAssembly.validate(wasmTts.BYTES_WASM_SINTESIS), true);
+    const ctx = buatMockAudioContext(48000);
+    const bufWasm = await wasmTts.sintesisWasmKeBuffer(ctx, 'lokal-id-sari', 'Halo teman, selamat pagi!');
+    assert.equal(bufWasm.sampleRate, 48000);
+    assert.ok(bufWasm.length > 10000);
+    const maxWasm = Math.max(...Array.from(bufWasm.getChannelData(0)).map(Math.abs));
+    assert.ok(maxWasm > 0.01, 'Sintesis WASM menghasilkan audio yang tidak bisu');
+
+    // 2. Uji jujur bahasa daerah belum tersedia untuk Model Lokal
+    await assert.rejects(() => pustakaPermanen.pasangSuara('lokal-jv-ningrum'), /belum tersedia/i);
+    await assert.rejects(() => pustakaPermanen.pasangSuara('lokal-su-asep'), /belum tersedia/i);
+
+    // 3. Pasang 1 suara dari masing-masing ke-4 sumber
+    await pustakaPermanen.pasangSuara('lokal-id-sari');
+    await pustakaPermanen.pasangSuara('ai-gemini-kore');
+    await pustakaPermanen.pasangSuara('perangkat-damayanti');
+    const profilRekam = await pustakaPermanen.simpanProfilRekamanSendiri({
+      nama: 'Suara Andi',
+      jenis: 'pria',
+      bahasa: 'id-ID',
+      pitch: 1.1,
+      warnaSuara: 'hangat',
+      audioBase64: wavBase64,
+      durasiSampel: 0.6
+    });
+    assert.equal(profilRekam.status, 'Terpasang');
+
+    // Jadikan bawaan & perbarui gaya
+    await pustakaPermanen.jadikanSuaraBawaan('lokal-id-sari');
+    await pustakaPermanen.perbaruiProfilSuara('ai-gemini-kore', { instruksiGaya: 'bisik lembut penuh misteri' });
+
+    const daftar = await pustakaPermanen.ambilDaftarPustakaSuara({ filterStatus: 'terpasang' });
+    const sumberTerpasang = new Set(daftar.map((d) => d.sumber));
+    assert.equal(sumberTerpasang.has('Model Lokal'), true);
+    assert.equal(sumberTerpasang.has('AI Online'), true);
+    assert.equal(sumberTerpasang.has('Perangkat'), true);
+    assert.equal(sumberTerpasang.has('Rekaman Sendiri'), true);
+    assert.equal((await pustakaPermanen.ambilSuaraBawaan()).id, 'lokal-id-sari');
+
+    // Verifikasi Cache Storage benar-benar menyimpan berkas WASM & leksikon model lokal
+    assert.equal(await wasmTts.cekModelLokalTersimpan('lokal-id-sari'), true);
+
+    // 4. Sintesis kalimat baru memakai profil Rekaman Sendiri dengan pitch & warna suara
+    const bufRekam = await pustakaPermanen.sintesisDariRekamanSendiri(
+      ctx,
+      profilRekam,
+      'Ini kalimat baru dari rekaman pribadi!',
+      { pitch: 1.15, warnaSuara: 'hangat' }
+    );
+    assert.ok(bufRekam && bufRekam.sampleRate === 48000);
+    assert.ok(bufRekam.length > 20000);
+
+    // 5. AI Online menyimpan audio ke cache IndexedDB & menolak klip baru saat offline
+    const resAi1 = await pustakaPermanen.mintaAudioAiOnline({
+      teks: 'Selamat datang di Kanvas Cerita',
+      voiceName: 'Kore',
+      instruksiGaya: 'ceria'
+    });
+    assert.equal(resAi1.dariCache, false);
+    assert.equal(fetchCalls, 1);
+
+    onLineMock = false;
+    const resAi2 = await pustakaPermanen.mintaAudioAiOnline({
+      teks: 'Selamat datang di Kanvas Cerita',
+      voiceName: 'Kore',
+      instruksiGaya: 'ceria'
+    });
+    assert.equal(resAi2.dariCache, true, 'Klip AI Online yang sudah dicache tetap bisa diputar walau offline');
+    assert.equal(fetchCalls, 1);
+
+    await assert.rejects(
+      () =>
+        pustakaPermanen.mintaAudioAiOnline({
+          teks: 'Kalimat baru yang belum pernah di-cache',
+          voiceName: 'Kore'
+        }),
+      /butuh|internet/i
+    );
+
+    // 6. Cadangan otomatis berurutan saat offline atau suara belum dipasang
+    const pilihOffline = await pustakaPermanen.pilihSuaraDenganCadangan('ai-gemini-kore', { butuhOffline: true });
+    assert.equal(pilihOffline.diganti, true);
+    assert.notEqual(pilihOffline.sumberDigunakan, 'AI Online');
+
+    // Render offline ke AudioBuffer melalui wrapper TTS
+    const hasilRender = await tts.renderAudioSuaraKeBuffer(ctx, 'Halo dunia', {
+      suaraId: profilRekam.id
+    });
+    assert.equal(hasilRender.resolusi.sumberDigunakan, 'Rekaman Sendiri');
+    assert.ok(hasilRender.buffer && hasilRender.buffer.length > 0);
+
+    // 7. Substitusi suara terdekat pada Template Satu Klik bila suara bawaan template belum dipasang
+    await pustakaPermanen.hapusSuara('lokal-id-bayu');
+    const subs = await pustakaPermanen.cariPenggantiTerdekatTerpasang('lokal-id-bayu', { jenis: 'pria' });
+    assert.equal(subs.diganti, true);
+    assert.ok(subs.pemberitahuan.includes('belum dipasang'));
+
+    const { TEMPLATE_PRESET_SATU_KLIK } = await import('../src/data/template-satu-klik.js');
+    const sesiTpl = buatSesiAlurSatuKlik(TEMPLATE_PRESET_SATU_KLIK[0], { jedaMs: 0 });
+    const hasilTpl = await sesiTpl.mulai();
+    assert.equal(hasilTpl.sukses, true);
+    assert.ok(hasilTpl.proyek.scenes[0].audio.suaraId);
+    assert.ok(Array.isArray(hasilTpl.proyek.pemberitahuanSuara) && hasilTpl.proyek.pemberitahuanSuara.length >= 1);
+
+    // 8. Kuota hampir penuh & Ekspor/Impor Pustaka Suara
+    const kuota = await storage.infoKuotaPenyimpanan();
+    assert.equal(kuota.persisten, true);
+    assert.equal(kuota.hampirPenuh, true);
+
+    const ekspor = await pustakaPermanen.eksporPustakaSuara();
+    assert.equal(ekspor.format, 'kanvas-cerita-pustaka-suara');
+    assert.ok(ekspor.jumlahProfil >= 4);
+
+    await pustakaPermanen.hapusSuara(profilRekam.id);
+    const sebelumImpor = await pustakaPermanen.ambilDaftarPustakaSuara({ filterStatus: 'terpasang' });
+    assert.equal(sebelumImpor.some((s) => s.id === profilRekam.id), false);
+
+    const hasilImpor = await pustakaPermanen.imporPustakaSuara(JSON.stringify(ekspor), { mode: 'ganti' });
+    assert.ok(hasilImpor.jumlahDiimpor >= 4);
+    const sesudahImpor = await pustakaPermanen.ambilDaftarPustakaSuara({ filterStatus: 'terpasang' });
+    assert.equal(sesudahImpor.some((s) => s.id === profilRekam.id), true);
+  } finally {
+    globalThis.localStorage = prevLs;
+    globalThis.caches = prevCaches;
+    globalThis.window = prevWindow;
+    if (prevNavigator !== undefined) {
+      Object.defineProperty(globalThis, 'navigator', { configurable: true, value: prevNavigator });
+    }
+    globalThis.fetch = prevFetch;
+  }
+});
 

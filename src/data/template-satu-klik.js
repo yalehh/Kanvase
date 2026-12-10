@@ -1,11 +1,15 @@
 // Data konstan Template Preset Satu Klik (terpisah dari logika utama).
 // Menambah template baru cukup dengan menambahkan satu objek baru ke array TEMPLATE_PRESET_SATU_KLIK.
+import { presetKualitas } from './preset-kualitas.js';
+
+export { presetKualitas };
 
 export const TEMPLATE_PRESET_SATU_KLIK = [
   {
     id: 'tiga-detik',
     judul: 'Tiga Detik Sebelum Lampu Hijau',
     durasiDetik: 60,
+    kualitasBawaan: { resolusi: 1080, fps: 60, rasio: '9:16' },
     genre: 'Drama-komedi urban',
     premis:
       'Di sebuah perempatan padat, tiga pengendara menunggu lampu merah selama 60 detik, dan di kepala masing-masing berlangsung drama besar: seorang kurir yang terlambat, seorang ibu yang menahan tawa, dan seorang bapak yang rindu kampung.',
@@ -47,12 +51,24 @@ export const TEMPLATE_PRESET_SATU_KLIK = [
     ],
     paletWarna: 'kuning aspal, merah lampu, hijau neon, abu kota',
     suasanaMusik: 'perkusi ringan dan bass funky, tempo menaik di adegan 2 lalu melembut di adegan 4',
-    gayaNarasi: 'orang ketiga, ringan, sedikit humor'
+    gayaNarasi: 'orang ketiga, ringan, sedikit humor',
+    gayaBahasaBawaan: 'santai',
+    genreMusikBawaan: 'musik-komedi-01',
+    suasanaLatarBawaan: 'suasana-perempatan-kota',
+    profilSuaraBawaan: {
+      narator: 'mas-bayu-santai',
+      tokoh: {
+        Fajar: 'bang-dika-enerjik',
+        'Bu Lestari': 'bu-wati-keibuan',
+        'Pak Hasan': 'pak-hendra-tegas'
+      }
+    }
   },
   {
     id: 'pustakawan-bulan',
     judul: 'Pustakawan Bulan di Gang Sempit',
     durasiDetik: 120,
+    kualitasBawaan: { resolusi: 1080, fps: 30, rasio: '16:9' },
     genre: 'Fantasi hangat',
     premis:
       'Setiap malam purnama, sebuah perpustakaan mungil muncul di ujung gang sempit dan hanya bisa dilihat oleh orang yang sedang kehilangan sesuatu. Seorang anak bernama Kirana menemukannya saat mencari kalung neneknya yang hilang.',
@@ -115,12 +131,24 @@ export const TEMPLATE_PRESET_SATU_KLIK = [
     ],
     paletWarna: 'biru malam, kuning lampu minyak, putih kertas, aksen ungu lembut',
     suasanaMusik: 'celesta dan harpa, melodi berulang yang manis, sedikit dering lonceng di momen ajaib',
-    gayaNarasi: 'dongeng malam, lembut dan perlahan'
+    gayaNarasi: 'dongeng malam, lembut dan perlahan',
+    gayaBahasaBawaan: 'santai',
+    genreMusikBawaan: 'musik-anak-ceria-01',
+    suasanaLatarBawaan: 'suasana-perpustakaan-malam',
+    profilSuaraBawaan: {
+      narator: 'narator-malam-bisik-hangat',
+      tokoh: {
+        Kirana: 'dik-nisa-penasaran',
+        'Pustakawan Bulan': 'mbah-joyo-berat-pelan',
+        'kucing kertas': 'bocah-raka-ceria'
+      }
+    }
   },
   {
     id: 'lima-musim-sawah',
     judul: 'Lima Musim di Sawah Pakde Jarwo',
     durasiDetik: 210,
+    kualitasBawaan: { resolusi: 1080, fps: 30, rasio: '16:9' },
     genre: 'Edukasi-dokumenter animasi',
     premis:
       'Mengikuti satu siklus tanam padi di sawah milik Pakde Jarwo, dari mengolah tanah hingga menjadi nasi di meja makan, dengan penjelasan sederhana tentang apa yang terjadi di tiap tahap.',
@@ -181,6 +209,18 @@ export const TEMPLATE_PRESET_SATU_KLIK = [
     ],
     paletWarna: 'hijau muda berubah ke kuning emas, cokelat tanah, biru langit pagi',
     suasanaMusik: 'seruling bambu dan kendang ringan, makin penuh seiring musim bergerak, ditutup hening hangat',
-    gayaNarasi: 'narator tenang, bergantian dengan dialog Pakde dan Ningsih'
+    gayaNarasi: 'narator tenang, bergantian dengan dialog Pakde dan Ningsih',
+    gayaBahasaBawaan: 'hangat-orang-tua',
+    genreMusikBawaan: 'gamelan-pentatonik-01',
+    suasanaLatarBawaan: 'suasana-pagi-sawah',
+    profilSuaraBawaan: {
+      narator: 'kak-tari-edukasi',
+      tokoh: {
+        'Pakde Jarwo': 'mbah-joyo-berat-pelan',
+        Ningsih: 'dik-nisa-penasaran',
+        'Si Bongkok': 'kang-asep-warung',
+        'burung pipit': 'bocah-raka-ceria'
+      }
+    }
   }
 ];

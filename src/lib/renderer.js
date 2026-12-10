@@ -558,8 +558,11 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
           ${tokohLayers}
         </g>`;
 
+  const attrW = opsi.lebarPx ? Number(opsi.lebarPx) : '100%';
+  const attrH = opsi.tinggiPx ? Number(opsi.tinggiPx) : '100%';
+
   return `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%" role="img" aria-label="Pratinjau visual ${bersihkanTeksHtml(scene?.judul || 'adegan')}">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${attrW}" height="${attrH}" role="img" aria-label="Pratinjau visual ${bersihkanTeksHtml(scene?.judul || 'adegan')}">
       <defs>${filterDefs}</defs>
       ${transisiCss}
       ${isiPanggung}
@@ -598,22 +601,28 @@ export function renderScene(scene, proyek, wadah, opsi = {}) {
   wadah.innerHTML = svgBaru;
 }
 
-// Konversi SVG scene menjadi Canvas 2D untuk ekspor frame video & PNG
+// Konversi SVG scene menjadi Canvas 2D untuk ekspor frame video & PNG (skala vektor penuh di semua resolusi)
 export async function gambarSceneKeCanvas(scene, proyek, waktuDalamScene, ctx, lebar, tinggi) {
   const svgTeks = buatSvgStringScene(scene, proyek, waktuDalamScene, {
     modeRingan: true,
-    idSuffix: 'ekspor'
+    idSuffix: 'ekspor',
+    lebarPx: lebar,
+    tinggiPx: tinggi
   });
   const blob = new Blob([svgTeks], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   try {
     const img = new Image();
+    img.width = lebar;
+    img.height = tinggi;
     await new Promise((resolve, reject) => {
       img.onload = resolve;
       img.onerror = reject;
       img.src = url;
     });
     ctx.clearRect(0, 0, lebar, tinggi);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, lebar, tinggi);
   } finally {
     URL.revokeObjectURL(url);

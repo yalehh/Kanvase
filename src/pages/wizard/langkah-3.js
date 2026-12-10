@@ -21,6 +21,7 @@ import { buatEditorKafeSantai } from '../../components/editor-kafe-santai.js';
 import { buatEditorLatarModular, ambilSpecLatarBaru } from '../../components/editor-latar-modular.js';
 import { buatEditorAksiKarakter } from '../../components/editor-aksi-karakter.js';
 import { petakanTokohKeSuara } from '../../lib/suara/pustaka.js';
+import { ambilDaftarDropdownSuara, cariPenggantiTerdekatTerpasang } from '../../lib/suara/pustaka-permanen.js';
 import { buatId } from '../../lib/proyek.js';
 import { bersihkanTeksHtml } from '../../lib/storage.js';
 import { bukaModal } from '../../components/modal.js';
@@ -88,14 +89,21 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
       kecepatanGerak: 1
     };
     proyek.tokoh.push(tokohBaru);
-    proyek.audio.suara.push({
+    const presetDefault = petakanTokohKeSuara(tokohBaru);
+    const entriSuara = {
       tokohId: tokohBaru.id,
-      presetId: petakanTokohKeSuara(tokohBaru),
+      presetId: presetDefault,
       rate: 1,
       pitch: 1,
       volume: 1,
       jeda: 150
-    });
+    };
+    proyek.audio.suara.push(entriSuara);
+    cariPenggantiTerdekatTerpasang(presetDefault)
+      .then((res) => {
+        if (res?.suara?.id) entriSuara.suaraId = res.suara.id;
+      })
+      .catch(() => {});
     pastikanPenempatanAwal();
     tandaiUbah();
     perbaruiFooter();
@@ -625,6 +633,13 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
                 </div>
               </div>
 
+              <div class="bidang">
+                <label class="label-bidang" for="prop-suara-tokoh">Suara Tokoh (Pustaka Suara)</label>
+                <select id="prop-suara-tokoh" class="select" style="min-height:44px;">
+                  <option value="">Memuat Pustaka Suara...</option>
+                </select>
+              </div>
+
               <div class="grid-2" style="gap:0.5rem;">
                 <div class="bidang">
                   <label class="label-bidang" for="prop-pose">Pose (45 pilihan)</label>
@@ -725,6 +740,31 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
     }
 
     if (penAktif) {
+      const selSuaraTokoh = kananEl.querySelector('#prop-suara-tokoh');
+      if (selSuaraTokoh) {
+        ambilDaftarDropdownSuara().then((dd) => {
+          const cfgTokoh = (proyek.audio?.suara || []).find((x) => x.tokohId === penAktif.tokohId);
+          const aktifId = cfgTokoh?.suaraId || '';
+          const optT = dd.terpasang
+            .map((s) => `<option value="${bersihkanTeksHtml(s.id)}" ${s.id === aktifId ? 'selected' : ''}>[Terpasang · ${bersihkanTeksHtml(s.sumber)}] ${bersihkanTeksHtml(s.nama)}</option>`)
+            .join('');
+          const optB = dd.belum
+            .map((s) => `<option value="${bersihkanTeksHtml(s.id)}" ${s.id === aktifId ? 'selected' : ''}>[${bersihkanTeksHtml(s.sumber)}] ${bersihkanTeksHtml(s.nama)}</option>`)
+            .join('');
+          selSuaraTokoh.innerHTML = `<option value="">-- Otomatis Sesuai Tokoh --</option>${optT ? `<optgroup label="Suara Terpasang">${optT}</optgroup>` : ''}${optB ? `<optgroup label="Pustaka Suara Lain">${optB}</optgroup>` : ''}`;
+          selSuaraTokoh.addEventListener('change', () => {
+            if (!Array.isArray(proyek.audio.suara)) proyek.audio.suara = [];
+            let cfg = proyek.audio.suara.find((x) => x.tokohId === penAktif.tokohId);
+            if (!cfg) {
+              cfg = { tokohId: penAktif.tokohId, presetId: 'mas-bayu-santai', rate: 1, pitch: 1, volume: 1, jeda: 150 };
+              proyek.audio.suara.push(cfg);
+            }
+            cfg.suaraId = selSuaraTokoh.value || undefined;
+            tandaiUbah();
+          });
+        }).catch(() => {});
+      }
+
       const editorAksi = buatEditorAksiKarakter({
         getPenempatan: () => penAktif,
         getDurasiScene: () => durasiScene,

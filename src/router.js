@@ -57,6 +57,9 @@ export async function prosesRute() {
     } else if (rute === '#/pengaturan') {
       const { renderPengaturan } = await import('./pages/pengaturan.js');
       cleanupAktif = renderPengaturan(mainEl);
+    } else if (rute === '#/pustaka-suara') {
+      const { renderPustakaSuara } = await import('./pages/pustaka-suara.js');
+      cleanupAktif = await renderPustakaSuara(mainEl);
     } else if (rute.startsWith('#/tool/')) {
       const idTool = decodeURIComponent(rute.slice('#/tool/'.length).split('?')[0]);
       const { renderToolDetail } = await import('./pages/tool-detail.js');

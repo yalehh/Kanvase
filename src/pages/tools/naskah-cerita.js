@@ -204,46 +204,74 @@ export async function renderToolNaskahCerita(kontainer, toolId) {
   }
 
   if (toolId === 'pemoles-naskah') {
+    const {
+      DAFTAR_GAYA_BAHASA,
+      PROFIL_BICARA_TOKOH,
+      polesGayaBahasaLisan,
+      ambilPreferensiGayaBahasa,
+      simpanPreferensiGayaBahasa
+    } = await import('../../lib/suara/gaya-bahasa.js');
+    const pref = ambilPreferensiGayaBahasa();
+
     kontainer.innerHTML = `
       <div class="kartu" style="display:flex; flex-direction:column; gap:0.85rem;">
-        <h3>Pemoles Gaya Bahasa Naskah</h3>
-        <div class="grid-2">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <h3>Pemoles Gaya Bahasa Lisan Indonesia</h3>
+          <span class="teks-sekunder" style="font-size:0.82rem;">Ubah bahasa buku pelajaran yang kaku menjadi bahasa ngobrol alami</span>
+        </div>
+        <div class="grid-3" style="gap:0.65rem;">
           <div class="bidang">
-            <label class="label-bidang" for="pmn-asal">Naskah Awal (Baku / Kaku)</label>
-            <textarea id="pmn-asal" class="textarea" rows="5">Pada kesempatan kali ini, kami akan menjelaskan mengenai cara mengatur waktu yang merupakan faktor penting dalam pekerjaan sehari-hari.</textarea>
+            <label class="label-bidang" for="pmn-gaya">Gaya Bahasa (7 Pilihan)</label>
+            <select id="pmn-gaya" class="select">
+              ${DAFTAR_GAYA_BAHASA.map((g) => `<option value="${g.id}" ${pref.gaya === g.id ? 'selected' : ''}>${g.nama}</option>`).join('')}
+            </select>
           </div>
           <div class="bidang">
-            <label class="label-bidang" for="pmn-hasil">Hasil Setelah Dipoles</label>
-            <textarea id="pmn-hasil" class="textarea" rows="5" placeholder="Klik tombol Poles Naskah..."></textarea>
+            <label class="label-bidang" for="pmn-profil">Profil Bicara Tokoh</label>
+            <select id="pmn-profil" class="select">
+              ${PROFIL_BICARA_TOKOH.map((pr) => `<option value="${pr.id}" ${pref.profilTokoh === pr.id ? 'selected' : ''}>${pr.nama}</option>`).join('')}
+            </select>
+          </div>
+          <div class="bidang">
+            <label class="label-bidang" for="pmn-santai">Tingkat Santai: <span id="pmn-santai-val">${pref.tingkatSantai}%</span></label>
+            <input id="pmn-santai" type="range" min="0" max="100" step="5" value="${pref.tingkatSantai}" />
           </div>
         </div>
+        <div class="grid-2">
+          <div class="bidang">
+            <label class="label-bidang" for="pmn-asal">Naskah Asli (Formal / Kaku)</label>
+            <textarea id="pmn-asal" class="textarea" rows="6">Pada kesempatan kali ini, kami akan menjelaskan mengenai cara mengatur waktu yang merupakan faktor penting dalam pekerjaan sehari-hari. Oleh karena itu, Anda tidak perlu merasa panik apabila belum selesai hari ini.</textarea>
+          </div>
+          <div class="bidang">
+            <label class="label-bidang" for="pmn-hasil">Naskah Lisan (Bisa Disunting Langsung)</label>
+            <textarea id="pmn-hasil" class="textarea" rows="6" placeholder="Klik Poles ke Bahasa Lisan..."></textarea>
+          </div>
+        </div>
+        <div id="pmn-catatan" class="teks-sekunder" style="font-size:0.82rem;"></div>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-          <select id="pmn-gaya" class="select" style="width:auto;">
-            <option value="santai">Bahasa Lisan Santai</option>
-            <option value="tegas">Tegas & Berwibawa</option>
-            <option value="jawa">Nuansa Akrab Jawa (Mas/Mbak)</option>
-            <option value="sunda">Nuansa Akrab Sunda (Aa/Teteh)</option>
-          </select>
-          <button type="button" class="btn btn-utama btn-kecil" id="pmn-btn">✨ Poles Naskah</button>
+          <button type="button" class="btn btn-utama btn-kecil" id="pmn-btn">✨ Poles ke Bahasa Lisan</button>
           <button type="button" class="btn btn-kecil" id="pmn-salin">📋 Salin Hasil</button>
         </div>
       </div>
     `;
+    const santaiInput = kontainer.querySelector('#pmn-santai');
+    santaiInput.addEventListener('input', () => {
+      kontainer.querySelector('#pmn-santai-val').textContent = `${santaiInput.value}%`;
+    });
     kontainer.querySelector('#pmn-btn').addEventListener('click', async () => {
       const teks = kontainer.querySelector('#pmn-asal').value.trim();
       const gaya = kontainer.querySelector('#pmn-gaya').value;
-      const res = await panggilAI({
-        sistem: 'Ubah teks menjadi gaya lisan video pendek dalam JSON {"hasil","catatan"}.',
-        pengguna: `Gaya: ${gaya}. Teks: ${teks}`,
-        format: 'pemoles-naskah',
-        konteks: { teks, gaya }
-      });
-      kontainer.querySelector('#pmn-hasil').value = res.data?.hasil || teks;
-      tampilkanToast('Naskah dipoles!', 'sukses');
+      const profilTokoh = kontainer.querySelector('#pmn-profil').value;
+      const tingkatSantai = Number(santaiInput.value || 75);
+      simpanPreferensiGayaBahasa({ gaya, profilTokoh, tingkatSantai });
+      const res = await polesGayaBahasaLisan(teks, { gaya, profilTokoh, tingkatSantai });
+      kontainer.querySelector('#pmn-hasil').value = res.lisan || teks;
+      kontainer.querySelector('#pmn-catatan').textContent = `${res.catatan} (Sumber: ${res.sumber === 'ai' ? 'AI' : 'Pengolah Lisan Lokal'})`;
+      tampilkanToast('Naskah dipoles ke bahasa lisan!', 'sukses');
     });
     kontainer.querySelector('#pmn-salin').addEventListener('click', () => {
       navigator.clipboard?.writeText(kontainer.querySelector('#pmn-hasil').value);
-      tampilkanToast('Hasil salin ke papan klip!');
+      tampilkanToast('Hasil disalin ke papan klip!');
     });
     return;
   }
@@ -251,9 +279,18 @@ export async function renderToolNaskahCerita(kontainer, toolId) {
   if (toolId === 'pembuat-dialog') {
     const tokohList = ambilDataSinkron('katalog-tokoh')?.slice(0, 12) || [];
     let barisDialog = [
-      { tokoh: tokohList[0]?.nama || 'Budi', ekspresi: 'bingung', teks: 'Kenapa video edukasiku sering dilewati penonton di detik ke-2?' },
-      { tokoh: tokohList[1]?.nama || 'Sari', ekspresi: 'senang', teks: 'Karena pembukanya terlalu lama salam! Mulai langsung dengan pertanyaan tajam.' }
+      { tokoh: tokohList[0]?.nama || 'Budi', ekspresi: 'bingung', suaraId: '', teks: 'Kenapa video edukasiku sering dilewati penonton di detik ke-2?' },
+      { tokoh: tokohList[1]?.nama || 'Sari', ekspresi: 'senang', suaraId: '', teks: 'Karena pembukanya terlalu lama salam! Mulai langsung dengan pertanyaan tajam.' }
     ];
+    let ddSuara = { terpasang: [], belum: [] };
+    import('../../lib/suara/pustaka-permanen.js')
+      .then((m) => m.ambilDaftarDropdownSuara())
+      .then((dd) => {
+        ddSuara = dd;
+        render();
+      })
+      .catch(() => {});
+
     kontainer.innerHTML = `
       <div class="kartu" style="display:flex; flex-direction:column; gap:0.85rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -267,27 +304,57 @@ export async function renderToolNaskahCerita(kontainer, toolId) {
         <button type="button" class="btn btn-utama btn-kecil" id="pdg-proyek" style="align-self:flex-start;">✓ Petakan Dialog ke Scene Proyek</button>
       </div>
     `;
+    const buatOpsiSuaraDialog = (selId) => {
+      const t = (ddSuara.terpasang || [])
+        .map((s) => `<option value="${bersihkanTeksHtml(s.id)}" ${s.id === selId ? 'selected' : ''}>[Terpasang] ${bersihkanTeksHtml(s.nama)}</option>`)
+        .join('');
+      const b = (ddSuara.belum || [])
+        .map((s) => `<option value="${bersihkanTeksHtml(s.id)}" ${s.id === selId ? 'selected' : ''}>[${bersihkanTeksHtml(s.sumber)}] ${bersihkanTeksHtml(s.nama)}</option>`)
+        .join('');
+      return `<option value="">Suara Bawaan</option>${t}${b}`;
+    };
+
     const render = () => {
       const w = kontainer.querySelector('#pdg-daftar');
       w.innerHTML = barisDialog
         .map(
           (d, i) => `
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; border:1.5px solid var(--warna-garis); border-radius:10px; padding:0.5rem;">
-          <input class="input" style="width:130px;" data-dg-tokoh="${i}" value="${bersihkanTeksHtml(d.tokoh)}" />
-          <select class="select" style="width:110px;" data-dg-eks="${i}">
+          <input class="input" style="width:120px;" data-dg-tokoh="${i}" value="${bersihkanTeksHtml(d.tokoh)}" />
+          <select class="select" style="width:105px;" data-dg-eks="${i}">
             ${['senang', 'kaget', 'bingung', 'berpikir', 'bangga'].map((e) => `<option value="${e}" ${d.ekspresi === e ? 'selected' : ''}>${e}</option>`).join('')}
           </select>
-          <input class="input" style="flex:1; min-width:200px;" data-dg-teks="${i}" value="${bersihkanTeksHtml(d.teks)}" />
+          <select class="select" style="width:185px;" data-dg-suara="${i}">
+            ${buatOpsiSuaraDialog(d.suaraId || '')}
+          </select>
+          <input class="input" style="flex:1; min-width:190px;" data-dg-teks="${i}" value="${bersihkanTeksHtml(d.teks)}" />
+          <button type="button" class="btn btn-kecil" data-dg-dengar="${i}">▶</button>
         </div>
       `
         )
         .join('');
       w.querySelectorAll('[data-dg-tokoh]').forEach((el) => el.addEventListener('input', () => (barisDialog[Number(el.dataset.dgTokoh)].tokoh = el.value)));
       w.querySelectorAll('[data-dg-eks]').forEach((el) => el.addEventListener('change', () => (barisDialog[Number(el.dataset.dgEks)].ekspresi = el.value)));
+      w.querySelectorAll('[data-dg-suara]').forEach((el) => el.addEventListener('change', () => (barisDialog[Number(el.dataset.dgSuara)].suaraId = el.value)));
       w.querySelectorAll('[data-dg-teks]').forEach((el) => el.addEventListener('input', () => (barisDialog[Number(el.dataset.dgTeks)].teks = el.value)));
+      w.querySelectorAll('[data-dg-dengar]').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const item = barisDialog[Number(btn.dataset.dgDengar)];
+          const [{ ucapkanTeks }, { pastikanAudioContext }] = await Promise.all([
+            import('../../lib/suara/tts.js'),
+            import('../../lib/audio-mesin.js')
+          ]);
+          const res = await ucapkanTeks(item.teks, {
+            suaraId: item.suaraId || undefined,
+            ctx: pastikanAudioContext(),
+            pakaiPustaka: true
+          });
+          if (res?.diganti && res?.alasan) tampilkanToast(res.alasan, 'info');
+        })
+      );
     };
     kontainer.querySelector('#pdg-tambah').addEventListener('click', () => {
-      barisDialog.push({ tokoh: 'Budi', ekspresi: 'senang', teks: 'Dialog lanjutan...' });
+      barisDialog.push({ tokoh: 'Budi', ekspresi: 'senang', suaraId: '', teks: 'Dialog lanjutan...' });
       render();
     });
     kontainer.querySelector('#pdg-ai').addEventListener('click', async () => {
@@ -309,7 +376,8 @@ export async function renderToolNaskahCerita(kontainer, toolId) {
         ...buatSceneBawaan(i + 1, `${d.tokoh}: ${d.teks}`),
         judul: `Giliran ${d.tokoh}`,
         durasi: Math.max(3, Math.ceil(estimasiDurasiNarasi(d.teks))),
-        teksLayar: `${d.tokoh}: "${d.teks.slice(0, 32)}"`
+        teksLayar: `${d.tokoh}: "${d.teks.slice(0, 32)}"`,
+        audio: { sumber: 'tts', presetId: 'mas-bayu-santai', suaraId: d.suaraId || undefined }
       }));
       await simpanProyek(p);
       tampilkanToast(`Dialog dipetakan ke proyek "${p.judul}"!`, 'sukses');

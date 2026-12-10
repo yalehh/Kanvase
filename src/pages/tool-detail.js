@@ -62,6 +62,10 @@ function catatFrekuensiTool(id) {
 
 export async function renderToolDetail(kontainer, idMentah) {
   const id = ALIAS_TOOL[idMentah] || idMentah;
+  if (id === 'pustaka-suara') {
+    const { renderPustakaSuara } = await import('./pustaka-suara.js');
+    return renderPustakaSuara(kontainer);
+  }
   const tool = ambilTool(id);
 
   if (!tool) {

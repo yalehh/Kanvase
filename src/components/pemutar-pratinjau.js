@@ -1,11 +1,11 @@
-// Komponen Pemutar Pratinjau Terpadu (SVG animasi + Audio + Subtitle + Zona Aman)
+// Komponen Pemutar Pratinjau Terpadu (SVG animasi + Audio 48 kHz Terjadwal Presisi + Subtitle + Zona Aman)
 import { renderScene } from '../lib/renderer.js';
 import {
   kumpulkanSemuaSegmenProyek,
   ambilGayaSubtitle
 } from '../lib/subtitle/gaya.js';
 import { hitungTotalDurasiProyek, pastikanAudioContext } from '../lib/mixer.js';
-import { buatBufferMusik, buatBufferEfek } from '../lib/musik/sintesis.js';
+import { praMuatAudioProyek, jadwalkanAudioLinimasa } from '../lib/audio-mesin.js';
 import { ucapkanTeks, hentikanUcapan } from '../lib/suara/tts.js';
 import { tulisPengaturan } from '../lib/storage.js';
 
@@ -20,7 +20,8 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
   wadah.innerHTML = `
     <div style="display:flex; width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
       <strong id="label-scene-pemutar" style="font-size:0.9rem;">Adegan 1</strong>
-      <div style="display:flex; gap:0.5rem; align-items:center;">
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <span id="status-audio-pemutar" class="teks-sekunder" style="font-size:0.75rem; font-weight:700;" hidden>Menyiapkan audio...</span>
         <label style="font-size:0.78rem; display:inline-flex; align-items:center; gap:0.3rem;">
           <input type="checkbox" id="cek-zona-aman" /> Zona aman platform
         </label>
@@ -52,13 +53,15 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
   const teksWaktu = wadah.querySelector('#teks-waktu-putar');
   const labelScene = wadah.querySelector('#label-scene-pemutar');
   const infoFps = wadah.querySelector('#info-fps-pemutar');
+  const statusAudioEl = wadah.querySelector('#status-audio-pemutar');
 
   let sedangPutar = false;
   let waktuSekarang = Number(opsi.waktuAwal || 0);
   let rafId = null;
   let terakhirFrame = 0;
   let sceneTerakhirId = null;
-  let nodeMusik = null;
+  let sesiJadwalAudio = null;
+  let asetPreload = null;
   let penghitungFrame = 0;
   let awalUkurFps = 0;
 
@@ -85,7 +88,6 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
     labelScene.textContent = `Adegan ${indeks + 1}: ${scene.judul || 'Tanpa Judul'}`;
     renderScene(scene, proyek, svgIsi, { waktu: lokal, idSuffix: 'pemutar' });
 
-    // Subtitle sinkron (maks 2 baris, mendukung posisi tengah panel)
     const aktif = segmenSub.find((s) => t >= s.mulai && t <= s.selesai);
     if (aktif) {
       const gaya = ambilGayaSubtitle(aktif.gayaId || proyek?.subtitle?.gayaDefault);
@@ -131,27 +133,10 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
 
   const hentikanAudio = () => {
     hentikanUcapan();
-    if (nodeMusik) {
-      try { nodeMusik.stop(); } catch {}
-      nodeMusik = null;
+    if (sesiJadwalAudio) {
+      sesiJadwalAudio.hentikan();
+      sesiJadwalAudio = null;
     }
-  };
-
-  const mulaiMusikLatar = () => {
-    const cfg = proyek?.audio?.musik;
-    if (!cfg || cfg.trackId === 'senyap') return;
-    const ctx = pastikanAudioContext();
-    if (!ctx) return;
-    const buf = buatBufferMusik(ctx, cfg.trackId, Math.min(32, Math.max(8, totalDur)));
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const gain = ctx.createGain();
-    gain.gain.value = Number(cfg.volume ?? 0.35) * Number(proyek?.audio?.mixer?.musik ?? 0.4);
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(0);
-    nodeMusik = src;
   };
 
   const jeda = () => {
@@ -161,7 +146,7 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
     hentikanAudio();
   };
 
-  const putar = () => {
+  const putar = async () => {
     if (sedangPutar) {
       jeda();
       return;
@@ -169,11 +154,36 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
     if (waktuSekarang >= totalDur - 0.05) waktuSekarang = 0;
     sedangPutar = true;
     btnPutar.textContent = '⏸ Jeda';
+    sceneTerakhirId = null;
+
+    // Pra-muat & jadwalkan musik, suasana, rekaman, & SFX dengan AudioContext.currentTime (48 kHz)
+    const ctx = pastikanAudioContext();
+    if (ctx) {
+      statusAudioEl.hidden = false;
+      statusAudioEl.textContent = 'Menyiapkan audio...';
+      try {
+        if (!asetPreload) {
+          asetPreload = await praMuatAudioProyek(proyek, ctx, (msg) => {
+            statusAudioEl.textContent = msg;
+          });
+        }
+        if (sedangPutar) {
+          sesiJadwalAudio = await jadwalkanAudioLinimasa(ctx, proyek, {
+            offsetVideo: waktuSekarang,
+            preloaded: asetPreload
+          });
+        }
+      } catch {
+        // Tetap putar pratinjau visual bila audio perangkat dibatasi
+      } finally {
+        statusAudioEl.hidden = true;
+      }
+    }
+    if (!sedangPutar) return;
+
     terakhirFrame = performance.now();
     awalUkurFps = terakhirFrame;
     penghitungFrame = 0;
-    sceneTerakhirId = null;
-    mulaiMusikLatar();
 
     const loop = (now) => {
       if (!sedangPutar) return;
@@ -200,21 +210,13 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
       const { scene } = cariScene(waktuSekarang);
       if (scene && scene.id !== sceneTerakhirId) {
         sceneTerakhirId = scene.id;
-        if (scene.audio?.sumber === 'tts' && (scene.narasi || '').trim()) {
-          ucapkanTeks(scene.narasi, { presetId: scene.audio.presetId }).catch(() => {});
-        }
-        // Mainkan efek suara bila ada dekat awal scene
-        const ctx = pastikanAudioContext();
-        if (ctx) {
-          for (const ef of proyek?.audio?.efek || []) {
-            if (Math.abs((ef.waktu || 0) - waktuSekarang) < 0.3) {
-              const sfxBuf = buatBufferEfek(ctx, ef.sfxId, { durasi: ef.durasi, pitch: ef.pitch });
-              const src = ctx.createBufferSource();
-              src.buffer = sfxBuf;
-              src.connect(ctx.destination);
-              src.start();
-            }
-          }
+        if (scene.audio?.sumber === 'tts' && !scene.audio?.rekamanId && (scene.narasi || '').trim()) {
+          ucapkanTeks(scene.narasi, {
+            presetId: scene.audio.presetId,
+            gayaBicara: scene.audio.gayaBicara || 'biasa',
+            kadarSisipan: scene.audio.kadarSisipan ?? 25,
+            kamus: proyek.kamusPelafalan || []
+          }).catch(() => {});
         }
       }
 
@@ -228,6 +230,7 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
   btnPutar.addEventListener('click', putar);
   btnUlang.addEventListener('click', () => {
     jeda();
+    asetPreload = null;
     waktuSekarang = 0;
     renderPadaWaktu(0);
   });
@@ -251,6 +254,9 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
     setWaktu(t) {
       waktuSekarang = Math.max(0, Math.min(totalDur, Number(t) || 0));
       renderPadaWaktu(waktuSekarang);
+    },
+    muatUlangAudio() {
+      asetPreload = null;
     },
     putarAtauJeda: putar,
     hancurkan() {

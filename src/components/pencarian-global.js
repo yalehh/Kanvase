@@ -28,6 +28,7 @@ export async function bukaPencarianGlobal() {
   const tokohList = ambilDataSinkron('katalog-tokoh') || [];
   const templateList = ambilDataSinkron('template') || [];
   const menuPengaturan = [
+    { nama: 'Pustaka Suara Permanen (AI Online, Model Lokal, Perangkat, Rekaman)', ket: 'Suara & Musik', rute: '#/pustaka-suara' },
     { nama: 'Pengaturan Tema, Font & Kontras Tinggi', ket: 'Tampilan & Aksesibilitas', rute: '#/pengaturan' },
     { nama: 'Konfigurasi AI, API Key & Mode Demo', ket: 'Layanan AI', rute: '#/pengaturan' },
     { nama: 'Pusat Bantuan, Pintasan Keyboard & Privasi', ket: 'Bantuan & Keamanan', rute: '#/pengaturan' }

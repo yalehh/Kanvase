@@ -12,7 +12,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== NAMA_CACHE).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== NAMA_CACHE && !k.startsWith('kanvas-cerita-model-suara'))
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
@@ -23,6 +27,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   // Network-first untuk skrip & JSON agar pembaruan langsung aktif, dengan fallback cache saat offline
   event.respondWith(

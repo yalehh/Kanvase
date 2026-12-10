@@ -22,6 +22,18 @@ import {
   bukaDetailTemplateSatuKlik,
   bukaProsesSatuKlik
 } from '../components/modal-satu-klik.js';
+import {
+  buatBilahKualitasGlobal,
+  bukaModalKualitasTemplate,
+  IKON_GERIGI_SVG
+} from '../components/pemilih-kualitas.js';
+import {
+  ambilKualitasEfektifTemplate,
+  formatBadgeKualitas,
+  deteksiKemampuanPerangkat,
+  estimasiEksporVideo,
+  simpanKualitasTerakhir
+} from '../lib/preset-kualitas.js';
 
 const TIP_HARIAN = [
   'Mulai 3 detik pertama dengan pertanyaan tajam atau angka spesifik agar penonton berhenti menggulir.',
@@ -176,6 +188,7 @@ export async function renderBeranda(kontainer) {
           ).join('')}
         </div>
       </div>
+      <div id="wadah-bilah-kualitas-global"></div>
       <div id="grid-template-satu-klik" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 285px), 1fr)); gap:var(--spasi-4);"></div>
     </section>
 
@@ -230,42 +243,83 @@ export async function renderBeranda(kontainer) {
     navigasiKe(`#/proyek/${p.id}/langkah/3`);
   });
 
-  // Galeri Template Siap Pakai (Satu Klik) + Filter Durasi
+  // Galeri Template Siap Pakai (Satu Klik) + Filter Durasi + Preset Kualitas Video
   let filterDurasiAktif = 'semua';
   const gridSatuKlik = kontainer.querySelector('#grid-template-satu-klik');
   const filterWrap = kontainer.querySelector('#filter-durasi-satu-klik');
+  const wadahBilahKualitas = kontainer.querySelector('#wadah-bilah-kualitas-global');
+  const infoPerangkat = deteksiKemampuanPerangkat();
 
   let segarkanKaryaSaya = () => {};
 
   const renderGaleriSatuKlik = () => {
     const daftarTerfilter = filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, filterDurasiAktif);
     gridSatuKlik.innerHTML = daftarTerfilter
-      .map(
-        (tpl) => `
+      .map((tpl) => {
+        const kualitas = ambilKualitasEfektifTemplate(tpl);
+        const est = estimasiEksporVideo({ ...kualitas, durasiDetik: tpl.durasiDetik }, infoPerangkat);
+        const labelSumber = kualitas.sumber === 'kartu' ? 'Khusus kartu' : kualitas.samaDenganBawaan ? 'Disarankan' : 'Global';
+        return `
         <article class="kartu" data-template-satu-klik="${tpl.id}" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem; padding:1.1rem;">
           <div style="display:flex; flex-direction:column; gap:0.55rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:0.4rem;">
               <span class="tag-kategori" data-badge-genre="${tpl.id}" style="background:var(--warna-aksen-2); color:#FFFFFF; font-size:0.7rem; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${bersihkanTeksHtml(tpl.genre)}</span>
               <span class="tag-kategori tabular" data-badge-durasi="${tpl.id}" style="flex-shrink:0; white-space:nowrap;">${formatDurasiLabel(tpl.durasiDetik)}</span>
             </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                <span class="tag-kategori tabular" data-badge-kualitas="${tpl.id}" style="background:var(--warna-sorot); color:var(--warna-sorot-teks); font-size:0.72rem;">${bersihkanTeksHtml(formatBadgeKualitas(kualitas))} · ${bersihkanTeksHtml(kualitas.rasio)}</span>
+                <span class="teks-sekunder" style="font-size:0.7rem; font-weight:700;">${bersihkanTeksHtml(labelSumber)}</span>
+              </div>
+              <button type="button" class="btn btn-kecil btn-ikon" data-atur-kualitas="${tpl.id}" aria-label="Atur kualitas video: ${bersihkanTeksHtml(tpl.judul)}" title="Atur kualitas video" style="min-height:36px; width:36px;">
+                ${IKON_GERIGI_SVG}
+              </button>
+            </div>
             <h3 style="font-size:1.08rem; line-height:1.3;">${bersihkanTeksHtml(tpl.judul)}</h3>
             <p class="teks-sekunder" style="font-size:0.85rem; line-height:1.45;">${bersihkanTeksHtml(deskripsiSatuKalimat(tpl))}</p>
+            <div data-estimasi-kartu="${tpl.id}" class="teks-sekunder tabular" style="font-size:0.75rem; background:var(--warna-permukaan-2); border:1.5px solid var(--warna-garis); border-radius:8px; padding:0.35rem 0.55rem;">
+              Estimasi: <strong>${bersihkanTeksHtml(est.perkiraanUkuranLabel)}</strong> · Render <strong>${bersihkanTeksHtml(est.perkiraanWaktuLabel)}</strong>
+            </div>
+            ${
+              est.adaPeringatanBerat
+                ? `<div role="status" data-peringatan-kartu="${tpl.id}" style="font-size:0.73rem; font-weight:600; padding:0.35rem 0.55rem; border-radius:8px; border:1.5px solid #D97706; background:#FEF3C7; color:#78350F; line-height:1.35;">⚠️ ${bersihkanTeksHtml(est.peringatanBerat)}</div>`
+                : ''
+            }
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.25rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-kecil" data-detail-satu-klik="${tpl.id}" aria-label="Lihat Detail: ${bersihkanTeksHtml(tpl.judul)}" style="min-height:42px;">Lihat Detail</button>
             <button type="button" class="btn btn-utama btn-kecil" data-buat-satu-klik="${tpl.id}" aria-label="Buat Sekarang: ${bersihkanTeksHtml(tpl.judul)}" style="min-height:42px; padding:0.45rem 0.9rem;">Buat Sekarang</button>
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join('');
+
+    gridSatuKlik.querySelectorAll('[data-atur-kualitas]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = ambilTemplateSatuKlik(btn.dataset.aturKualitas);
+        bukaModalKualitasTemplate(item, {
+          onSimpan: () => renderGaleriSatuKlik(),
+          onBuatSekarang: (terpilih, kualitasDipilih) =>
+            bukaProsesSatuKlik(terpilih, {
+              kualitas: kualitasDipilih,
+              onSelesai: () => segarkanKaryaSaya()
+            })
+        });
+      });
+    });
 
     gridSatuKlik.querySelectorAll('[data-detail-satu-klik]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const item = ambilTemplateSatuKlik(btn.dataset.detailSatuKlik);
+        const kualitas = ambilKualitasEfektifTemplate(item);
         bukaDetailTemplateSatuKlik(item, {
-          onBuatSekarang: (terpilih) =>
+          kualitasAwal: kualitas,
+          onKualitasUbah: () => renderGaleriSatuKlik(),
+          onBuatSekarang: (terpilih, kualitasDipilih, audioOverride) =>
             bukaProsesSatuKlik(terpilih, {
+              kualitas: kualitasDipilih || ambilKualitasEfektifTemplate(terpilih),
+              audioOverride,
               onSelesai: () => segarkanKaryaSaya()
             })
         });
@@ -275,12 +329,20 @@ export async function renderBeranda(kontainer) {
     gridSatuKlik.querySelectorAll('[data-buat-satu-klik]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const item = ambilTemplateSatuKlik(btn.dataset.buatSatuKlik);
+        const kualitas = ambilKualitasEfektifTemplate(item);
+        simpanKualitasTerakhir(kualitas);
         bukaProsesSatuKlik(item, {
+          kualitas,
           onSelesai: () => segarkanKaryaSaya()
         });
       });
     });
   };
+
+  const bilahKualitas = buatBilahKualitasGlobal({
+    onUbah: () => renderGaleriSatuKlik()
+  });
+  wadahBilahKualitas.appendChild(bilahKualitas.elemen);
 
   filterWrap.querySelectorAll('[data-filter-durasi]').forEach((chip) => {
     chip.addEventListener('click', () => {

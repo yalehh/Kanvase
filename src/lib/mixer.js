@@ -1,61 +1,80 @@
-// Pencampur Audio Web Audio: Narasi, Musik, Efek, Master + Auto-Ducking + Render Offline WAV
-import { buatBufferMusik, buatBufferEfek } from './musik/sintesis.js';
-import { buatAudioNarasiSintetis } from './suara/tts.js';
+// Pencampur Audio Web Audio 48 kHz: Multi-Bus (Narasi, Dialog, Musik, Efek, Suasana),
+// Mute/Solo/Pan, Auto-Ducking, Fade/Crossfade, Limiter Master, & Normalisasi -16 LUFS
+import { buatBufferMusik, buatBufferEfek, buatBufferSuasanaBerlapis } from './musik/sintesis.js';
+import { buatAudioNarasiSintetis, renderAudioSuaraKeBuffer } from './suara/tts.js';
 import { ambilSatu } from './storage.js';
+import {
+  SAMPLE_RATE_UTAMA,
+  pastikanAudioContext,
+  terapkanFadePotongan,
+  buatLoopCrossfadeMusik,
+  normalisasiBufferKeLufs,
+  buatRantaiLimiterMaster,
+  ambilModeHematPerangkat
+} from './audio-mesin.js';
 
-let ctxAktif = null;
-
-export function pastikanAudioContext() {
-  if (typeof window === 'undefined') return null;
-  if (!ctxAktif) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) ctxAktif = new AC();
-  }
-  if (ctxAktif && ctxAktif.state === 'suspended') {
-    ctxAktif.resume().catch(() => {});
-  }
-  return ctxAktif;
-}
+export { pastikanAudioContext, SAMPLE_RATE_UTAMA };
 
 export function hitungTotalDurasiProyek(proyek) {
   const scenes = proyek?.scenes || [];
   return Math.max(1, scenes.reduce((acc, s) => acc + Math.max(1, Number(s.durasi || 5)), 0));
 }
 
-// Render seluruh audio proyek (narasi + musik ber-ducking + efek) ke satu AudioBuffer offline
-export async function renderAudioProyekOffline(proyek, onProgress, targetSampleRate = 44100) {
+function buatBusMixer(ctx, tujuan, mixer, namaBus, adaSolo, defaultVol = 0.85) {
+  const muteMap = mixer.mute || {};
+  const soloMap = mixer.solo || {};
+  const panMap = mixer.pan || {};
+  const aktif = !muteMap[namaBus] && (!adaSolo || Boolean(soloMap[namaBus]));
+
+  const gain = ctx.createGain();
+  gain.gain.value = aktif ? Number(mixer[namaBus] ?? defaultVol) : 0;
+
+  if (typeof ctx.createStereoPanner === 'function') {
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = Math.max(-1, Math.min(1, Number(panMap[namaBus] ?? 0)));
+    gain.connect(pan);
+    pan.connect(tujuan);
+  } else {
+    gain.connect(tujuan);
+  }
+  return gain;
+}
+
+// Render seluruh audio proyek (narasi + dialog + musik ber-ducking + suasana + efek) pada 48 kHz offline
+export async function renderAudioProyekOffline(proyek, onProgress, targetSampleRate = SAMPLE_RATE_UTAMA) {
   const totalDur = hitungTotalDurasiProyek(proyek);
-  const sr = Number(targetSampleRate) || 44100;
+  const sr = Number(targetSampleRate) || SAMPLE_RATE_UTAMA;
   const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!OfflineAC) throw new Error('Browser tidak mendukung OfflineAudioContext.');
 
   const ctx = new OfflineAC(1, Math.ceil(totalDur * sr), sr);
-  const mixer = proyek?.audio?.mixer || { narasi: 1, musik: 0.4, efek: 0.75, master: 0.95 };
+  const mixer = {
+    narasi: 1,
+    dialog: 0.95,
+    musik: 0.4,
+    efek: 0.75,
+    suasana: 0.42,
+    master: 0.95,
+    mute: {},
+    solo: {},
+    pan: {},
+    ...(proyek?.audio?.mixer || {})
+  };
+  const adaSolo = Object.values(mixer.solo || {}).some(Boolean);
+  const modeHemat = ambilModeHematPerangkat();
 
-  // Limiter master
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -3;
-  comp.ratio.value = 10;
-  const gainMaster = ctx.createGain();
-  gainMaster.gain.value = Number(mixer.master ?? 0.95);
-  comp.connect(gainMaster);
-  gainMaster.connect(ctx.destination);
+  // Limiter master di jalur keluaran akhir
+  const master = buatRantaiLimiterMaster(ctx, mixer.master ?? 0.95);
 
-  const busNarasi = ctx.createGain();
-  busNarasi.gain.value = Number(mixer.narasi ?? 1);
-  busNarasi.connect(comp);
-
-  const busMusik = ctx.createGain();
-  busMusik.gain.value = Number(mixer.musik ?? 0.4);
-  busMusik.connect(comp);
-
-  const busEfek = ctx.createGain();
-  busEfek.gain.value = Number(mixer.efek ?? 0.75);
-  busEfek.connect(comp);
+  const busNarasi = buatBusMixer(ctx, master.masuk, mixer, 'narasi', adaSolo, 1);
+  const busDialog = buatBusMixer(ctx, master.masuk, mixer, 'dialog', adaSolo, 0.95);
+  const busMusik = buatBusMixer(ctx, master.masuk, mixer, 'musik', adaSolo, 0.4);
+  const busEfek = buatBusMixer(ctx, master.masuk, mixer, 'efek', adaSolo, 0.75);
+  const busSuasana = buatBusMixer(ctx, master.masuk, mixer, 'suasana', adaSolo, 0.42);
 
   if (onProgress) onProgress(0.15, 'Menyiapkan trek musik latar...');
 
-  // 1. Musik latar + fade in/out + auto-ducking
+  // 1. Musik latar + struktur awal/inti/akhir + crossfade 0.3-1s + fade in/out + auto-ducking
   const cfgMusik = proyek?.audio?.musik || {};
   const duck = cfgMusik.ducking || { aktif: true, kedalaman: 0.65, serang: 0.15, lepas: 0.45 };
   let bufMusik = null;
@@ -64,13 +83,22 @@ export async function renderAudioProyekOffline(proyek, onProgress, targetSampleR
     if (aset?.data) {
       try {
         bufMusik = await ctx.decodeAudioData(aset.data.slice(0));
+        bufMusik = buatLoopCrossfadeMusik(ctx, bufMusik, Number(cfgMusik.crossfadeLoop ?? 0.55));
+        terapkanFadePotongan(bufMusik, 12, 14);
       } catch {
         bufMusik = null;
       }
     }
   }
   if (!bufMusik && cfgMusik.trackId !== 'senyap') {
-    bufMusik = buatBufferMusik(ctx, cfgMusik.trackId || 'ceria-santai-01', totalDur);
+    bufMusik = buatBufferMusik(ctx, cfgMusik.trackId || 'pop-akustik-01', totalDur, {
+      bpm: cfgMusik.bpm,
+      kunciNada: cfgMusik.kunciNada,
+      seed: cfgMusik.seed,
+      strukturOtomatis: true,
+      modeHemat
+    });
+    terapkanFadePotongan(bufMusik, 12, 16);
   }
 
   if (bufMusik) {
@@ -80,19 +108,21 @@ export async function renderAudioProyekOffline(proyek, onProgress, targetSampleR
 
     const gainEnv = ctx.createGain();
     const volMusik = Number(cfgMusik.volume ?? 0.35);
-    const fadeIn = Math.min(totalDur * 0.4, Number(cfgMusik.fadeIn ?? 0.8));
-    const fadeOut = Math.min(totalDur * 0.4, Number(cfgMusik.fadeOut ?? 1.2));
+    const fadeIn = Math.min(totalDur * 0.35, Math.max(0.02, Number(cfgMusik.fadeIn ?? 0.8)));
+    const fadeOut = Math.min(totalDur * 0.35, Math.max(0.02, Number(cfgMusik.fadeOut ?? 1.2)));
 
     gainEnv.gain.setValueAtTime(0.001, 0);
     gainEnv.gain.linearRampToValueAtTime(volMusik, Math.max(0.05, fadeIn));
     gainEnv.gain.setValueAtTime(volMusik, Math.max(fadeIn, totalDur - fadeOut));
     gainEnv.gain.linearRampToValueAtTime(0.001, totalDur);
 
-    // Auto-ducking saat narasi tiap scene berlangsung
+    // Auto-ducking saat narasi atau dialog berlangsung
     let posisi = 0;
     for (const s of proyek?.scenes || []) {
       const durS = Math.max(1, Number(s.durasi || 5));
-      if (duck.aktif && s.audio?.sumber !== 'senyap' && (s.narasi || '').trim()) {
+      const adaDialogSlot = Array.isArray(s.penempatan) && s.penempatan.some((pt) => (pt?.teksDialog || '').trim());
+      const adaSuaraBicara = (s.audio?.sumber !== 'senyap' && (s.narasi || '').trim()) || adaDialogSlot;
+      if (duck.aktif && adaSuaraBicara) {
         const durNar = Math.min(durS, Number(s.audio?.durasiNarasi || durS * 0.85));
         const volTurun = Math.max(0.04, volMusik * (1 - Number(duck.kedalaman ?? 0.65)));
         gainEnv.gain.setValueAtTime(volMusik, Math.max(0.01, posisi));
@@ -109,9 +139,25 @@ export async function renderAudioProyekOffline(proyek, onProgress, targetSampleR
     srcMusik.stop(totalDur);
   }
 
-  if (onProgress) onProgress(0.45, 'Menyusun narasi per adegan...');
+  // 1b. Suasana Latar Berlapis (opsional)
+  const cfgSuasana = proyek?.audio?.suasana || {};
+  if (cfgSuasana.presetId && cfgSuasana.presetId !== 'senyap') {
+    const bufSuasana = buatBufferSuasanaBerlapis(ctx, cfgSuasana.presetId, Math.min(12, Math.max(4, totalDur)));
+    terapkanFadePotongan(bufSuasana, 15, 15);
+    const srcSua = ctx.createBufferSource();
+    srcSua.buffer = bufSuasana;
+    srcSua.loop = true;
+    const gSua = ctx.createGain();
+    gSua.gain.value = Number(cfgSuasana.volume ?? 0.45);
+    srcSua.connect(gSua);
+    gSua.connect(busSuasana);
+    srcSua.start(0);
+    srcSua.stop(totalDur);
+  }
 
-  // 2. Narasi per scene (rekaman sendiri atau suara sintetis presisi)
+  if (onProgress) onProgress(0.45, 'Menyusun narasi dan dialog per adegan...');
+
+  // 2. Narasi & dialog per scene (rekaman sendiri atau suara sintetis presisi) + fade 5-20 ms
   let tMulai = 0;
   const scenes = proyek?.scenes || [];
   for (let i = 0; i < scenes.length; i++) {
@@ -124,40 +170,109 @@ export async function renderAudioProyekOffline(proyek, onProgress, targetSampleR
         if (aset?.data) {
           try {
             bufNar = await ctx.decodeAudioData(aset.data.slice(0));
+            terapkanFadePotongan(bufNar, 10, 12);
           } catch {
             bufNar = null;
           }
         }
       }
+      if (!bufNar && (s.audio?.suaraId || s.audio?.presetId)) {
+        try {
+          const resSuara = await renderAudioSuaraKeBuffer(ctx, s.narasi || '', {
+            suaraId: s.audio?.suaraId,
+            presetId: s.audio?.presetId || 'mas-bayu-santai',
+            gayaBicara: s.audio?.gayaBicara || 'biasa',
+            instruksiGaya: s.audio?.instruksiGaya || '',
+            durasiMaks: durS
+          });
+          if (resSuara?.buffer) {
+            bufNar = resSuara.buffer;
+            terapkanFadePotongan(bufNar, 10, 12);
+          }
+        } catch {
+          bufNar = null;
+        }
+      }
       if (!bufNar) {
         const durNar = Math.min(durS, Number(s.audio?.durasiNarasi || durS * 0.8));
-        bufNar = buatAudioNarasiSintetis(ctx, durNar, s.audio?.presetId || 'narator-hangat');
+        bufNar = buatAudioNarasiSintetis(ctx, durNar, s.audio?.presetId || 'mas-bayu-santai', {
+          gayaBicara: s.audio?.gayaBicara || 'biasa'
+        });
+        terapkanFadePotongan(bufNar, 10, 12);
       }
       const src = ctx.createBufferSource();
       src.buffer = bufNar;
       src.connect(busNarasi);
       src.start(tMulai);
     }
+
+    // Dialog tokoh per slot jika tersedia teksDialog
+    const slotDialog = (s.penempatan || []).filter((pt) => (pt?.teksDialog || '').trim());
+    if (slotDialog.length > 0 && !(s.narasi || '').trim()) {
+      const jedaPerSlot = durS / slotDialog.length;
+      for (let idxD = 0; idxD < slotDialog.length; idxD++) {
+        const pt = slotDialog[idxD];
+        const cfgTokoh = (proyek?.audio?.suara || []).find((x) => x.tokohId === pt.tokohId);
+        const durDlg = Math.max(0.8, jedaPerSlot - 0.3);
+        let bufDlg = null;
+        if (cfgTokoh?.suaraId) {
+          try {
+            const resDlg = await renderAudioSuaraKeBuffer(ctx, pt.teksDialog, {
+              suaraId: cfgTokoh.suaraId,
+              presetId: cfgTokoh?.presetId || 'mbak-sari-ramah',
+              durasiMaks: durDlg
+            });
+            bufDlg = resDlg?.buffer || null;
+          } catch {
+            bufDlg = null;
+          }
+        }
+        if (!bufDlg) {
+          bufDlg = buatAudioNarasiSintetis(ctx, durDlg, cfgTokoh?.presetId || 'mbak-sari-ramah');
+        }
+        terapkanFadePotongan(bufDlg, 10, 12);
+        const srcD = ctx.createBufferSource();
+        srcD.buffer = bufDlg;
+        srcD.connect(busDialog);
+        srcD.start(tMulai + idxD * jedaPerSlot);
+      }
+    }
+
     tMulai += durS;
   }
 
   if (onProgress) onProgress(0.7, 'Memasang efek suara...');
 
-  // 3. Efek suara timeline
+  // 3. Efek suara timeline + fade 8-12 ms
   for (const ef of proyek?.audio?.efek || []) {
-    const bufSfx = buatBufferEfek(ctx, ef.sfxId, { durasi: ef.durasi, pitch: ef.pitch });
+    const bufSfx = buatBufferEfek(ctx, ef.sfxId, {
+      durasi: ef.durasi,
+      pitch: ef.pitch,
+      reverb: ef.reverb,
+      acak: false
+    });
+    terapkanFadePotongan(bufSfx, 8, 12);
     const src = ctx.createBufferSource();
     src.buffer = bufSfx;
     const g = ctx.createGain();
     g.gain.value = Number(ef.volume ?? 0.8);
-    src.connect(g);
-    g.connect(busEfek);
+    if (typeof ctx.createStereoPanner === 'function' && Number.isFinite(Number(ef.pan))) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, Number(ef.pan)));
+      src.connect(g);
+      g.connect(p);
+      p.connect(busEfek);
+    } else {
+      src.connect(g);
+      g.connect(busEfek);
+    }
     src.start(Math.max(0, Number(ef.waktu || 0)));
   }
 
-  if (onProgress) onProgress(0.85, 'Merender gelombang audio akhir...');
+  if (onProgress) onProgress(0.85, 'Merender & menormalkan audio -16 LUFS...');
   const hasil = await ctx.startRendering();
-  if (onProgress) onProgress(1, 'Audio siap!');
+  normalisasiBufferKeLufs(hasil, -16);
+  if (onProgress) onProgress(1, 'Audio 48 kHz siap!');
   return hasil;
 }
 

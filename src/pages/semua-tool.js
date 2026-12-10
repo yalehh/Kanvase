@@ -70,10 +70,14 @@ export function renderSemuaTool(kontainer) {
     for (const grup of grupList) {
       const sec = document.createElement('section');
       sec.style.marginBottom = '2.25rem';
+      const adalahSuaraMusik = grup.tahap === 'Suara & Musik';
       sec.innerHTML = `
         <div class="kepala-bagian">
           <h2>${grup.tahap}</h2>
-          <span class="teks-sekunder tabular" style="font-size:0.9rem;">${grup.tools.length} tool</span>
+          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+            ${adalahSuaraMusik ? `<a href="#/pustaka-suara" class="btn btn-sorot" style="min-height:34px; padding:0.35rem 0.85rem; font-size:0.84rem;">Pustaka Suara Permanen →</a>` : ''}
+            <span class="teks-sekunder tabular" style="font-size:0.9rem;">${grup.tools.length} tool</span>
+          </div>
         </div>
         <div class="grid-kartu"></div>
       `;

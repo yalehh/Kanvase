@@ -21,8 +21,16 @@ import {
   buatSaranUnggah
 } from '../../lib/ekspor/prompt-thumbnail.js';
 import { kumpulkanSemuaSegmenProyek, eksporKeSrt, eksporKeVtt } from '../../lib/subtitle/gaya.js';
-import { renderAudioProyekOffline, audioBufferKeWavBlob } from '../../lib/mixer.js';
+import { renderAudioProyekOffline, audioBufferKeWavBlob, hitungTotalDurasiProyek } from '../../lib/mixer.js';
 import { buatPemutarPratinjau } from '../../components/pemutar-pratinjau.js';
+import { buatPanelPemilihKualitas } from '../../components/pemilih-kualitas.js';
+import {
+  normalisasiKualitasVideo,
+  formatBadgeKualitas,
+  estimasiEksporVideo,
+  deteksiKemampuanPerangkat,
+  simpanKualitasTerakhir
+} from '../../lib/preset-kualitas.js';
 import { navigasiKe } from '../../router.js';
 import { tampilkanToast } from '../../components/toast.js';
 
@@ -96,18 +104,41 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
   const renderPanel = () => {
     if (tabTambahan === 'ekspor') {
       const formatSaatIni = proyek.ekspor?.format || 'mp4';
+      const rasioProyek = proyek.ekspor?.rasio || proyek.pengaturan?.rasio || '9:16';
+      const kualitasAktif = normalisasiKualitasVideo({
+        rasio: rasioProyek,
+        resolusi:
+          proyek.ekspor?.resolusiPendek ||
+          (typeof proyek.ekspor?.resolusi === 'string' && proyek.ekspor.resolusi.includes('x')
+            ? Math.min(...proyek.ekspor.resolusi.split('x').map(Number))
+            : 1080),
+        fps: proyek.ekspor?.fps || (rasioProyek === '9:16' ? 60 : 30)
+      });
+      const totalDurProyek = hitungTotalDurasiProyek(proyek);
+      const perangkat = deteksiKemampuanPerangkat();
+      const estAwal = estimasiEksporVideo({ ...kualitasAktif, durasiDetik: totalDurProyek }, perangkat);
+
       panel.innerHTML = `
         <div class="bidang">
-          <label class="label-bidang" for="ekspor-preset">Preset Resolusi & FPS</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <label class="label-bidang" for="ekspor-preset">Preset Resolusi, Rasio & FPS (Maks 60 fps)</label>
+            <button type="button" class="btn btn-kecil" id="btn-toggle-kustom-l5">Atur Kustom</button>
+          </div>
           <select id="ekspor-preset" class="select">
-            ${PRESET_EKSPOR.map((p) => `<option value="${p.id}" ${proyek.ekspor.preset === p.id ? 'selected' : ''}>${p.nama}</option>`).join('')}
+            <option value="__kualitas_proyek__" selected>Sesuai Proyek: ${formatBadgeKualitas(kualitasAktif)} · ${kualitasAktif.w}x${kualitasAktif.h} (${kualitasAktif.rasio})</option>
+            ${PRESET_EKSPOR.map((p) => `<option value="${p.id}">${p.nama}</option>`).join('')}
           </select>
+        </div>
+        <div id="wadah-kustom-kualitas-l5" hidden></div>
+        <div id="ringkasan-estimasi-l5" style="padding:0.55rem 0.7rem; border:1.5px solid var(--warna-garis); border-radius:8px; background:var(--warna-permukaan-2); font-size:0.8rem;">
+          <div class="tabular">📐 <strong>${kualitasAktif.w}x${kualitasAktif.h}</strong> (${kualitasAktif.rasio}) · <strong>${kualitasAktif.fps} fps</strong> · Perkiraan ukuran: <strong>${estAwal.perkiraanUkuranLabel}</strong> · Estimasi render: <strong>${estAwal.perkiraanWaktuLabel}</strong></div>
+          ${estAwal.adaPeringatanBerat ? `<div role="alert" style="margin-top:0.35rem; padding:0.4rem 0.55rem; border-radius:6px; border:1.5px solid #D97706; background:#FEF3C7; color:#78350F; font-weight:600;">⚠️ ${estAwal.peringatanBerat}</div>` : ''}
         </div>
         <div class="grid-2" style="gap:0.65rem;">
           <div class="bidang">
             <label class="label-bidang" for="ekspor-format">Format Video</label>
             <select id="ekspor-format" class="select">
-              <option value="mp4" ${formatSaatIni === 'mp4' ? 'selected' : ''}>MP4 (H.264 · 1080x1920)</option>
+              <option value="mp4" ${formatSaatIni === 'mp4' ? 'selected' : ''}>MP4 (H.264)</option>
               <option value="webm" ${formatSaatIni === 'webm' ? 'selected' : ''}>WebM (VP9/VP8)</option>
             </select>
           </div>
@@ -123,14 +154,15 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
 
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <button type="button" class="btn btn-utama" id="btn-mulai-ekspor">🎬 Mulai Ekspor Video (${formatSaatIni.toUpperCase()})</button>
-          <button type="button" class="btn btn-bahaya" id="btn-batal-ekspor" disabled>Batal</button>
+          <button type="button" class="btn btn-bahaya" id="btn-batal-ekspor" disabled>Batalkan</button>
         </div>
 
         <div id="area-progres-ekspor" aria-live="polite" style="display:none;">
           <div style="height:12px; border:2px solid var(--warna-garis); border-radius:99px; overflow:hidden; background:var(--warna-permukaan-2);">
             <div id="bar-progres-ekspor" style="height:100%; width:0%; background:var(--warna-aksen-2); transition:width 150ms;"></div>
           </div>
-          <p id="teks-progres-ekspor" class="teks-sekunder" style="font-size:0.82rem; margin-top:0.35rem;">Menyiapkan...</p>
+          <p id="teks-progres-ekspor" class="teks-sekunder tabular" style="font-size:0.82rem; margin-top:0.35rem;">Menyiapkan...</p>
+          <p id="catatan-penyesuaian-l5" hidden style="font-size:0.78rem; font-weight:600; margin-top:0.3rem; padding:0.4rem 0.6rem; border-radius:8px; border:1.5px solid #D97706; background:#FEF3C7; color:#78350F;"></p>
           <p class="teks-sekunder" style="font-size:0.78rem;">Biarkan tab tetap terbuka selama proses penyandian berlangsung.</p>
         </div>
 
@@ -148,13 +180,84 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
         }
       `;
 
+      let kualitasTerpilih = kualitasAktif;
+      const selPreset = panel.querySelector('#ekspor-preset');
+      const selRentang = panel.querySelector('#ekspor-rentang');
+      const selFormat = panel.querySelector('#ekspor-format');
+      const ringkasanEl = panel.querySelector('#ringkasan-estimasi-l5');
+      const wadahKustom = panel.querySelector('#wadah-kustom-kualitas-l5');
+      const btnToggleKustom = panel.querySelector('#btn-toggle-kustom-l5');
       const btnMulai = panel.querySelector('#btn-mulai-ekspor');
       const btnBatal = panel.querySelector('#btn-batal-ekspor');
-      const selFormat = panel.querySelector('#ekspor-format');
       const areaProgres = panel.querySelector('#area-progres-ekspor');
       const bar = panel.querySelector('#bar-progres-ekspor');
       const teksProg = panel.querySelector('#teks-progres-ekspor');
+      const catatanPenyesuaianEl = panel.querySelector('#catatan-penyesuaian-l5');
       const hasilEl = panel.querySelector('#hasil-video-ekspor');
+
+      const segarkanEstimasiL5 = () => {
+        const sceneVal = selRentang.value;
+        const dur =
+          sceneVal === 'semua'
+            ? totalDurProyek
+            : Number(proyek.scenes.find((s) => s.id === sceneVal)?.durasi || 5);
+        const est = estimasiEksporVideo({ ...kualitasTerpilih, durasiDetik: dur }, perangkat);
+        ringkasanEl.innerHTML = `
+          <div class="tabular">📐 <strong>${kualitasTerpilih.w}x${kualitasTerpilih.h}</strong> (${kualitasTerpilih.rasio}) · <strong>${kualitasTerpilih.fps} fps</strong> · Perkiraan ukuran: <strong>${est.perkiraanUkuranLabel}</strong> · Estimasi render: <strong>${est.perkiraanWaktuLabel}</strong> (${est.totalFrame} frame)</div>
+          ${est.adaPeringatanBerat ? `<div role="alert" style="margin-top:0.35rem; padding:0.4rem 0.55rem; border-radius:6px; border:1.5px solid #D97706; background:#FEF3C7; color:#78350F; font-weight:600;">⚠️ ${est.peringatanBerat}</div>` : ''}
+        `;
+      };
+
+      let panelKustom = null;
+      btnToggleKustom.addEventListener('click', () => {
+        wadahKustom.hidden = !wadahKustom.hidden;
+        btnToggleKustom.textContent = wadahKustom.hidden ? 'Atur Kustom' : 'Tutup Kustom';
+        if (!wadahKustom.hidden && !panelKustom) {
+          panelKustom = buatPanelPemilihKualitas({
+            nilaiAwal: kualitasTerpilih,
+            durasiDetik: totalDurProyek,
+            judulBagian: 'Kustomisasi Kualitas Ekspor',
+            onChange: (baru) => {
+              kualitasTerpilih = baru;
+              proyek.pengaturan.rasio = baru.rasio;
+              proyek.ekspor.rasio = baru.rasio;
+              proyek.ekspor.resolusiPendek = baru.resolusi;
+              proyek.ekspor.resolusi = `${baru.w}x${baru.h}`;
+              proyek.ekspor.fps = baru.fps;
+              proyek.ekspor.bitrate = baru.bitrate;
+              simpanKualitasTerakhir(baru);
+              const optUtama = selPreset.querySelector('option[value="__kualitas_proyek__"]');
+              if (optUtama) {
+                optUtama.textContent = `Sesuai Proyek: ${formatBadgeKualitas(baru)} · ${baru.w}x${baru.h} (${baru.rasio})`;
+                selPreset.value = '__kualitas_proyek__';
+              }
+              segarkanEstimasiL5();
+              tandaiUbah();
+            }
+          });
+          wadahKustom.appendChild(panelKustom.elemen);
+        }
+      });
+
+      selPreset.addEventListener('change', () => {
+        if (selPreset.value === '__kualitas_proyek__') {
+          const rAktif = proyek.ekspor?.rasio || proyek.pengaturan?.rasio || '9:16';
+          kualitasTerpilih = normalisasiKualitasVideo({
+            rasio: rAktif,
+            resolusi: proyek.ekspor?.resolusiPendek || 1080,
+            fps: proyek.ekspor?.fps || (rAktif === '9:16' ? 60 : 30)
+          });
+        } else {
+          const p = PRESET_EKSPOR.find((x) => x.id === selPreset.value);
+          if (p) {
+            kualitasTerpilih = normalisasiKualitasVideo({ rasio: p.rasio, resolusi: p.resolusi, fps: p.fps });
+          }
+        }
+        panelKustom?.aturNilai(kualitasTerpilih);
+        segarkanEstimasiL5();
+      });
+
+      selRentang.addEventListener('change', segarkanEstimasiL5);
 
       selFormat.addEventListener('change', (e) => {
         proyek.ekspor.format = e.target.value;
@@ -167,32 +270,44 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
         btnMulai.disabled = true;
         btnBatal.disabled = false;
         areaProgres.style.display = 'block';
+        catatanPenyesuaianEl.hidden = true;
+        catatanPenyesuaianEl.textContent = '';
         hasilEl.innerHTML = '';
 
         try {
-          const presetId = panel.querySelector('#ekspor-preset').value;
-          const sceneId = panel.querySelector('#ekspor-rentang').value;
+          const presetVal = selPreset.value;
+          const sceneId = selRentang.value;
           const format = selFormat.value;
           const res = await eksporVideoProyek(
             proyek,
-            { presetId, sceneId, format },
-            (p, msg) => {
+            {
+              kualitas: kualitasTerpilih,
+              presetId: presetVal === '__kualitas_proyek__' ? proyek.ekspor.preset : presetVal,
+              sceneId,
+              format
+            },
+            (p, msg, detail) => {
               bar.style.width = `${Math.round(p * 100)}%`;
               teksProg.textContent = msg;
+              if (detail?.tahap === 'penyesuaian' && detail.alasanPenurunan) {
+                catatanPenyesuaianEl.hidden = false;
+                catatanPenyesuaianEl.textContent = `ℹ️ ${detail.alasanPenurunan}`;
+              }
             },
             controllerBatal.signal
           );
 
           bar.style.width = '100%';
-          teksProg.textContent = `Ekspor ${res.format.toUpperCase()} selesai (100%).`;
+          teksProg.textContent = `Ekspor ${res.format.toUpperCase()} (${res.resolusiDipakai} · ${res.fpsDipakai} fps) selesai (100%).`;
           const url = URL.createObjectURL(res.blob);
-          const catatanFallback = res.fallbackWebm
-            ? '<p style="font-size:0.78rem; margin:0.25rem 0;">Browser ini belum mendukung penyandian H.264/MP4, sehingga berkas otomatis disimpan dalam format WebM.</p>'
-            : '';
+          const catatanFallback =
+            (res.fallbackWebm || res.diturunkan) && res.alasanPenurunan
+              ? `<p style="font-size:0.78rem; margin:0.25rem 0;">ℹ️ ${res.alasanPenurunan}</p>`
+              : '';
           hasilEl.innerHTML = `
             <div class="kartu" style="background:var(--warna-sorot); color:var(--warna-sorot-teks); padding:0.85rem;">
               <strong>🎉 Video siap diunduh!</strong>
-              <p class="tabular" style="font-size:0.82rem; margin:0.25rem 0 0.6rem;">${res.namaFile} · ${res.durasi}s · ${Math.round(res.ukuran / 1024)} KB (diproses dalam ${res.waktuProsesDetik}s)</p>
+              <p class="tabular" style="font-size:0.82rem; margin:0.25rem 0 0.6rem;">${res.namaFile} · ${res.resolusiDipakai} · ${res.fpsDipakai} fps · ${res.durasi}s · ${Math.round(res.ukuran / 1024)} KB (diproses dalam ${res.waktuProsesDetik}s)</p>
               ${catatanFallback}
               <video controls src="${url}" style="width:100%; max-height:240px; border-radius:8px; border:2px solid var(--warna-garis); background:#000;"></video>
               <div style="margin-top:0.6rem;">
@@ -201,8 +316,12 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
             </div>
           `;
           proyek.status = 'selesai';
-          proyek.ekspor.preset = presetId;
+          if (presetVal !== '__kualitas_proyek__') proyek.ekspor.preset = presetVal;
           proyek.ekspor.format = format;
+          proyek.ekspor.rasio = kualitasTerpilih.rasio;
+          proyek.ekspor.resolusiPendek = kualitasTerpilih.resolusi;
+          proyek.ekspor.resolusi = `${kualitasTerpilih.w}x${kualitasTerpilih.h}`;
+          proyek.ekspor.fps = kualitasTerpilih.fps;
           proyek.ekspor.riwayat = [
             { namaFile: res.namaFile, durasi: res.durasi, ukuran: res.ukuran, waktu: new Date().toISOString() },
             ...(proyek.ekspor.riwayat || [])

@@ -397,9 +397,10 @@ export function gambarSubtitleKeCanvas(ctx, segmenList, waktu, proyek, lebar, ti
     .slice(0, 2);
   if (barisList.length === 0) return;
 
-  const dasarUkuran = Math.round(((proyek?.subtitle?.ukuran || 40) / 1080) * lebar * 1.28);
+  const sisiPendek = Math.min(lebar, tinggi);
+  const dasarUkuran = Math.round(((proyek?.subtitle?.ukuran || 40) / 1080) * sisiPendek * 1.28);
   const fontDipakai = proyek?.subtitle?.font || gaya.font;
-  let ukuran = Math.max(20, dasarUkuran);
+  let ukuran = Math.max(18, dasarUkuran);
 
   ctx.save();
   ctx.textAlign = 'center';
