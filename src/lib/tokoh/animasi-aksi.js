@@ -91,11 +91,25 @@ export function buatTokohBeruangTosca() {
     katalogId: 'beruang-tosca-utama',
     nama: 'Kiko (Beruang Tosca)',
     peran: 'Tokoh Utama Kamar Belajar',
-    kategori: 'Karakter Utama',
+    deskripsi: 'Anak berkuping beruang, badan tosca hangat, outline tebal #2A2420.',
+    kategori: 'Hewan',
     ciriKhas: 'Anak berkuping beruang, badan tosca hangat, outline tebal #2A2420.',
+    skala: 1.8,
+    gayaIdle: 'napas-telinga',
+    bagian: {
+      kepala: 'kep-beruang',
+      telinga: 'beruang',
+      rambut: 'tanpa-rambut',
+      mata: 'oval',
+      mulut: 'gaya-dasar',
+      badan: 'bulat',
+      baju: 'kaos-polos',
+      aksesori: 'tanpa-aksesori'
+    },
     rakitan: {
       tubuh: 'bulat',
       kepala: 'kep-beruang',
+      telinga: 'beruang',
       mata: 'oval-cerah',
       mulut: 'senyum-lebar',
       alis: 'lengkung-ramah',
@@ -168,17 +182,7 @@ export function evaluasiBentukMulutLipSync(teksNarasi = '', waktu = 0, durasiNar
   return ['kecil', 'lebar', 'bulat', 'tutup'][fase];
 }
 
-export const TWEEN_DEFAULT_MS = 200;
-export const TWEEN_MIN_MS = 150;
-export const TWEEN_MAX_MS = 250;
-
-export function normalisasiTweenMs(nilai) {
-  const n = Number(nilai);
-  if (!Number.isFinite(n)) return TWEEN_DEFAULT_MS;
-  return Math.max(TWEEN_MIN_MS, Math.min(TWEEN_MAX_MS, Math.round(n)));
-}
-
-export function evaluasiTimelineTokoh(penempatan, waktu = 0, kecepatanBawaan = 1, opsi = {}) {
+export function evaluasiTimelineTokoh(penempatan, waktu = 0, kecepatanBawaan = 1) {
   const timeline = Array.isArray(penempatan?.timelineAksi) ? penempatan.timelineAksi : [];
   if (timeline.length === 0) {
     return {
@@ -188,8 +192,7 @@ export function evaluasiTimelineTokoh(penempatan, waktu = 0, kecepatanBawaan = 1
       kecepatan: Number(penempatan?.kecepatan || kecepatanBawaan || 1),
       propertiTangan: penempatan?.propertiTangan || 'tidak-ada',
       waktuLokal: waktu,
-      klipAktif: null,
-      tween: null
+      klipAktif: null
     };
   }
 
@@ -201,81 +204,22 @@ export function evaluasiTimelineTokoh(penempatan, waktu = 0, kecepatanBawaan = 1
     })
     .sort((a, b) => a._mulai - b._mulai);
 
-  // Pilih klip terakhir yang mencakup `waktu` agar batas klip tepat beralih ke klip masuk
-  let idxAktif = -1;
-  for (let i = 0; i < terurut.length; i++) {
-    const k = terurut[i];
-    if (waktu >= k._mulai && waktu <= k._selesai) {
-      idxAktif = i;
-    }
-  }
-
-  if (idxAktif >= 0) {
-    const klip = terurut[idxAktif];
-    const lokal = waktu - klip._mulai;
-    const kec = Number(klip.kecepatan || kecepatanBawaan || 1);
-    const waktuEfektif = klip.ulang === false ? Math.min(klip._durasi, lokal) : lokal;
-    const durasiMs = normalisasiTweenMs(opsi?.tweenMs ?? klip.tweenMs ?? penempatan?.tweenMs ?? TWEEN_DEFAULT_MS);
-    const tweenSec = Math.min(klip._durasi * 0.6, durasiMs / 1000);
-
-    let tween = null;
-    if (tweenSec > 0 && lokal < tweenSec && (idxAktif > 0 || klip._mulai > 0)) {
-      const klipPrev = idxAktif > 0 ? terurut[idxAktif - 1] : null;
-      const jarakPrev = klipPrev ? Math.max(0, klip._mulai - klipPrev._selesai) : Infinity;
-      const pakaiPrevKlip = Boolean(klipPrev && jarakPrev <= 0.35);
-      const prevDurasi = klipPrev ? klipPrev._durasi : 0;
-      const prevLokal = pakaiPrevKlip
-        ? klipPrev.ulang === false
-          ? prevDurasi
-          : Math.max(0, klip._mulai - klipPrev._mulai)
-        : waktu;
-
-      tween = {
-        aktif: true,
-        durasiMs,
-        faktor: easeInOutSine(lokal / tweenSec),
-        prevAksi: pakaiPrevKlip ? klipPrev.aksi || 'idle' : 'idle',
-        prevPose: pakaiPrevKlip ? klipPrev.pose || penempatan?.pose || 'berdiri' : penempatan?.pose || 'berdiri',
-        prevKecepatan: pakaiPrevKlip ? Number(klipPrev.kecepatan || kecepatanBawaan || 1) : Number(kecepatanBawaan || 1),
-        prevWaktu: prevLokal
+  for (const klip of terurut) {
+    if (waktu >= klip._mulai && waktu <= klip._selesai) {
+      const lokal = waktu - klip._mulai;
+      const kec = Number(klip.kecepatan || kecepatanBawaan || 1);
+      const waktuEfektif = klip.ulang === false ? Math.min(klip._durasi, lokal) : lokal;
+      return {
+        aksi: klip.aksi || 'idle',
+        pose: klip.pose || penempatan?.pose || 'berdiri',
+        ekspresi: klip.ekspresi || penempatan?.ekspresi || 'senang',
+        kecepatan: kec,
+        propertiTangan: klip.propertiTangan || penempatan?.propertiTangan || 'tidak-ada',
+        waktuLokal: waktuEfektif,
+        durasiKlip: klip._durasi,
+        klipAktif: klip
       };
     }
-
-    return {
-      aksi: klip.aksi || 'idle',
-      pose: klip.pose || penempatan?.pose || 'berdiri',
-      ekspresi: klip.ekspresi || penempatan?.ekspresi || 'senang',
-      kecepatan: kec,
-      propertiTangan: klip.propertiTangan || penempatan?.propertiTangan || 'tidak-ada',
-      waktuLokal: waktuEfektif,
-      durasiKlip: klip._durasi,
-      klipAktif: klip,
-      tween
-    };
-  }
-
-  // Di luar rentang klip -> kembali ke idle bernapas dengan tween keluar jika baru saja selesai
-  const durasiMs = normalisasiTweenMs(opsi?.tweenMs ?? penempatan?.tweenMs ?? TWEEN_DEFAULT_MS);
-  const tweenSec = durasiMs / 1000;
-  let klipBaruSelesai = null;
-  for (let i = terurut.length - 1; i >= 0; i--) {
-    if (terurut[i]._selesai <= waktu) {
-      klipBaruSelesai = terurut[i];
-      break;
-    }
-  }
-  let tweenKeluar = null;
-  if (klipBaruSelesai && waktu - klipBaruSelesai._selesai < tweenSec) {
-    const lewat = waktu - klipBaruSelesai._selesai;
-    tweenKeluar = {
-      aktif: true,
-      durasiMs,
-      faktor: easeInOutSine(lewat / tweenSec),
-      prevAksi: klipBaruSelesai.aksi || 'idle',
-      prevPose: klipBaruSelesai.pose || penempatan?.pose || 'berdiri',
-      prevKecepatan: Number(klipBaruSelesai.kecepatan || kecepatanBawaan || 1),
-      prevWaktu: klipBaruSelesai.ulang === false ? klipBaruSelesai._durasi : klipBaruSelesai._durasi
-    };
   }
 
   return {
@@ -285,8 +229,7 @@ export function evaluasiTimelineTokoh(penempatan, waktu = 0, kecepatanBawaan = 1
     kecepatan: kecepatanBawaan || 1,
     propertiTangan: penempatan?.propertiTangan || 'tidak-ada',
     waktuLokal: waktu,
-    klipAktif: null,
-    tween: tweenKeluar
+    klipAktif: null
   };
 }
 

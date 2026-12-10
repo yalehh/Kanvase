@@ -76,10 +76,11 @@ export function bukaModal({ judul, isiNode, lebarMaks = 620, onTutup }) {
   });
   document.addEventListener('keydown', onKey);
 
-  // Fokuskan elemen pertama
+  // Fokuskan input pertama bila ada, atau tombol tutup di atas agar kepala dialog tetap terlihat
   setTimeout(() => {
-    const pertama = dialog.querySelector('input, select, textarea, button:not([aria-label="Tutup dialog"])');
-    (pertama || btnTutup).focus();
+    const pertamaInput = dialog.querySelector('input, select, textarea');
+    (pertamaInput || btnTutup).focus();
+    dialog.scrollTop = 0;
   }, 10);
 
   return tutup;

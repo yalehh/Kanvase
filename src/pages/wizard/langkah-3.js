@@ -3,10 +3,17 @@ import { DAFTAR_GAYA, ambilGaya } from '../../lib/gaya.js';
 import { POSE_LIST } from '../../lib/pose.js';
 import { PRESET_LATAR, renderScene, ambilPresetLatar } from '../../lib/renderer.js';
 import { renderOpsiPresetLatarGrouped } from '../../lib/latar/preset-latar.js';
-import { PUSTAKA_GERAK_LATAR } from '../../lib/latar/gerak-latar.js';
 import { ambilDataSinkron } from '../../lib/data-loader.js';
 import { bungkusSvgTokohMandiri } from '../../lib/tokoh/rig.js';
 import { buatTokohBeruangTosca } from '../../lib/tokoh/animasi-aksi.js';
+import { ambilPresetKarakterBawaan } from '../../lib/tokoh/preset-karakter.js';
+import {
+  ambilSemuaPresetAdegan,
+  terapkanPresetAdegan,
+  simpanPresetAdeganPengguna,
+  ambilPetaSlotUntukLatar
+} from '../../lib/latar/preset-adegan.js';
+import { buatPanelKarakter } from '../../components/panel-karakter.js';
 import { normalisasiKonfigKamarBelajar, SLOT_KARAKTER_KAMAR } from '../../lib/latar/kamar-belajar/index.js';
 import { normalisasiKonfigKafeSantai, SLOT_KARAKTER_KAFE } from '../../lib/latar/kafe-santai/index.js';
 import { buatEditorKamarBelajar } from '../../components/editor-kamar-belajar.js';
@@ -15,6 +22,7 @@ import { buatEditorLatarModular, ambilSpecLatarBaru } from '../../components/edi
 import { buatEditorAksiKarakter } from '../../components/editor-aksi-karakter.js';
 import { petakanTokohKeSuara } from '../../lib/suara/pustaka.js';
 import { buatId } from '../../lib/proyek.js';
+import { bersihkanTeksHtml } from '../../lib/storage.js';
 import { bukaModal } from '../../components/modal.js';
 import { tampilkanToast } from '../../components/toast.js';
 
@@ -70,7 +78,10 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
       katalogId: kandidat.id || kandidat.katalogId || null,
       nama: kandidat.nama,
       peran: kandidat.peran,
+      deskripsi: kandidat.deskripsi,
       kategori: kandidat.kategori,
+      gayaIdle: kandidat.gayaIdle || 'napas-telinga',
+      bagian: kandidat.bagian ? structuredClone(kandidat.bagian) : undefined,
       rakitan: structuredClone(kandidat.rakitan),
       warna: structuredClone(kandidat.warna),
       ekspresiDefault: kandidat.ekspresiDefault || 'senang',
@@ -171,10 +182,78 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
     renderHasil();
   };
 
+  const bukaPanelKarakterModal = ({ untukSlotIdx = null } = {}) => {
+    const wadahModal = document.createElement('div');
+    const penSlot = untukSlotIdx !== null ? proyek.scenes[indeksSceneAktif]?.penempatan?.[untukSlotIdx] : null;
+    const tokohSlot = penSlot
+      ? proyek.tokoh.find((t) => t.id === penSlot.tokohId) || proyek.tokoh[0]
+      : null;
+
+    let tutupModal = () => {};
+    const panel = buatPanelKarakter({
+      karakterAwal: tokohSlot || ambilPresetKarakterBawaan('preset-kiko'),
+      labelTerapkan: penSlot ? '✓ Pasang ke Slot Ini' : '+ Tambahkan ke Proyek',
+      onTerapkan: (hasilKarakter) => {
+        if (penSlot) {
+          let existing = proyek.tokoh.find((t) => t.id === hasilKarakter.id || t.katalogId === hasilKarakter.id);
+          if (!existing) {
+            const baru = {
+              ...structuredClone(hasilKarakter),
+              id: buatId('tkh'),
+              katalogId: hasilKarakter.katalogId || hasilKarakter.id || null
+            };
+            proyek.tokoh.push(baru);
+            proyek.audio.suara.push({
+              tokohId: baru.id,
+              presetId: petakanTokohKeSuara(baru),
+              rate: 1,
+              pitch: 1,
+              volume: 1,
+              jeda: 150
+            });
+            existing = baru;
+          } else {
+            Object.assign(existing, {
+              nama: hasilKarakter.nama,
+              peran: hasilKarakter.peran,
+              deskripsi: hasilKarakter.deskripsi,
+              kategori: hasilKarakter.kategori,
+              gayaIdle: hasilKarakter.gayaIdle,
+              bagian: structuredClone(hasilKarakter.bagian),
+              rakitan: structuredClone(hasilKarakter.rakitan),
+              warna: structuredClone(hasilKarakter.warna)
+            });
+          }
+          penSlot.tokohId = existing.id;
+          tampilkanToast(`Slot diperbarui dengan "${existing.nama}"!`, 'sukses');
+        } else {
+          tambahTokohKeProyek(hasilKarakter);
+          tampilkanToast(`"${hasilKarakter.nama}" ditambahkan ke tokoh tetap!`, 'sukses');
+        }
+        panel.hancurkan();
+        tutupModal();
+        tandaiUbah();
+        perbaruiFooter();
+        render();
+      }
+    });
+    wadahModal.appendChild(panel.elemen);
+    tutupModal = bukaModal({
+      judul: penSlot ? 'Pilih atau Edit Karakter Slot' : 'Studio Panel Karakter (10 Preset & Modular)',
+      isiNode: wadahModal,
+      lebarMaks: 860,
+      onTutup: () => panel.hancurkan()
+    });
+  };
+
   const render = () => {
     hentikanPutar();
     const sceneAktif = proyek.scenes[indeksSceneAktif] || proyek.scenes[0];
     if (!sceneAktif) return;
+    if (!Array.isArray(sceneAktif.penempatan)) sceneAktif.penempatan = [];
+    if (tokohTerpilihIdx >= sceneAktif.penempatan.length) {
+      tokohTerpilihIdx = Math.max(0, sceneAktif.penempatan.length - 1);
+    }
     const isKamar = sceneAktif.latar?.preset === 'kamar-belajar-malam';
     const isKafe = sceneAktif.latar?.preset === 'kafe-santai';
     const specBaru = ambilSpecLatarBaru(sceneAktif.latar?.preset);
@@ -211,8 +290,9 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
             <strong>Tokoh Tetap Proyek (${proyek.tokoh.length})</strong>
             <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-              <button type="button" class="btn btn-kecil btn-sorot" id="btn-tambah-beruang-tosca">🐻 + Kiko (Beruang Tosca)</button>
-              <button type="button" class="btn btn-kecil btn-utama" id="btn-tambah-tokoh-proyek">+ Tambah dari Katalog 500</button>
+              <button type="button" class="btn btn-kecil btn-sekunder" id="btn-buka-panel-karakter" style="min-height:44px;">🎭 Panel Karakter (10 Preset)</button>
+              <button type="button" class="btn btn-kecil btn-sorot" id="btn-tambah-beruang-tosca" style="min-height:44px;">🐻 + Kiko</button>
+              <button type="button" class="btn btn-kecil btn-utama" id="btn-tambah-tokoh-proyek" style="min-height:44px;">+ Katalog 500</button>
             </div>
           </div>
           <div id="baris-tokoh-tetap" style="display:flex; gap:0.65rem; flex-wrap:wrap;"></div>
@@ -302,6 +382,9 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
       });
     }
 
+    kontainer.querySelector('#btn-buka-panel-karakter').addEventListener('click', () => {
+      bukaPanelKarakterModal({ untukSlotIdx: null });
+    });
     kontainer.querySelector('#btn-tambah-beruang-tosca').addEventListener('click', () => {
       tambahTokohKeProyek(buatTokohBeruangTosca());
       render();
@@ -415,10 +498,20 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
         }
       }
 
+      const klikTokohG = e.target.closest?.('[data-penempatan-idx]');
+      if (klikTokohG) {
+        const idxKlik = Number(klikTokohG.dataset.penempatanIdx);
+        if (Number.isInteger(idxKlik) && sceneAktif.penempatan?.[idxKlik]) {
+          tokohTerpilihIdx = idxKlik;
+        }
+      }
+
       const pen = sceneAktif.penempatan?.[tokohTerpilihIdx];
       if (!pen) return;
       const rect = kanvasEl.getBoundingClientRect();
+      let bergerak = false;
       const onMove = (ev) => {
+        bergerak = true;
         pen.slotKarakter = undefined;
         pen.x = Math.round(Math.max(10, Math.min(90, ((ev.clientX - rect.left) / rect.width) * 100)));
         pen.y = Math.round(Math.max(20, Math.min(88, ((ev.clientY - rect.top) / rect.height) * 100)));
@@ -427,7 +520,7 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
       const onUp = () => {
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
-        tandaiUbah();
+        if (bergerak) tandaiUbah();
         render();
       };
       window.addEventListener('mousemove', onMove);
@@ -437,22 +530,26 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
     // Panel properti kanan
     const kananEl = kontainer.querySelector('#panel-properti-scene');
     const penAktif = sceneAktif.penempatan?.[tokohTerpilihIdx];
+    const daftarPresetAdegan = ambilSemuaPresetAdegan();
+    const jumlahSlot = sceneAktif.penempatan.length;
     kananEl.innerHTML = `
       <strong>Properti Adegan ${indeksSceneAktif + 1}</strong>
+
+      <div class="kartu" style="padding:0.65rem; background:var(--warna-permukaan-2); display:flex; flex-direction:column; gap:0.45rem;">
+        <label class="label-bidang" for="prop-preset-adegan">🎬 Preset Adegan Cepat (${daftarPresetAdegan.length})</label>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <select id="prop-preset-adegan" class="select" style="flex:1; min-width:150px; min-height:44px;">
+            ${daftarPresetAdegan.map((pa) => `<option value="${pa.id}">${pa.ikon || '🎬'} ${bersihkanTeksHtml(pa.nama)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-kecil btn-sorot" id="btn-pakai-preset-adegan" style="min-height:44px;">Terapkan</button>
+        </div>
+        <button type="button" class="btn btn-kecil" id="btn-simpan-preset-adegan" style="min-height:44px;">💾 Simpan Susunan Ini Jadi Preset</button>
+      </div>
+
       <div class="bidang">
         <label class="label-bidang">Latar Belakang (${PRESET_LATAR.length} preset)</label>
         <select id="prop-latar" class="select">
           ${renderOpsiPresetLatarGrouped(sceneAktif.latar?.preset)}
-        </select>
-      </div>
-      <div class="bidang">
-        <label class="label-bidang">Pustaka Gerak Latar</label>
-        <select id="prop-gerak-latar" class="select">
-          ${(() => {
-            const pMeta = ambilPresetLatar(sceneAktif.latar?.preset);
-            const gAktif = sceneAktif.latar?.gerakLatar || (pMeta && !pMeta.modular ? pMeta.gerakDefault : 'tidak-ada');
-            return PUSTAKA_GERAK_LATAR.map((g) => `<option value="${g.id}" ${gAktif === g.id ? 'selected' : ''}>${g.ikon} ${g.nama}</option>`).join('');
-          })()}
         </select>
       </div>
       <div id="wadah-editor-kamar-l3"></div>
@@ -467,52 +564,106 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
 
       <hr style="border:none; border-top:1px solid var(--warna-garis-halus); width:100%; margin:0.25rem 0;" />
 
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+        <strong>Slot Karakter (${jumlahSlot}/3)</strong>
+        <button type="button" class="btn btn-kecil btn-utama" id="btn-pasang-tokoh" ${jumlahSlot >= 3 ? 'disabled' : ''} style="min-height:44px;">+ Tambah Slot</button>
+      </div>
+
       ${
-        proyek.tokoh.length === 0
-          ? `<p class="teks-sekunder" style="font-size:0.82rem;">Tambahkan tokoh proyek terlebih dahulu untuk menata pose & aksi di sini.</p>`
+        jumlahSlot === 0
+          ? `<p class="teks-sekunder" style="font-size:0.82rem;">Belum ada karakter di adegan ini. Klik "+ Tambah Slot" atau pilih Preset Adegan di atas.</p>`
           : `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>Tokoh di Adegan</strong>
-            <button type="button" class="btn btn-kecil" id="btn-pasang-tokoh">+ Pasang</button>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;" id="daftar-slot-karakter">
+            ${sceneAktif.penempatan
+              .map((p, idx) => {
+                const tk = proyek.tokoh.find((t) => t.id === p.tokohId) || proyek.tokoh[idx];
+                const nama = tk?.nama || `Slot ${idx + 1}`;
+                const tagSlot = p.slotKarakter ? p.slotKarakter.toUpperCase() : 'BEBAS';
+                return `<button type="button" class="btn btn-kecil ${idx === tokohTerpilihIdx ? 'btn-sorot' : ''}" data-pilih-slot="${idx}" style="min-height:44px;">${idx + 1}. ${bersihkanTeksHtml(nama)} (${tagSlot})</button>`;
+              })
+              .join('')}
           </div>
+
+          <div class="bidang">
+            <label class="label-bidang" for="prop-mode-dialog">Mode Dialog Multi-Karakter</label>
+            <select id="prop-mode-dialog" class="select" style="min-height:44px;">
+              <option value="bergantian" ${sceneAktif.modeDialog !== 'serentak' ? 'selected' : ''}>💬 Bergantian (Turn-Taking)</option>
+              <option value="serentak" ${sceneAktif.modeDialog === 'serentak' ? 'selected' : ''}>🗣️ Serentak</option>
+            </select>
+          </div>
+
           ${
             penAktif
               ? `
-              <div class="bidang">
-                <label class="label-bidang">Pilih Tokoh</label>
-                <select id="prop-tokoh-id" class="select">
-                  ${proyek.tokoh.map((t) => `<option value="${t.id}" ${penAktif.tokohId === t.id ? 'selected' : ''}>${t.nama}</option>`).join('')}
-                </select>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-kecil btn-sekunder" id="btn-edit-karakter-slot" style="min-height:44px; flex:1;">🎨 Pilih / Edit Karakter</button>
+                <button type="button" class="btn btn-kecil" id="btn-tukar-slot" ${jumlahSlot < 2 ? 'disabled' : ''} style="min-height:44px;">🔀 Tukar Posisi</button>
+                <button type="button" class="btn btn-kecil" id="btn-duplikat-slot" ${jumlahSlot >= 3 ? 'disabled' : ''} style="min-height:44px;">📄 Duplikat</button>
+                <button type="button" class="btn btn-kecil btn-bahaya" id="btn-hapus-slot" style="min-height:44px; min-width:44px;" aria-label="Hapus Slot">🗑️</button>
               </div>
+
+              <div class="bidang">
+                <label class="label-bidang" for="prop-teks-dialog">💬 Dialog Slot Ini (Muncul di Gelembung & Lip-Sync)</label>
+                <textarea id="prop-teks-dialog" class="textarea" rows="2" style="min-height:66px;" placeholder="Contoh: Ayo kita belajar bareng malam ini!">${bersihkanTeksHtml(penAktif.teksDialog || '')}</textarea>
+              </div>
+
               <div class="grid-2" style="gap:0.5rem;">
                 <div class="bidang">
-                  <label class="label-bidang">Pose (45 pilihan)</label>
-                  <select id="prop-pose" class="select">
+                  <label class="label-bidang" for="prop-tokoh-id">Tokoh Proyek</label>
+                  <select id="prop-tokoh-id" class="select" style="min-height:44px;">
+                    ${proyek.tokoh.map((t) => `<option value="${t.id}" ${penAktif.tokohId === t.id ? 'selected' : ''}>${bersihkanTeksHtml(t.nama)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="bidang">
+                  <label class="label-bidang" for="prop-slot-posisi">Posisi Slot</label>
+                  <select id="prop-slot-posisi" class="select" style="min-height:44px;">
+                    <option value="kiri" ${penAktif.slotKarakter === 'kiri' ? 'selected' : ''}>Slot Kiri</option>
+                    <option value="tengah" ${penAktif.slotKarakter === 'tengah' ? 'selected' : ''}>Slot Tengah</option>
+                    <option value="kanan" ${penAktif.slotKarakter === 'kanan' ? 'selected' : ''}>Slot Kanan</option>
+                    <option value="bebas" ${!penAktif.slotKarakter ? 'selected' : ''}>Bebas (Geser Kanvas)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2" style="gap:0.5rem;">
+                <div class="bidang">
+                  <label class="label-bidang" for="prop-pose">Pose (45 pilihan)</label>
+                  <select id="prop-pose" class="select" style="min-height:44px;">
                     ${POSE_LIST.map((p) => `<option value="${p.id}" ${penAktif.pose === p.id ? 'selected' : ''}>${p.nama}</option>`).join('')}
                   </select>
                 </div>
                 <div class="bidang">
-                  <label class="label-bidang">Ekspresi (14 pilihan)</label>
-                  <select id="prop-ekspresi" class="select">
+                  <label class="label-bidang" for="prop-ekspresi">Ekspresi (14 pilihan)</label>
+                  <select id="prop-ekspresi" class="select" style="min-height:44px;">
                     ${(bagian.ekspresi || []).map((ex) => `<option value="${ex.id}" ${penAktif.ekspresi === ex.id ? 'selected' : ''}>${ex.nama}</option>`).join('')}
                   </select>
                 </div>
               </div>
-              <div class="grid-2" style="gap:0.5rem;">
+
+              <div class="grid-3" style="gap:0.45rem;">
                 <div class="bidang">
-                  <label class="label-bidang">Hadap</label>
-                  <select id="prop-hadap" class="select">
+                  <label class="label-bidang" for="prop-hadap">Hadap</label>
+                  <select id="prop-hadap" class="select" style="min-height:44px;">
                     <option value="kanan" ${penAktif.hadap !== 'kiri' ? 'selected' : ''}>Kanan</option>
                     <option value="kiri" ${penAktif.hadap === 'kiri' ? 'selected' : ''}>Kiri</option>
                   </select>
                 </div>
                 <div class="bidang">
-                  <label class="label-bidang">Animasi Masuk</label>
-                  <select id="prop-masuk" class="select">
+                  <label class="label-bidang" for="prop-lapisan">Urutan Lapis</label>
+                  <select id="prop-lapisan" class="select" style="min-height:44px;">
+                    <option value="1" ${Number(penAktif.urutanLapis ?? tokohTerpilihIdx + 1) === 1 ? 'selected' : ''}>1 (Belakang)</option>
+                    <option value="2" ${Number(penAktif.urutanLapis ?? tokohTerpilihIdx + 1) === 2 ? 'selected' : ''}>2 (Tengah)</option>
+                    <option value="3" ${Number(penAktif.urutanLapis ?? tokohTerpilihIdx + 1) >= 3 ? 'selected' : ''}>3 (Depan)</option>
+                  </select>
+                </div>
+                <div class="bidang">
+                  <label class="label-bidang" for="prop-masuk">Masuk</label>
+                  <select id="prop-masuk" class="select" style="min-height:44px;">
                     ${['pudar', 'geser', 'jatuh', 'loncat'].map((m) => `<option value="${m}" ${penAktif.masuk === m ? 'selected' : ''}>${m}</option>`).join('')}
                   </select>
                 </div>
               </div>
+
               <div class="bidang">
                 <label class="label-bidang">Skala (${(penAktif.skala || 1.4).toFixed(1)}x)</label>
                 <input id="prop-skala" type="range" min="0.7" max="2.4" step="0.1" value="${penAktif.skala || 1.4}" />
@@ -613,16 +764,9 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
         sceneAktif.latar.preset = val;
         if (pMeta?.warnaUtama) sceneAktif.latar.warnaUtama = pMeta.warnaUtama;
         if (pMeta?.warnaAksen) sceneAktif.latar.warnaAksen = pMeta.warnaAksen;
-        sceneAktif.latar.gerakLatar = pMeta?.gerakDefault || 'tidak-ada';
       }
       tandaiUbah();
       render();
-    });
-    kananEl.querySelector('#prop-gerak-latar').addEventListener('change', (e) => {
-      if (!sceneAktif.latar) sceneAktif.latar = { preset: 'kamar-belajar-malam' };
-      sceneAktif.latar.gerakLatar = e.target.value;
-      tandaiUbah();
-      gambarUlangKanvas();
     });
     kananEl.querySelector('#prop-kamera').addEventListener('change', (e) => {
       sceneAktif.efekKamera = e.target.value;
@@ -630,20 +774,51 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
       gambarUlangKanvas();
     });
 
+    kananEl.querySelector('#btn-pakai-preset-adegan')?.addEventListener('click', () => {
+      const presetId = kananEl.querySelector('#prop-preset-adegan')?.value;
+      const res = terapkanPresetAdegan(presetId, sceneAktif, proyek);
+      tokohTerpilihIdx = 0;
+      tandaiUbah();
+      perbaruiFooter();
+      render();
+      tampilkanToast(`Preset adegan diterapkan (${res.scene.penempatan.length} karakter)!`, 'sukses');
+    });
+
+    kananEl.querySelector('#btn-simpan-preset-adegan')?.addEventListener('click', () => {
+      const nama = `Adegan ${indeksSceneAktif + 1}: ${sceneAktif.judul || 'Kustom'}`;
+      simpanPresetAdeganPengguna({ nama, scene: sceneAktif, tokohList: proyek.tokoh });
+      render();
+      tampilkanToast(`Preset adegan "${nama}" disimpan!`, 'sukses');
+    });
+
     const btnPasang = kananEl.querySelector('#btn-pasang-tokoh');
     if (btnPasang) {
       btnPasang.addEventListener('click', () => {
-        const slotMap = isKafe ? SLOT_KARAKTER_KAFE : specBaru ? specBaru.slotMap : SLOT_KARAKTER_KAMAR;
+        if (sceneAktif.penempatan.length >= 3) {
+          tampilkanToast('Maksimal 3 karakter per adegan agar panggung tetap rapi.');
+          return;
+        }
+        if (proyek.tokoh.length === 0) {
+          tambahTokohKeProyek(ambilPresetKarakterBawaan('preset-kiko'));
+        }
+        const slotMap = ambilPetaSlotUntukLatar(sceneAktif.latar?.preset);
+        const urutanSlot = ['kiri', 'kanan', 'tengah'];
+        const terpakai = new Set(sceneAktif.penempatan.map((x) => x.slotKarakter));
+        const slotKosong = urutanSlot.find((s) => !terpakai.has(s)) || 'kanan';
+        const cfgSlot = slotMap[slotKosong] || SLOT_KARAKTER_KAMAR.kanan;
+        const tkDipakai = proyek.tokoh[sceneAktif.penempatan.length % proyek.tokoh.length] || proyek.tokoh[0];
         sceneAktif.penempatan.push({
-          tokohId: proyek.tokoh[0].id,
-          x: isModular ? slotMap.kanan.x : 65,
-          y: isModular ? slotMap.kanan.y : 66,
-          slotKarakter: isModular ? 'kanan' : undefined,
-          skala: isModular ? 1.8 : 1.3,
-          hadap: isModular ? slotMap.kanan.hadap : 'kiri',
+          tokohId: tkDipakai.id,
+          x: cfgSlot.x,
+          y: cfgSlot.y,
+          slotKarakter: isModular ? slotKosong : undefined,
+          skala: isModular ? 1.8 : 1.4,
+          hadap: cfgSlot.hadap || 'kiri',
           pose: 'berdiri',
           ekspresi: 'senang',
           aksi: 'idle',
+          urutanLapis: sceneAktif.penempatan.length + 1,
+          teksDialog: '',
           masuk: 'geser',
           timelineAksi: []
         });
@@ -652,6 +827,67 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
         render();
       });
     }
+
+    kananEl.querySelectorAll('[data-pilih-slot]').forEach((b) => {
+      b.addEventListener('click', () => {
+        tokohTerpilihIdx = Number(b.dataset.pilihSlot);
+        render();
+      });
+    });
+
+    kananEl.querySelector('#prop-mode-dialog')?.addEventListener('change', (e) => {
+      sceneAktif.modeDialog = e.target.value;
+      tandaiUbah();
+      gambarUlangKanvas();
+    });
+
+    kananEl.querySelector('#btn-edit-karakter-slot')?.addEventListener('click', () => {
+      bukaPanelKarakterModal({ untukSlotIdx: tokohTerpilihIdx });
+    });
+
+    kananEl.querySelector('#btn-tukar-slot')?.addEventListener('click', () => {
+      if (sceneAktif.penempatan.length < 2) return;
+      const idxA = tokohTerpilihIdx;
+      const idxB = (tokohTerpilihIdx + 1) % sceneAktif.penempatan.length;
+      const a = sceneAktif.penempatan[idxA];
+      const b = sceneAktif.penempatan[idxB];
+      const tmp = { x: a.x, y: a.y, slotKarakter: a.slotKarakter, hadap: a.hadap, hadapManual: a.hadapManual };
+      a.x = b.x;
+      a.y = b.y;
+      a.slotKarakter = b.slotKarakter;
+      a.hadap = b.hadap;
+      a.hadapManual = b.hadapManual;
+      b.x = tmp.x;
+      b.y = tmp.y;
+      b.slotKarakter = tmp.slotKarakter;
+      b.hadap = tmp.hadap;
+      b.hadapManual = tmp.hadapManual;
+      tandaiUbah();
+      render();
+      tampilkanToast('Posisi karakter ditukar!', 'sukses');
+    });
+
+    kananEl.querySelector('#btn-duplikat-slot')?.addEventListener('click', () => {
+      if (!penAktif || sceneAktif.penempatan.length >= 3) return;
+      const salinan = structuredClone(penAktif);
+      salinan.slotKarakter = undefined;
+      salinan.x = Math.min(86, Number(penAktif.x || 50) + 14);
+      salinan.urutanLapis = sceneAktif.penempatan.length + 1;
+      sceneAktif.penempatan.push(salinan);
+      tokohTerpilihIdx = sceneAktif.penempatan.length - 1;
+      tandaiUbah();
+      render();
+      tampilkanToast('Slot karakter diduplikat!', 'sukses');
+    });
+
+    kananEl.querySelector('#btn-hapus-slot')?.addEventListener('click', () => {
+      if (sceneAktif.penempatan.length === 0) return;
+      sceneAktif.penempatan.splice(tokohTerpilihIdx, 1);
+      tokohTerpilihIdx = Math.max(0, Math.min(tokohTerpilihIdx, sceneAktif.penempatan.length - 1));
+      tandaiUbah();
+      render();
+      tampilkanToast('Slot karakter dihapus dari adegan.');
+    });
 
     if (penAktif) {
       const ikatPen = (id, key, isNum = false) => {
@@ -665,11 +901,32 @@ export function renderLangkah3(kontainer, proyek, { tandaiUbah, perbaruiFooter }
         });
       };
       ikatPen('#prop-tokoh-id', 'tokohId');
+      ikatPen('#prop-teks-dialog', 'teksDialog');
       ikatPen('#prop-pose', 'pose');
       ikatPen('#prop-ekspresi', 'ekspresi');
       ikatPen('#prop-hadap', 'hadap');
+      ikatPen('#prop-lapisan', 'urutanLapis', true);
       ikatPen('#prop-masuk', 'masuk');
       ikatPen('#prop-skala', 'skala', true);
+
+      kananEl.querySelector('#prop-slot-posisi')?.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val === 'bebas') {
+          penAktif.slotKarakter = undefined;
+        } else {
+          const slotMap = ambilPetaSlotUntukLatar(sceneAktif.latar?.preset);
+          const cfg = slotMap[val] || SLOT_KARAKTER_KAMAR[val];
+          penAktif.slotKarakter = val;
+          if (cfg) {
+            penAktif.x = cfg.x;
+            penAktif.y = cfg.y;
+            penAktif.hadap = cfg.hadap;
+            penAktif.hadapManual = false;
+          }
+        }
+        tandaiUbah();
+        gambarUlangKanvas();
+      });
     }
 
     kontainer.querySelector('#btn-salin-sebelumnya').addEventListener('click', () => {

@@ -93,7 +93,9 @@ export function evaluasiPosePadaWaktu(poseId, aksiId = 'idle', waktu = 0, kecepa
     stretchY: 1,
     xOffset: 0,
     barangJatuhY: 0,
-    barangJatuhRot: 0
+    barangJatuhRot: 0,
+    ekorAyun: 0,
+    ledNyala: 1
   };
 
   if (opsi.kurangiGerak) {
@@ -101,16 +103,35 @@ export function evaluasiPosePadaWaktu(poseId, aksiId = 'idle', waktu = 0, kecepa
   }
 
   const w = Math.max(0, waktu) * (kecepatan || 1);
+  const gayaIdle = opsi.gayaIdle || 'napas-telinga';
 
-  // 1. IDLE ALAMI: Napas torso, gerak telinga sesekali, miring kepala periodik, goyang santai
-  const napas = Math.sin(w * 2.5);
-  dasar.badanY += napas * 1.3;
-  dasar.stretchY = 1 + napas * 0.02;
-  dasar.squashX = 1 - napas * 0.015;
+  // 1. IDLE ALAMI + GAYA IDLE KHAS PER PRESET
+  const freqNapas = gayaIdle === 'mantul-ceria' ? 3.8 : gayaIdle === 'ayun-tenang' ? 1.8 : 2.5;
+  const ampNapas = gayaIdle === 'mantul-ceria' ? 2.1 : gayaIdle === 'napas-rapi' ? 0.95 : 1.3;
+  const napas = Math.sin(w * freqNapas);
+  dasar.badanY += napas * ampNapas;
+  dasar.stretchY = 1 + napas * (gayaIdle === 'mantul-ceria' ? 0.03 : 0.02);
+  dasar.squashX = 1 - napas * (gayaIdle === 'mantul-ceria' ? 0.022 : 0.015);
+
+  if (gayaIdle === 'goyang-ekor') {
+    dasar.ekorAyun = Math.sin(w * 4.4) * 24;
+  } else if (gayaIdle === 'telinga-lucu') {
+    const pantul = Math.sin(w * 4.2);
+    dasar.telingaKiri = -Math.abs(pantul) * 14;
+    dasar.telingaKanan = Math.abs(pantul) * 14;
+  } else if (gayaIdle === 'lenggok-halus') {
+    dasar.badanRot += Math.sin(w * 2.1) * 3.5;
+  } else if (gayaIdle === 'angguk-tenang') {
+    dasar.leher += Math.sin(w * 2.0) * 4.5;
+  } else if (gayaIdle === 'semangat-koki') {
+    dasar.badanY += Math.abs(Math.sin(w * 3.4)) * -2.2;
+  } else if (gayaIdle === 'kedip-led') {
+    dasar.ledNyala = Math.sin(w * 5.5) > -0.2 ? 1 : 0.25;
+  }
 
   // Kedut telinga beruang periodik tiap ~3.4 detik
   const faseTelinga = w % 3.4;
-  if (faseTelinga < 0.45) {
+  if (faseTelinga < 0.45 && gayaIdle !== 'telinga-lucu') {
     const kedut = Math.sin((faseTelinga / 0.45) * Math.PI * 2) * 14;
     dasar.telingaKiri = -kedut;
     dasar.telingaKanan = kedut * 0.7;
@@ -298,22 +319,6 @@ export function evaluasiPosePadaWaktu(poseId, aksiId = 'idle', waktu = 0, kecepa
     dasar.bahuKiri += napas * 2.8;
     dasar.bahuKanan -= napas * 2.8;
     dasar.badanRot += Math.sin(w * 1.2) * 2.2;
-  }
-
-  if (!opsi._skipTween && opsi.tween?.aktif && opsi.tween.faktor < 1) {
-    const dari = evaluasiPosePadaWaktu(
-      opsi.tween.prevPose || poseId,
-      opsi.tween.prevAksi || 'idle',
-      opsi.tween.prevWaktu ?? waktu,
-      opsi.tween.prevKecepatan || 1,
-      { kurangiGerak: opsi.kurangiGerak, _skipTween: true }
-    );
-    const f = Math.max(0, Math.min(1, Number(opsi.tween.faktor)));
-    for (const k of Object.keys(dasar)) {
-      const a = Number(dari[k] ?? dasar[k] ?? 0);
-      const b = Number(dasar[k] ?? 0);
-      dasar[k] = a + (b - a) * f;
-    }
   }
 
   return dasar;

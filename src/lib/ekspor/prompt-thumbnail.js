@@ -235,3 +235,219 @@ export function buatSaranUnggah(proyek) {
     ]
   };
 }
+
+// --- Generator Prompt Visual 8 Style (Durasi 15 Detik) ---
+export const KATALOG_8_STYLE_PROMPT = [
+  {
+    id: 'style-01',
+    kode: 'STYLE 01',
+    nama: 'Flat-Vector Science',
+    palet: 'ungu tua #2B1B4A (latar), teal #2FB8A6 (globe), kuning #FFD23F (judul), merah #E5484D (aksen)',
+    tipografi: 'sans tebal, judul kuning di atas, caption putih kecil di bawah',
+    struktur: 'judul tanggal -> ilustrasi tengah -> caption',
+    negatif: 'gradien 3D, bayangan realistis, teks kecil',
+    buatTeksMuncul: (topikBersih) => ({
+      judulAtas: `Fakta: ${topikBersih}`.slice(0, 34),
+      captionBawah: `Mengenal ${topikBersih} dalam 15 detik.`
+    }),
+    buatTimestamp: (topikBersih) => [
+      `0-3 dtk: judul tanggal dan tajuk "${topikBersih}" meluncur dari atas, bintang berkelip di latar ungu tua #2B1B4A`,
+      `3-9 dtk: globe flat #2FB8A6 berputar pelan di tengah frame, ikon bendera dan emoji terkait ${topikBersih} melayang naik-turun (bob 2px)`,
+      `9-13 dtk: garis panah merah #E5484D tergambar dari satu titik ke titik lain di globe menjelaskan alur ${topikBersih}`,
+      `13-15 dtk: caption putih kecil di bawah muncul dengan fade, globe berhenti`
+    ]
+  },
+  {
+    id: 'style-02',
+    kode: 'STYLE 02',
+    nama: 'Manim-Style Math',
+    palet: 'hitam #0D0D0D (latar), putih #F2F2F2 (sumbu dan teks), hijau #4CAF50 (kurva), kuning #FFEB3B (tanda tanya)',
+    tipografi: 'serif untuk rumus, sans kecil untuk caption',
+    struktur: 'rumus -> grafik -> caption',
+    negatif: 'warna terang selain aksen, animasi cepat, 3D',
+    buatTeksMuncul: (topikBersih) => ({
+      rumusAtas: `Pola ${topikBersih} = ?`.slice(0, 32),
+      captionBawah: `Visualisasi sederhana ${topikBersih}.`
+    }),
+    buatTimestamp: (topikBersih) => [
+      `0-2 dtk: teks serif "Luas / Pola ${topikBersih} = ?" mengetik huruf demi huruf di latar hitam #0D0D0D`,
+      `2-5 dtk: sumbu x dan y putih #F2F2F2 tergambar dari kiri-bawah ke kanan-atas, label angka muncul rapi`,
+      `5-11 dtk: kurva hijau #4CAF50 untuk konsep ${topikBersih} tergambar bertahap dari titik nol, area di bawahnya terisi perlahan`,
+      `11-15 dtk: tanda tanya kuning #FFEB3B berkedip di area kurva, caption sans kecil fade in di bawah`
+    ]
+  },
+  {
+    id: 'style-03',
+    kode: 'STYLE 03',
+    nama: 'Blueprint Technical Drawing',
+    palet: 'biru blueprint #1E3A5F (latar), garis putih #E8F0FF, aksen oranye #FF9F1C (callout)',
+    tipografi: 'label teknis sans kecil, caption tulisan tangan di kotak',
+    struktur: 'label nomor bagian -> gambar utama -> kotak catatan',
+    negatif: 'warna hangat di latar, gambar realistis, garis melengkung bebas',
+    buatTeksMuncul: (topikBersih) => ({
+      labelAtas: `BAGIAN 01-03: ${topikBersih}`.slice(0, 34),
+      catatanBawah: `Cara kerja ${topikBersih} secara ringkas.`
+    }),
+    buatTimestamp: (topikBersih) => [
+      `0-3 dtk: grid latar blueprint #1E3A5F muncul, lalu garis outline skema ${topikBersih} tergambar putih #E8F0FF dari kiri ke kanan`,
+      `3-8 dtk: bagian dalam (piston, silinder, komponen utama ${topikBersih}) tergambar presisi satu per satu`,
+      `8-12 dtk: callout oranye #FF9F1C dan label bagian teknis muncul dengan garis penunjuk tegas`,
+      `12-15 dtk: kotak catatan di bawah muncul, tulisan tangan caption tentang ${topikBersih} tergambar huruf demi huruf`
+    ]
+  },
+  {
+    id: 'style-04',
+    kode: 'STYLE 04',
+    nama: 'Whiteboard Sketch',
+    palet: 'krem #F7F3E8 (latar), hitam spidol #222222, merah #D62828 (tanda tanya dan kata kunci)',
+    tipografi: 'tulisan tangan spidol, ukuran besar untuk judul',
+    struktur: 'pertanyaan atas -> sketsa tengah -> kata kunci bawah',
+    negatif: 'gradien, font cetak, bayangan',
+    buatTeksMuncul: (topikBersih) => ({
+      pertanyaanAtas: `Kenapa ${topikBersih}?`.slice(0, 32),
+      kataKunciBawah: `${topikBersih}`.slice(0, 26)
+    }),
+    buatTimestamp: (topikBersih) => [
+      `0-3 dtk: judul pertanyaan tulisan tangan spidol hitam #222222 tergambar dengan goresan spidol di papan krem #F7F3E8`,
+      `3-8 dtk: sketsa amplop, ikon, dan gelembung gambar tentang ${topikBersih} muncul goresan demi goresan`,
+      `8-12 dtk: tanda tanya merah #D62828 ditulis cepat, lalu label kata kunci ${topikBersih} muncul di sketsa`,
+      `12-15 dtk: highlight kuning tipis menyapu kata kunci bawah, tangan spidol kecil menghapus sudut`
+    ]
+  },
+  {
+    id: 'style-05',
+    kode: 'STYLE 05',
+    nama: 'Chalkboard Classroom',
+    palet: 'hijau tua #2F4F3A (papan), putih kapur #EDEDE3, kuning kapur #F4D35E (highlight)',
+    tipografi: 'tulisan kapur tidak rata, huruf sedikit bergetar',
+    struktur: 'judul kapur atas -> balon dialog -> ilustrasi -> sorotan',
+    negatif: 'latar putih bersih, font digital, glow neon',
+    buatTeksMuncul: (topikBersih) => ({
+      judulKapur: `Belajar: ${topikBersih}`.slice(0, 32),
+      dialogSingkat: `Poin inti ${topikBersih}!`
+    }),
+    buatTimestamp: (topikBersih) => [
+      `0-4 dtk: judul kapur putih #EDEDE3 ditulis dari kiri di papan hijau tua #2F4F3A dengan efek visual debu kapur halus`,
+      `4-9 dtk: dua balon dialog kapur tergambar, teks singkat tentang ${topikBersih} muncul di dalamnya`,
+      `9-13 dtk: ilustrasi kapur sederhana menjelaskan ${topikBersih} muncul, debu kapur mengambang lalu pudar`,
+      `13-15 dtk: kata penting disorot kuning kapur #F4D35E, papan tulis sedikit geser (parallax halus)`
+    ]
+  },
+  {
+    id: 'style-06',
+    kode: 'STYLE 06',
+    nama: 'Bioluminescent Micro World',
+    palet: 'magenta gelap #C2185B (latar), ungu #5E35B1, cyan neon #00E5FF (cahaya utama), kuning neon #FFEA00 (teks sorotan)',
+    tipografi: 'sans tebal besar, kata kunci kuning di kotak gelap transparan',
+    struktur: 'teks hook atas -> objek mengambang penuh frame -> sorotan kata kunci',
+    negatif: 'latar putih, objek realistis tajam, gerakan cepat',
+    buatTeksMuncul: (topikBersih) => ({
+      hookAtas: `Rahasia ${topikBersih}`.slice(0, 30),
+      kataSorot: `${topikBersih}`.slice(0, 24)
+    }),
+    buatTimestamp: (topikBersih) => [
+      `0-3 dtk: teks hook di kotak gelap transparan muncul dari blur ke fokus di atas latar magenta #C2185B & ungu #5E35B1`,
+      `3-9 dtk: bulatan cahaya cyan neon #00E5FF berbagai ukuran melayang naik dengan gerak sinus memenuhi frame mengilustrasikan ${topikBersih}`,
+      `9-12 dtk: cahaya bulatan berdenyut pelan (scale 0.95-1.05) dengan pendar lembut`,
+      `12-15 dtk: kata sorotan "${topikBersih}" menyala kuning neon #FFEA00, bulatan lain meredup pelan`
+    ]
+  },
+  {
+    id: 'style-07',
+    kode: 'STYLE 07',
+    nama: 'Paper Cut-Out Layers',
+    palet: 'hijau sage #9DB48F (pohon), coklat muda #C9A66B (tanah), krem #F3E9D2 (langit), kuning #FFD60A (highlight), hijau tua #3E6B48',
+    tipografi: 'sans tebal bulat di pita kertas krem dengan sorot kuning',
+    struktur: 'pita judul atas -> diorama lapis kertas -> pita kesimpulan',
+    negatif: 'gradien halus, 3D realistis, tepi tajam tanpa bayangan kertas',
+    buatTeksMuncul: (topikBersih) => ({
+      pitaJudul: `${topikBersih}`.slice(0, 30),
+      pitaKesimpulan: `Inti: ${topikBersih} itu mudah!`
+    }),
+    buatTimestamp: (topikBersih) => [
+      `0-3 dtk: pita judul kertas krem #F3E9D2 bertuliskan "${topikBersih}" meluncur masuk dari kiri dengan easing melambat`,
+      `3-8 dtk: lapisan kertas bukit coklat muda #C9A66B dan pohon hijau sage #9DB48F & #3E6B48 bergerak dengan kecepatan berbeda (parallax)`,
+      `8-12 dtk: awan kertas bergeser pelan, sinar matahari kuning #FFD60A berkedip lembut di diorama`,
+      `12-15 dtk: pita kesimpulan turun dari atas lalu menetap di bawah, semua lapisan kertas tenang`
+    ]
+  },
+  {
+    id: 'style-08',
+    kode: 'STYLE 08',
+    nama: 'Notebook Doodle',
+    palet: 'putih kertas #FAFAF5, garis buku biru #5B8DEF, margin merah #E63946, stabilo kuning #FFF176',
+    tipografi: 'tulisan tangan seperti pulpen di buku tulis',
+    struktur: 'pertanyaan atas -> coretan karakter tengah -> kata kunci bawah',
+    negatif: 'font cetak, latar gelap, gradien',
+    buatTeksMuncul: (topikBersih) => ({
+      pertanyaanAtas: `Gimana soal ${topikBersih}?`.slice(0, 32),
+      kataStabilo: `${topikBersih}`.slice(0, 24)
+    }),
+    buatTimestamp: (topikBersih) => [
+      `0-3 dtk: garis buku biru #5B8DEF dan margin merah #E63946 tergambar dari kiri di atas kertas putih #FAFAF5`,
+      `3-7 dtk: teks pertanyaan tulisan tangan tentang ${topikBersih} tergambar, tanda tanya biru membesar`,
+      `7-11 dtk: karakter coretan kepala bulat mata terpejam muncul di tengah halaman, bergoyang halus`,
+      `11-15 dtk: huruf "z" bertingkat naik dari kepala karakter, kata kunci "${topikBersih}" disorot stabilo kuning #FFF176 di bawah`
+    ]
+  }
+];
+
+export function buatPrompt8Style(topik = '[isi]', opsi = {}) {
+  const topikBersih = String(topik || '').trim() || '[isi]';
+  const filterIds = Array.isArray(opsi.styleIds) && opsi.styleIds.length > 0 ? new Set(opsi.styleIds) : null;
+  const rasio = opsi.rasio || '9:16';
+
+  const items = KATALOG_8_STYLE_PROMPT.filter((s) => !filterIds || filterIds.has(s.id)).map((s) => {
+    const teks = s.buatTeksMuncul(topikBersih);
+    const teksDaftar = Object.values(teks).join(' | ');
+    const adegan = s.buatTimestamp(topikBersih);
+
+    const gayaDanPalet = `${s.kode}: ${s.nama} — Rasio ${rasio}, Durasi 15 detik. Palet: ${s.palet}. Tipografi: ${s.tipografi}. Struktur: ${s.struktur}.`;
+    const teksMuncul = `${teksDaftar} (singkat, bahasa Indonesia)`;
+    const animasiPerAdegan = adegan.join('\n');
+    const negatifPrompt = s.negatif;
+
+    const promptLengkap = [
+      `### ${s.kode}: ${s.nama} (15 Detik)`,
+      `1. Gaya dan Palet: ${gayaDanPalet}`,
+      `2. Teks yang Muncul: ${teksMuncul}`,
+      `3. Animasi per Adegan dengan Timestamp:\n${adegan.map((a) => `- ${a}`).join('\n')}`,
+      `4. Negatif Prompt: ${negatifPrompt}`
+    ].join('\n');
+
+    return {
+      id: s.id,
+      kode: s.kode,
+      nama: s.nama,
+      topik: topikBersih,
+      durasi: 15,
+      gayaDanPalet,
+      teksMuncul,
+      teksDetail: teks,
+      animasiPerAdegan,
+      daftarTimestamp: adegan,
+      negatifPrompt,
+      promptLengkap
+    };
+  });
+
+  return {
+    topik: topikBersih,
+    durasi: 15,
+    rasio,
+    jumlahStyle: items.length,
+    styles: items
+  };
+}
+
+export function eksporPrompt8StyleKeFormat(hasil8Style, format = 'txt') {
+  if (!hasil8Style || !Array.isArray(hasil8Style.styles)) return '';
+  if (format === 'json') return JSON.stringify(hasil8Style, null, 2);
+  const md = format === 'md';
+  const header = md
+    ? `# Prompt Visual 8 Style (15 Detik) — Topik: ${hasil8Style.topik}\n`
+    : `PROMPT VISUAL 8 STYLE (15 DETIK) — TOPIK: ${hasil8Style.topik}\n`;
+  const isi = hasil8Style.styles.map((s) => s.promptLengkap).join('\n\n');
+  return `${header}\n${isi}\n`;
+}
+

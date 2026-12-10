@@ -1,0 +1,1029 @@
+// Logika Generik Alur Satu Klik & Penyesuaian Durasi 100% Lokal di Browser
+// Data template disimpan terpisah di ../data/template-satu-klik.js agar menambah template cukup menambah satu objek data.
+import { TEMPLATE_PRESET_SATU_KLIK } from '../data/template-satu-klik.js';
+import { normalisasiKarakterModular } from './tokoh/preset-karakter.js';
+import { ambilGaya } from './gaya.js';
+import { normalisasiLatarMenurutPreset, ambilPetaSlotUntukLatar } from './latar/preset-adegan.js';
+import { migrasiProyek, buatId } from './proyek.js';
+import { estimasiDurasiNarasi, ambilPresetSuara } from './suara/pustaka.js';
+import { ambilTrackMusik } from './musik/pustaka.js';
+
+export { TEMPLATE_PRESET_SATU_KLIK };
+
+export const EKSPRESI_DASAR_SATU_KLIK = ['netral', 'senang', 'sedih', 'kaget'];
+
+export const FILTER_DURASI_SATU_KLIK = [
+  { id: 'semua', label: 'Semua' },
+  { id: 'pendek', label: 'Pendek (sampai 1 menit)' },
+  { id: 'sedang', label: 'Sedang (1,5 sampai 2,5 menit)' },
+  { id: 'panjang', label: 'Panjang (3 menit ke atas)' }
+];
+
+export function formatDurasiLabel(durasiDetik) {
+  const d = Number(durasiDetik || 0);
+  if (d < 60) return `${d} detik`;
+  const menit = d / 60;
+  const teks = Number.isInteger(menit)
+    ? String(menit)
+    : menit.toFixed(1).replace('.', ',').replace(/,0$/, '');
+  return `${teks} menit`;
+}
+
+export function deskripsiSatuKalimat(tpl) {
+  const raw = String(tpl?.premis || '').trim();
+  if (!raw) return '';
+  const kalimatPertama = raw.split(/(?<=[.!?])\s+/)[0] || raw;
+  return /[.!?]$/.test(kalimatPertama) ? kalimatPertama : `${kalimatPertama}.`;
+}
+
+export function filterTemplateSatuKlik(daftar = TEMPLATE_PRESET_SATU_KLIK, kategori = 'semua') {
+  const list = Array.isArray(daftar) ? daftar : [];
+  if (kategori === 'pendek') return list.filter((t) => Number(t.durasiDetik) <= 60);
+  if (kategori === 'sedang') return list.filter((t) => Number(t.durasiDetik) >= 90 && Number(t.durasiDetik) <= 150);
+  if (kategori === 'panjang') return list.filter((t) => Number(t.durasiDetik) >= 180);
+  return list;
+}
+
+export function ambilTemplateSatuKlik(id) {
+  return TEMPLATE_PRESET_SATU_KLIK.find((t) => t.id === id) || TEMPLATE_PRESET_SATU_KLIK[0];
+}
+
+// Memecah deskripsi tokoh berbasis koma di luar tanda kurung
+export function parseDaftarTokohTeks(tokohTeks = '') {
+  const teks = String(tokohTeks || '').trim().replace(/\.$/, '');
+  if (!teks) return [];
+
+  const bagian = [];
+  let buf = '';
+  let kedalamanKurung = 0;
+  for (const ch of teks) {
+    if (ch === '(') kedalamanKurung++;
+    else if (ch === ')' && kedalamanKurung > 0) kedalamanKurung--;
+    if (ch === ',' && kedalamanKurung === 0) {
+      if (buf.trim()) bagian.push(buf.trim());
+      buf = '';
+    } else {
+      buf += ch;
+    }
+  }
+  if (buf.trim()) bagian.push(buf.trim());
+
+  return bagian.map((entri, idx) => {
+    const cocokKurung = entri.match(/^([^(]+)\(([^)]+)\)(.*)$/);
+    const kepala = (cocokKurung ? cocokKurung[1] : entri).trim();
+    const isiKurung = (cocokKurung ? cocokKurung[2] : '').trim();
+    const sisa = (cocokKurung ? cocokKurung[3] : '').trim();
+
+    let nama = '';
+    const cocokBernama = kepala.match(/bernama\s+([A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*)/i);
+    if (cocokBernama) {
+      nama = cocokBernama[1].trim();
+    } else {
+      const cocokCucu = kepala.match(/cucunya\s+([A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*)/i);
+      if (cocokCucu) {
+        nama = cocokCucu[1].trim();
+      } else {
+        const kataKapital = kepala.match(/^(?:(?:Bu|Pak|Pakde|Bude|Mas|Mbak|Bang)\s+)?[A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*/);
+        if (kataKapital) {
+          nama = kataKapital[0].trim();
+        } else {
+          const duaKata = kepala.split(/\s+/).slice(0, 2).join(' ');
+          nama = duaKata ? duaKata[0].toUpperCase() + duaKata.slice(1) : `Tokoh ${idx + 1}`;
+        }
+      }
+    }
+
+    const deskripsi = [isiKurung, sisa].filter(Boolean).join(', ') || kepala;
+    return {
+      nama,
+      deskripsi,
+      teksPenuh: entri
+    };
+  });
+}
+
+const KAMUS_WARNA_INDONESIA = [
+  ['kuning aspal', '#F59E0B'],
+  ['kuning lampu minyak', '#F6C85F'],
+  ['kuning emas', '#FACC15'],
+  ['kuning', '#F6C85F'],
+  ['merah lampu', '#E5484D'],
+  ['merah', '#E4572E'],
+  ['hijau neon', '#22C55E'],
+  ['hijau muda', '#86EFAC'],
+  ['hijau', '#2A9D8F'],
+  ['abu kota', '#64748B'],
+  ['abu-abu', '#64748B'],
+  ['biru malam', '#1E293B'],
+  ['biru langit pagi', '#7DD3FC'],
+  ['biru langit', '#7DD3FC'],
+  ['biru', '#235699'],
+  ['putih kertas', '#FFFDF7'],
+  ['putih', '#F8FAFC'],
+  ['ungu lembut', '#A855F7'],
+  ['ungu', '#7C3AED'],
+  ['cokelat tanah', '#92400E'],
+  ['cokelat', '#8C4A27'],
+  ['oranye', '#EA580C'],
+  ['jingga', '#F97316'],
+  ['hitam', '#1E293B'],
+  ['emas', '#F6C85F']
+];
+
+function cariHexDariFrasaWarna(frasa = '') {
+  const low = String(frasa || '').toLowerCase();
+  for (const [kunci, hex] of KAMUS_WARNA_INDONESIA) {
+    if (low.includes(kunci)) return hex;
+  }
+  return '#1F7A8C';
+}
+
+export function parsePaletWarna(paletTeks = '') {
+  const segmen = String(paletTeks || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  let progresAwal = null;
+  let progresAkhir = null;
+  const daftarWarna = [];
+
+  for (const seg of segmen) {
+    const cocokTransisi = seg.match(/(.+?)\s+berubah\s+ke\s+(.+)/i);
+    if (cocokTransisi) {
+      const wAwal = cariHexDariFrasaWarna(cocokTransisi[1]);
+      const wAkhir = cariHexDariFrasaWarna(cocokTransisi[2]);
+      progresAwal = wAwal;
+      progresAkhir = wAkhir;
+      daftarWarna.push({ nama: cocokTransisi[1].trim(), hex: wAwal });
+      daftarWarna.push({ nama: cocokTransisi[2].trim(), hex: wAkhir });
+    } else {
+      daftarWarna.push({ nama: seg, hex: cariHexDariFrasaWarna(seg) });
+    }
+  }
+
+  if (daftarWarna.length === 0) {
+    daftarWarna.push(
+      { nama: 'krem hangat', hex: '#FBF6EC' },
+      { nama: 'terakota', hex: '#E4572E' },
+      { nama: 'tosca', hex: '#1F7A8C' },
+      { nama: 'kuning cerah', hex: '#F6C85F' }
+    );
+  }
+
+  const gelap = daftarWarna.find((w) => /malam|abu|gelap|hitam|cokelat/.test(w.nama.toLowerCase()));
+  const terang = daftarWarna.find((w) => /putih|langit|muda|krem/.test(w.nama.toLowerCase()));
+  const aksenList = daftarWarna.filter((w) => w !== gelap && w !== terang);
+
+  return {
+    daftarWarna,
+    progresAwal,
+    progresAkhir,
+    latar: gelap?.hex || terang?.hex || daftarWarna[0].hex,
+    permukaan: terang?.hex || '#FFFDF7',
+    utama: aksenList[0]?.hex || daftarWarna[0].hex,
+    sekunder: aksenList[1]?.hex || daftarWarna[Math.min(1, daftarWarna.length - 1)].hex,
+    sorot: aksenList[2]?.hex || daftarWarna[Math.min(2, daftarWarna.length - 1)].hex,
+    garis: '#231F1C'
+  };
+}
+
+// Ringkas narasi otomatis agar nyaman di laju ~2,5 kata per detik tanpa mempercepat suara
+export function ringkasNarasiOtomatis(teks, maksDetikBicara) {
+  const kata = String(teks || '').trim().split(/\s+/).filter(Boolean);
+  const maksKata = Math.max(4, Math.floor(Number(maksDetikBicara || 4) * 2.5));
+  if (kata.length <= maksKata) return kata.join(' ');
+
+  // Coba potong di batas kalimat terdekat yang masih muat
+  const kalimatList = String(teks || '').trim().split(/(?<=[.!?])\s+/);
+  const terpilih = [];
+  let jml = 0;
+  for (const k of kalimatList) {
+    const pj = k.split(/\s+/).filter(Boolean).length;
+    if (jml + pj <= maksKata) {
+      terpilih.push(k);
+      jml += pj;
+    } else {
+      break;
+    }
+  }
+  if (terpilih.length > 0 && jml >= Math.min(4, maksKata)) {
+    return terpilih.join(' ');
+  }
+
+  const potong = kata.slice(0, maksKata).join(' ').replace(/[,;:\-]+$/, '');
+  return /[.!?]$/.test(potong) ? potong : `${potong}.`;
+}
+
+function distribusikanDurasiAdegan(totalDetik, jumlahAdegan) {
+  const dasar = Math.floor(totalDetik / jumlahAdegan);
+  let sisa = totalDetik - dasar * jumlahAdegan;
+  const hasil = [];
+  for (let i = 0; i < jumlahAdegan; i++) {
+    const tambah = sisa > 0 ? 1 : 0;
+    if (sisa > 0) sisa--;
+    hasil.push(dasar + tambah);
+  }
+  return hasil;
+}
+
+export function hitungJumlahAdeganDariTemplate(tpl) {
+  if (Array.isArray(tpl?.rincianAdegan) && tpl.rincianAdegan.length > 0) {
+    return tpl.rincianAdegan.length;
+  }
+  const cocok = String(tpl?.strukturAdegan || '').match(/(\d+)\s*adegan/i);
+  if (cocok) return Math.max(3, Number(cocok[1]));
+  const dur = Math.max(30, Number(tpl?.durasiDetik || 60));
+  return Math.max(3, Math.round(dur / 12));
+}
+
+function tentukanEkspresiAdegan(teksGabung = '') {
+  const low = teksGabung.toLowerCase();
+  if (/panik|kaget|jatuh|kejut|tiba-tiba|hilang|terkejut|ajaib/.test(low)) return 'kaget';
+  if (/sedih|rindu|menangis|haru|emosional|sunyi|sepi|takut/.test(low)) return 'sedih';
+  if (/tawa|tertawa|senyum|lega|geli|bahagia|hangat|gotong royong|ceria|menang|rayakan/.test(low)) return 'senang';
+  return 'netral';
+}
+
+function tentukanPoseDanAksi(teksGabung = '', ekspresi = 'netral', adaDialog = false, variasiSeed = 0) {
+  const low = teksGabung.toLowerCase();
+  if (adaDialog) return { pose: 'bicara', aksi: variasiSeed % 2 === 1 ? 'melambai' : 'bicara' };
+  if (/berjalan|melaju|mengalir|mencari|masuk|berlari|pulang|membajak/.test(low)) {
+    return { pose: 'jalan', aksi: 'jalan' };
+  }
+  if (/lompat|jatuh|balapan|kaget|panik/.test(low)) {
+    return { pose: 'loncat', aksi: 'loncat' };
+  }
+  if (ekspresi === 'senang') {
+    return { pose: variasiSeed % 2 === 1 ? 'jempol' : 'melambai', aksi: 'mengangguk' };
+  }
+  if (ekspresi === 'sedih') {
+    return { pose: 'berpikir', aksi: 'idle' };
+  }
+  if (ekspresi === 'kaget') {
+    return { pose: 'kaget', aksi: 'kaget' };
+  }
+  return { pose: 'berdiri', aksi: 'idle' };
+}
+
+function pilihLatarDariVisual(deskripsiVisual = '', palet = {}, idx = 0, total = 1) {
+  const low = deskripsiVisual.toLowerCase();
+  const rasio = total > 1 ? idx / (total - 1) : 0;
+
+  let preset = 'taman-kota';
+  let varianWaktu = 'siang';
+
+  if (/perempatan|lampu merah|lampu berubah|kota|gang|mobil|motor/.test(low)) {
+    preset = /gang|malam|gelap/.test(low) ? 'kota-malam' : 'kota-malam';
+    varianWaktu = /malam|gelap|lampu hangat/.test(low) ? 'malam' : idx === total - 1 ? 'pagi' : 'sore';
+  } else if (/perpustakaan|rak buku|lemari|rumah|kotak jahit|kamar|jendela/.test(low)) {
+    preset = 'kamar-belajar-malam';
+    varianWaktu = /pagi|cerah/.test(low) ? 'pagi' : 'malam';
+  } else if (/meja makan|nasi|dapur|warung|kafe/.test(low)) {
+    preset = 'kafe-santai';
+    varianWaktu = /pagi|hangat/.test(low) ? 'pagi' : 'sore';
+  } else if (/sawah|pematang|padi|kerbau|pipit|kampung|fajar|hujan/.test(low)) {
+    preset = /hujan/.test(low) ? 'halaman-setelah-hujan' : 'taman-kota';
+    varianWaktu = /fajar|pagi/.test(low) ? 'pagi' : /senja|sore/.test(low) ? 'sore' : /malam/.test(low) ? 'malam' : 'siang';
+  }
+
+  let warnaDinding = palet.latar;
+  if (palet.progresAwal && palet.progresAkhir) {
+    warnaDinding = rasio < 0.45 ? palet.progresAwal : palet.progresAkhir;
+  } else if (/lampu berubah hijau|hijau/.test(low) && palet.daftarWarna?.some((w) => /hijau/.test(w.nama.toLowerCase()))) {
+    const hijau = palet.daftarWarna.find((w) => /hijau/.test(w.nama.toLowerCase()));
+    warnaDinding = hijau?.hex || warnaDinding;
+  }
+
+  return {
+    preset,
+    varianWaktu,
+    warnaUtama: warnaDinding,
+    warnaDinding,
+    warnaAksen: palet.sorot || '#F6C85F'
+  };
+}
+
+function adalahArahanNarasi(teks = '') {
+  const t = String(teks || '').trim();
+  const kata = t.split(/\s+/).filter(Boolean);
+  if (kata.length <= 14) return true;
+  return /^(pengantar|penjelasan|pembukaan|penutup|pesan|narasi|dialog|humor|suasana|jawaban|penelusuran)\b/i.test(t);
+}
+
+function bersihkanFrasaArahanPenutup(petunjuk = '') {
+  return String(petunjuk || '')
+    .replace(/^(?:penutup satu kalimat tentang|pesan penutup tentang|jawaban penutup tentang|penutup hangat di bawah|penutup hangat tentang|penutup)\s+/i, '')
+    .trim();
+}
+
+function buatKalimatNarasiDariRincian({ tpl, rincian, idx, total, daftarTokoh, variasiSeed = 0, maksDetikBicara = 8 }) {
+  const visual = String(rincian?.deskripsiVisual || '').trim().replace(/\.$/, '');
+  const petunjuk = String(rincian?.narasi || '').trim().replace(/\.$/, '');
+  const adeganAkhir = idx === total - 1;
+  const adeganAwal = idx === 0;
+  const namaUtama = daftarTokoh[0]?.nama || 'Tokoh utama';
+  const namaKedua = daftarTokoh[1]?.nama || daftarTokoh[0]?.nama || 'Sahabat';
+
+  const pembukaVariasi = [
+    '',
+    'Mari kita simak. ',
+    'Cerita berlanjut. '
+  ][variasiSeed % 3];
+
+  const ajakanVariasi = [
+    'Simpan cerita ini dan bagikan ke orang terdekatmu.',
+    'Tulis pendapatmu di kolom komentar dan simpan video ini.',
+    'Bagikan kisah hangat ini supaya makin banyak yang tersenyum.'
+  ][variasiSeed % 3];
+
+  const maksKataTotal = Math.max(4, Math.floor(Number(maksDetikBicara || 4) * 2.5));
+
+  // Jika template sudah menyediakan teks narasi panjang siap ucap, pakai langsung
+  if (!adalahArahanNarasi(petunjuk)) {
+    if (adeganAkhir && !/simpan|bagikan|komentar|coba|tulis/i.test(petunjuk)) {
+      const ajakanKata = ajakanVariasi.split(/\s+/).filter(Boolean).length;
+      const bodyDetik = Math.max(2, (maksKataTotal - ajakanKata) / 2.5);
+      const bodyRingkas = ringkasNarasiOtomatis(petunjuk, bodyDetik);
+      return `${bodyRingkas} ${ajakanVariasi}`.replace(/\.\.+/g, '.').trim();
+    }
+    return petunjuk.endsWith('.') ? petunjuk : `${petunjuk}.`;
+  }
+
+  const butuhDialog = /dialog/i.test(petunjuk) || (idx % 3 === 2 && /dialog/i.test(tpl.gayaNarasi || '') && daftarTokoh.length >= 2);
+  let narasi = '';
+
+  if (adeganAwal) {
+    narasi = `${pembukaVariasi}${visual}. ${petunjuk}.`;
+  } else if (adeganAkhir) {
+    const intiPenutup = bersihkanFrasaArahanPenutup(petunjuk);
+    const bodyMentah = intiPenutup ? `${visual}. ${intiPenutup}.` : `${visual}.`;
+    const ajakanKata = ajakanVariasi.split(/\s+/).filter(Boolean).length;
+    const jatahKataBody = Math.max(4, maksKataTotal - ajakanKata);
+    const bodyRingkas = ringkasNarasiOtomatis(bodyMentah, jatahKataBody / 2.5);
+    narasi = `${bodyRingkas} ${ajakanVariasi}`;
+  } else if (butuhDialog) {
+    narasi = `${visual}. ${namaUtama} dan ${namaKedua} bertukar suara dalam momen penuh makna.`;
+  } else {
+    narasi = `${visual}. ${petunjuk}.`;
+  }
+
+  const dialog = butuhDialog
+    ? [
+        `${namaUtama}: ${visual.split(',')[0].slice(0, 48)}.`,
+        `${namaKedua}: ${petunjuk.slice(0, 48)}.`
+      ]
+    : [];
+
+  return { narasi: narasi.replace(/\.\.+/g, '.').trim(), dialog };
+}
+
+// TAHAP 1: Susun naskah lengkap dari premis & rincianAdegan template
+export function bangunNaskahTemplate(tpl, opsi = {}) {
+  if (!tpl || !tpl.judul) {
+    throw new Error('Data template tidak lengkap untuk menyusun naskah.');
+  }
+
+  const variasiSeed = Number(opsi.variasiSeed || 0);
+  const targetDurasi = Math.max(10, Number(tpl.durasiDetik || 60));
+  const palet = parsePaletWarna(tpl.paletWarna);
+  const daftarTokoh = parseDaftarTokohTeks(tpl.tokoh);
+
+  let rincianSumber = Array.isArray(tpl.rincianAdegan) && tpl.rincianAdegan.length > 0
+    ? [...tpl.rincianAdegan].sort((a, b) => Number(a.nomor || 0) - Number(b.nomor || 0))
+    : null;
+
+  if (!rincianSumber) {
+    const jml = hitungJumlahAdeganDariTemplate(tpl);
+    const durs = distribusikanDurasiAdegan(targetDurasi, jml);
+    rincianSumber = durs.map((d, idx) => ({
+      nomor: idx + 1,
+      durasiDetik: d,
+      deskripsiVisual: idx === 0 ? tpl.premis : `Lanjutan visual adegan ${idx + 1} untuk ${tpl.judul}.`,
+      narasi: idx === jml - 1 ? `Penutup cerita ${tpl.judul}. Simpan dan bagikan video ini.` : `Narasi adegan ${idx + 1}.`
+    }));
+  }
+
+  const jumlahAdegan = rincianSumber.length;
+  const perluTigaBabak = targetDurasi >= 180;
+
+  const scenesMeta = rincianSumber.map((rincian, idx) => {
+    const dur = Math.max(2, Number(rincian.durasiDetik || 8));
+    const babak = !perluTigaBabak
+      ? null
+      : idx < Math.ceil(jumlahAdegan * 0.3)
+        ? 'Pembuka'
+        : idx < Math.ceil(jumlahAdegan * 0.72)
+          ? 'Konflik'
+          : 'Penutup';
+
+    // Jeda pergantian adegan penting 0,5 - 1,0 detik (lebih panjang di batas babak, pembuka, penutup, atau momen emosional/kejutan)
+    const pergantianPenting =
+      idx === 0 ||
+      idx === jumlahAdegan - 1 ||
+      (perluTigaBabak && (idx === Math.ceil(jumlahAdegan * 0.3) || idx === Math.ceil(jumlahAdegan * 0.72))) ||
+      /hijau|twist|ajaib|kembali|panen|emosional|purnama/i.test(`${rincian.deskripsiVisual} ${rincian.narasi}`);
+    const jedaTransisi = pergantianPenting ? 0.85 : 0.6; // berada pada rentang 0,5 - 1,0 detik
+
+    const maksDetikBicara = Math.max(2, dur - jedaTransisi);
+    const teksCalon = buatKalimatNarasiDariRincian({
+      tpl,
+      rincian,
+      idx,
+      total: jumlahAdegan,
+      daftarTokoh,
+      variasiSeed,
+      maksDetikBicara
+    });
+    const narasiMentah = typeof teksCalon === 'string' ? teksCalon : teksCalon.narasi;
+    const dialog = typeof teksCalon === 'string' ? [] : teksCalon.dialog;
+
+    const narasi = ringkasNarasiOtomatis(narasiMentah, maksDetikBicara);
+    const estimasiBicara = estimasiDurasiNarasi(narasi, 1.0);
+    const ekspresi = tentukanEkspresiAdegan(`${rincian.deskripsiVisual} ${rincian.narasi}`);
+    const { pose, aksi } = tentukanPoseDanAksi(`${rincian.deskripsiVisual} ${rincian.narasi}`, ekspresi, dialog.length > 0, variasiSeed + idx);
+    const latar = pilihLatarDariVisual(rincian.deskripsiVisual, palet, idx, jumlahAdegan);
+
+    const potongLabel = String(rincian.deskripsiVisual || `Adegan ${idx + 1}`)
+      .split(/[.,]/)[0]
+      .trim()
+      .slice(0, 34);
+
+    return {
+      urutan: Number(rincian.nomor || idx + 1),
+      babak,
+      judul: potongLabel,
+      durasi: dur,
+      jedaNapas: jedaTransisi,
+      narasi,
+      durasiNarasi: Math.min(maksDetikBicara, Math.max(1.8, estimasiBicara)),
+      deskripsiVisual: rincian.deskripsiVisual,
+      teksLayar: idx === 0 ? tpl.judul : potongLabel,
+      latar,
+      dialog,
+      pose: [pose, ekspresi, aksi]
+    };
+  });
+
+  const durasiAktual = scenesMeta.reduce((sum, s) => sum + Number(s.durasi || 0), 0);
+
+  return {
+    templateId: tpl.id,
+    variasiSeed,
+    jumlahAdegan,
+    totalDurasiTarget: targetDurasi,
+    durasiAktual,
+    selisihDurasi: durasiAktual - targetDurasi,
+    tigaBabak: perluTigaBabak,
+    palet,
+    scenesMeta
+  };
+}
+
+// TAHAP 2: Buat tokoh animasi SVG modular sesuai deskripsi tokoh dengan 4 ekspresi dasar (netral, senang, sedih, kaget)
+export function bangunTokohTemplate(tpl, opsi = {}) {
+  if (!tpl || !tpl.tokoh) {
+    throw new Error('Deskripsi tokoh template tidak tersedia.');
+  }
+
+  const variasiSeed = Number(opsi.variasiSeed || 0);
+  const daftar = parseDaftarTokohTeks(tpl.tokoh);
+  const palet = parsePaletWarna(tpl.paletWarna);
+
+  if (daftar.length === 0) {
+    throw new Error('Tidak dapat mengenali tokoh dari deskripsi template.');
+  }
+
+  const warnaCadangan = [palet.utama, palet.sekunder, palet.sorot, '#2A9D8F', '#E4572E', '#235699'];
+
+  return daftar.slice(0, 4).map((entri, idx) => {
+    const low = `${entri.nama} ${entri.deskripsi} ${entri.teksPenuh}`.toLowerCase();
+
+    let kepala = 'kep-bulat';
+    let telinga = 'tanpa-telinga';
+    let rambut = idx % 2 === 0 ? 'pendek' : 'poni';
+    let mata = 'oval';
+    let mulut = 'gaya-dasar';
+    let badan = 'bulat';
+    let baju = 'kaos-polos';
+    let aksesori = 'tanpa-aksesori';
+    let kulit = ['#F1C27D', '#C68B59', '#FAD7B8', '#D9A87E'][(idx + variasiSeed) % 4];
+    let warnaBaju = warnaCadangan[(idx + variasiSeed) % warnaCadangan.length];
+    let warnaRambut = '#2A2420';
+    let gayaIdle = ['napas-rapi', 'angguk-tenang', 'mantul-ceria', 'ayun-tenang'][(idx + variasiSeed) % 4];
+    let kategori = 'Dewasa';
+
+    // Deteksi jenis makhluk / bentuk tubuh
+    if (/kucing/.test(low)) {
+      kepala = 'kep-bulat';
+      telinga = 'kucing';
+      gayaIdle = 'goyang-ekor';
+      kategori = 'Hewan';
+      if (/kertas/.test(low)) kulit = '#FFFDF7';
+    } else if (/kerbau|banteng/.test(low)) {
+      kepala = 'kep-lebar';
+      telinga = 'tanduk-kecil';
+      badan = 'gempal';
+      kulit = '#64748B';
+      kategori = 'Hewan';
+    } else if (/burung|pipit|hantu/.test(low)) {
+      kepala = 'kep-burung';
+      badan = 'kecil-anak';
+      kulit = '#D97706';
+      kategori = 'Hewan';
+    } else if (/kelinci/.test(low)) {
+      kepala = 'kep-oval';
+      telinga = 'kelinci';
+      mulut = 'gigi-kelinci';
+      kategori = 'Hewan';
+    } else if (/robot/.test(low)) {
+      kepala = 'kep-kotak';
+      rambut = 'antena-robot';
+      badan = 'robot';
+      kulit = '#CBD5E1';
+      gayaIdle = 'kedip-led';
+      kategori = 'Robot';
+    } else if (/tinggi kurus/.test(low)) {
+      kepala = 'kep-oval';
+      badan = 'tinggi-kurus';
+    } else if (/anak|cucu|\d+\s*tahun/.test(low) && !/55 tahun|60/.test(low)) {
+      badan = 'kecil-anak';
+      mata = 'bulat';
+      mulut = 'bintik-pipi';
+      gayaIdle = 'mantul-ceria';
+      kategori = 'Anak';
+    }
+
+    // Rambut & penutup kepala
+    if (/kuncir dua|kuncir/.test(low)) rambut = 'kuncir';
+    else if (/caping/.test(low)) rambut = 'caping-petani';
+    else if (/bulan sabit|topi/.test(low)) rambut = 'topi-penyihir';
+    else if (/peci/.test(low)) rambut = 'peci-hitam';
+    else if (/ojek|kurir|helm/.test(low)) rambut = 'helm-ojol';
+    else if (/hijab|jilbab/.test(low)) rambut = 'berjilbab';
+    else if (/tua|55 tahun|bapak|pakde|nenek|kakek/.test(low)) {
+      warnaRambut = '#94A3B8';
+      mulut = 'kumis';
+    }
+
+    // Pakaian & warna baju eksplisit
+    if (/jaket hijau|ojek/.test(low)) {
+      baju = 'jaket-ojol';
+      warnaBaju = '#15803D';
+    } else if (/jubah biru malam|jubah/.test(low)) {
+      baju = 'jubah-penyihir';
+      warnaBaju = '#1E293B';
+    } else if (/petani|sawah/.test(low)) {
+      baju = 'baju-petani';
+      warnaBaju = '#92400E';
+    } else if (/skuter|ibu/.test(low)) {
+      baju = 'jaket';
+      warnaBaju = palet.sorot || '#F6C85F';
+    } else if (/apron|celemek/.test(low)) {
+      baju = 'apron';
+    }
+
+    // Aksesori
+    if (/senter|lampu|lentera/.test(low)) aksesori = 'lampion-cahaya';
+    else if (/tas|pesanan/.test(low)) aksesori = 'tas-ransel';
+    else if (/buku|lembaran/.test(low)) aksesori = 'buku-tebal';
+    else if (/petani|caping/.test(low)) aksesori = 'cangkul-kecil';
+
+    // Ekspresi awal dalam 4 ekspresi dasar (netral, senang, sedih, kaget)
+    let ekspresiDefault = 'netral';
+    if (/panik|kaget|hilang/.test(low)) ekspresiDefault = 'kaget';
+    else if (/senyum|ramah|geli|tenang/.test(low)) ekspresiDefault = 'senang';
+    else if (/sedih|rindu/.test(low)) ekspresiDefault = 'sedih';
+
+    const tokoh = normalisasiKarakterModular({
+      id: `tkh_${tpl.id}_${idx + 1}`,
+      nama: entri.nama,
+      peran: entri.deskripsi,
+      deskripsi: entri.teksPenuh,
+      kategori,
+      skala: badan === 'kecil-anak' ? 1.65 : 1.8,
+      gayaIdle,
+      ekspresiDefault,
+      bagian: {
+        kepala,
+        telinga,
+        rambut,
+        mata,
+        mulut,
+        badan,
+        baju,
+        aksesori
+      },
+      rakitan: {
+        rambut,
+        pakaian: baju,
+        aksesori
+      },
+      warna: {
+        kulit,
+        telingaDalam: '#FDA4AF',
+        rambut: warnaRambut,
+        baju: warnaBaju,
+        aksen: palet.sorot || '#F6C85F',
+        garis: palet.garis || '#231F1C'
+      }
+    });
+
+    return {
+      ...tokoh,
+      ekspresiTersedia: [...EKSPRESI_DASAR_SATU_KLIK]
+    };
+  });
+}
+
+// TAHAP 3: Susun linimasa adegan & verifikasi toleransi durasi <= 3 detik
+export function susunLinimasaTemplate(tpl, hasilNaskah, tokohList, opsi = {}) {
+  if (!hasilNaskah || !Array.isArray(hasilNaskah.scenesMeta) || hasilNaskah.scenesMeta.length === 0) {
+    throw new Error('Naskah belum siap untuk disusun menjadi linimasa adegan.');
+  }
+  if (!Array.isArray(tokohList) || tokohList.length === 0) {
+    throw new Error('Daftar tokoh SVG belum tersedia.');
+  }
+
+  const variasiSeed = Number(opsi.variasiSeed ?? hasilNaskah.variasiSeed ?? 0);
+  const palet = hasilNaskah.palet || parsePaletWarna(tpl.paletWarna);
+
+  const gayaDasar = ambilGaya(
+    /fantasi|dongeng/i.test(`${tpl.genre} ${tpl.gayaNarasi}`)
+      ? 'sampul-buku-cerita'
+      : /edukasi|dokumenter|sawah/i.test(`${tpl.genre} ${tpl.judul}`)
+        ? 'pasaran-hangat'
+        : 'stiker-pop-cerah'
+  );
+  const gaya = {
+    ...gayaDasar,
+    palet: {
+      ...gayaDasar.palet,
+      latar: palet.latar,
+      permukaan: palet.permukaan,
+      utama: palet.utama,
+      sekunder: palet.sekunder,
+      sorot: palet.sorot,
+      garis: palet.garis
+    }
+  };
+
+  const efekKameraPool = ['diam', 'zoomMasuk', 'geserKanan', 'zoomKeluar', 'geserKiri'];
+
+  const scenes = hasilNaskah.scenesMeta.map((meta, idx) => {
+    const latarNorm = normalisasiLatarMenurutPreset(meta.latar || { preset: 'taman-kota' });
+    if (latarNorm.preset === 'kamar-belajar-malam' && latarNorm.teks) {
+      latarNorm.teks = {
+        ...latarNorm.teks,
+        poster: tpl.judul.slice(0, 18),
+        papanTulisJudul: meta.babak ? `Babak ${meta.babak}` : tpl.genre.slice(0, 20),
+        papanTulisBaris: [
+          meta.judul.slice(0, 18),
+          `Adegan ${meta.urutan}/${hasilNaskah.jumlahAdegan}`,
+          formatDurasiLabel(tpl.durasiDetik)
+        ]
+      };
+    }
+
+    const petaSlot = ambilPetaSlotUntukLatar(latarNorm.preset);
+    const jumlahTokoh = Math.min(tokohList.length, meta.dialog?.length ? 2 : tokohList.length >= 2 && idx % 2 === 1 ? 2 : 1);
+
+    const penempatan = [];
+    for (let t = 0; t < jumlahTokoh; t++) {
+      const tk = tokohList[(idx + t + variasiSeed) % tokohList.length];
+      const slotNama = jumlahTokoh === 1 ? 'tengah' : t === 0 ? 'kiri' : 'kanan';
+      const slotCfg = petaSlot[slotNama] || { x: slotNama === 'kiri' ? 28 : slotNama === 'kanan' ? 72 : 50, y: 66.5, hadap: slotNama === 'kanan' ? 'kiri' : 'kanan' };
+
+      const eksKandidat = meta.pose?.[1] || tk.ekspresiDefault || 'netral';
+      const ekspresi = EKSPRESI_DASAR_SATU_KLIK.includes(eksKandidat) ? eksKandidat : 'netral';
+      const pose = meta.pose?.[0] || 'berdiri';
+      const aksi = meta.pose?.[2] || (meta.dialog?.[t] ? 'bicara' : 'idle');
+
+      penempatan.push({
+        tokohId: tk.id,
+        slotKarakter: slotNama,
+        x: slotCfg.x,
+        y: slotCfg.y,
+        skala: tk.skala || 1.8,
+        hadap: slotCfg.hadap,
+        hadapManual: true,
+        pose,
+        aksi,
+        ekspresi,
+        propertiTangan: tk.bagian?.aksesori || 'tidak-ada',
+        urutanLapis: t + 1,
+        teksDialog: meta.dialog?.[t] || '',
+        masuk: idx === 0 ? 'diam' : variasiSeed % 2 === 1 ? 'pudar' : 'geser',
+        keluar: 'pudar',
+        timelineAksi: []
+      });
+    }
+
+    return {
+      id: buatId('scn'),
+      urutan: meta.urutan,
+      babak: meta.babak || undefined,
+      judul: meta.judul,
+      durasi: meta.durasi,
+      jedaNapas: meta.jedaNapas,
+      narasi: meta.narasi,
+      deskripsiVisual: meta.deskripsiVisual || `${meta.judul} (${tpl.genre})`,
+      teksLayar: meta.teksLayar,
+      transisi: (idx + variasiSeed) % 2 === 0 ? 'pudar' : 'geser',
+      efekKamera: efekKameraPool[(idx + variasiSeed) % efekKameraPool.length],
+      modeDialog: 'bergantian',
+      latar: latarNorm,
+      penempatan,
+      audio: {
+        sumber: 'tts',
+        rekamanId: null,
+        presetId: 'narator-hangat',
+        durasiNarasi: meta.durasiNarasi
+      },
+      subtitle: {
+        aktif: true,
+        gayaId: 'shorts-tebal-kuning',
+        override: {}
+      }
+    };
+  });
+
+  const durasiAktual = scenes.reduce((sum, s) => sum + Number(s.durasi || 0), 0);
+  const selisihDurasi = durasiAktual - Number(tpl.durasiDetik);
+  if (Math.abs(selisihDurasi) > 3) {
+    throw new Error(`Total durasi linimasa (${durasiAktual} detik) menyimpang dari target (${tpl.durasiDetik} detik).`);
+  }
+
+  return {
+    judul: variasiSeed > 0 ? `${tpl.judul} (Variasi ${variasiSeed})` : tpl.judul,
+    status: 'siap',
+    langkahTerakhir: 5,
+    templateSatuKlikId: tpl.id,
+    variasiSeed,
+    durasiTarget: Number(tpl.durasiDetik),
+    durasiAktual,
+    selisihDurasi,
+    tigaBabak: hasilNaskah.tigaBabak,
+    pengaturan: {
+      durasi: Number(tpl.durasiDetik),
+      rasio: '9:16',
+      bahasa: 'Indonesia',
+      tujuan: tpl.genre,
+      nada: tpl.gayaNarasi
+    },
+    ide: {
+      topik: tpl.premis,
+      sumberTeks: `${tpl.premis}\n\nPalet Warna: ${tpl.paletWarna}\nMusik: ${tpl.suasanaMusik}`,
+      hookTerpilih: scenes[0]?.narasi || tpl.premis,
+      catatan: `Dibuat otomatis dari Template Siap Pakai (${tpl.genre} · ${formatDurasiLabel(tpl.durasiDetik)}).`
+    },
+    tokoh: tokohList,
+    scenes,
+    gaya,
+    subtitle: {
+      gayaDefault: 'shorts-tebal-kuning',
+      mode: 'dua-baris',
+      posisi: 'bawah',
+      ukuran: 40,
+      font: gaya.font || 'Plus Jakarta Sans',
+      kataPerKelompok: 3,
+      maksKarakterPerBaris: 28
+    },
+    ekspor: {
+      preset: 'shorts-1080',
+      resolusi: '1080x1920',
+      fps: 30,
+      bitrate: 4500000,
+      format: 'mp4'
+    }
+  };
+}
+
+function pilihMusikDariSuasana(suasana = '', variasiSeed = 0) {
+  const s = suasana.toLowerCase();
+  const suffix = variasiSeed % 2 === 1 ? '02' : '01';
+  if (s.includes('seruling') || s.includes('kendang') || s.includes('gamelan') || s.includes('tradisional')) {
+    return `tradisional-nusantara-${suffix}`;
+  }
+  if (s.includes('celesta') || s.includes('harpa') || s.includes('ajaib') || s.includes('fantasi')) {
+    return `fantasi-${suffix}`;
+  }
+  if (s.includes('funky') || s.includes('perkusi') || s.includes('jenaka') || s.includes('lucu')) {
+    return `lucu-jenaka-${suffix}`;
+  }
+  if (s.includes('tegang')) return `misteri-tegang-${suffix}`;
+  if (s.includes('piano') || s.includes('sedih') || s.includes('haru')) return `sedih-haru-${suffix}`;
+  if (s.includes('ambient') || s.includes('hening') || s.includes('sunyi')) return `hening-latar-${suffix}`;
+  return `ceria-santai-${suffix}`;
+}
+
+function pilihSuaraNarator(gayaNarasi = '') {
+  const g = gayaNarasi.toLowerCase();
+  if (g.includes('dongeng') || g.includes('lembut') || g.includes('perlahan')) return 'narator-dongeng-malam';
+  if (g.includes('tenang') || g.includes('puitis')) return 'narator-puitis';
+  if (g.includes('humor') || g.includes('ringan') || g.includes('jenaka')) return 'narator-santai';
+  if (g.includes('bisik')) return 'narator-misteri-tenang';
+  return 'narator-hangat';
+}
+
+function pilihSuaraUntukTokoh(tk, idx) {
+  const n = `${tk.nama} ${tk.peran}`.toLowerCase();
+  if (n.includes('pakde') || n.includes('hasan') || n.includes('kakek') || n.includes('bapak')) return 'kakek-bijak';
+  if (n.includes('nenek')) return 'nenek-sabar';
+  if (n.includes('robot')) return 'robot-asisten';
+  if (n.includes('anak') || n.includes('kirana') || n.includes('ningsih') || n.includes('kucing') || n.includes('burung')) return 'anak-ceria';
+  if (n.includes('ibu') || n.includes('bu ')) return 'ibu-hangat';
+  return idx % 2 === 0 ? 'narator-hangat' : 'remaja-tenang';
+}
+
+// TAHAP 4: Tambahkan narasi/dialog suara, musik latar, dan efek suara sederhana sesuai suasana
+export function pasangAudioTemplate(tpl, drafProyek, opsi = {}) {
+  if (!drafProyek || !Array.isArray(drafProyek.scenes)) {
+    throw new Error('Linimasa proyek belum siap untuk dipasangi audio dan musik.');
+  }
+
+  const variasiSeed = Number(opsi.variasiSeed ?? drafProyek.variasiSeed ?? 0);
+  const naratorId = pilihSuaraNarator(tpl.gayaNarasi);
+  const presetNarator = ambilPresetSuara(naratorId);
+  // Pastikan laju bicara tidak pernah dipercepat berlebihan (selalu nyaman ~0.9 - 1.06)
+  const rateAman = Math.max(0.9, Math.min(1.06, Number(presetNarator.rate || 1)));
+
+  const trackId = pilihMusikDariSuasana(tpl.suasanaMusik, variasiSeed);
+  const track = ambilTrackMusik(trackId);
+  const musikLow = String(tpl.suasanaMusik || '').toLowerCase();
+
+  const suaraTokoh = (drafProyek.tokoh || []).map((tk, idx) => {
+    const pid = pilihSuaraUntukTokoh(tk, idx);
+    const pr = ambilPresetSuara(pid);
+    return {
+      tokohId: tk.id,
+      presetId: pr.id,
+      rate: Math.max(0.88, Math.min(1.08, Number(pr.rate || 1))),
+      pitch: pr.pitch,
+      volume: 1,
+      jeda: pr.jeda
+    };
+  });
+
+  // Efek suara sederhana sesuai suasana & adegan (kota, ajaib/lonceng, alam/sawah, humor)
+  const efek = [];
+  let tKursor = 0;
+  drafProyek.scenes.forEach((sc, idx) => {
+    const visLow = `${sc.deskripsiVisual || ''} ${sc.narasi || ''}`.toLowerCase();
+    if (/lampu merah|lampu berubah|perempatan|motor|klakson/.test(visLow)) {
+      efek.push({ id: buatId('sfx'), sfxId: idx === drafProyek.scenes.length - 1 ? 'sfx-ding-sukses' : 'sfx-klakson-ramah', waktu: tKursor + 0.5, durasi: 0.45, pitch: 1 });
+    } else if (musikLow.includes('lonceng') || musikLow.includes('ajaib') || /perpustakaan|bulan|melayang/.test(visLow)) {
+      efek.push({ id: buatId('sfx'), sfxId: 'sfx-bintang-berkilau', waktu: tKursor + 0.4, durasi: 0.9, pitch: 1 });
+    } else if (/sawah|burung|fajar|padi|hujan/.test(visLow)) {
+      efek.push({ id: buatId('sfx'), sfxId: visLow.includes('hujan') ? 'sfx-rintik-hujan' : 'sfx-kicau-burung', waktu: tKursor + 0.5, durasi: 1.4, pitch: 1 });
+    } else if (idx > 0 && /lucu|humor|jatuh|kaget/.test(visLow)) {
+      efek.push({ id: buatId('sfx'), sfxId: 'sfx-boing-pegas', waktu: tKursor + 0.4, durasi: 0.45, pitch: 1 });
+    }
+    tKursor += Number(sc.durasi || 5);
+  });
+
+  const scenesDenganAudio = drafProyek.scenes.map((sc) => ({
+    ...sc,
+    audio: {
+      ...(sc.audio || {}),
+      sumber: 'tts',
+      presetId: presetNarator.id,
+      rate: rateAman,
+      pitch: presetNarator.pitch,
+      durasiNarasi: sc.audio?.durasiNarasi || Math.max(2, estimasiDurasiNarasi(sc.narasi, 1))
+    }
+  }));
+
+  const proyekSiap = migrasiProyek({
+    ...drafProyek,
+    scenes: scenesDenganAudio,
+    audio: {
+      suara: suaraTokoh,
+      musik: {
+        trackId: track.id,
+        uploadId: null,
+        volume: 0.35,
+        mulai: 0,
+        ulang: true,
+        fadeIn: 0.9,
+        fadeOut: 1.4,
+        ducking: { aktif: true, kedalaman: 0.65, serang: 0.15, lepas: 0.45 }
+      },
+      efek,
+      mixer: { narasi: 1, musik: 0.42, efek: 0.7, master: 0.95 }
+    }
+  });
+
+  return {
+    ...proyekSiap,
+    templateSatuKlikId: drafProyek.templateSatuKlikId,
+    variasiSeed: drafProyek.variasiSeed,
+    durasiTarget: drafProyek.durasiTarget,
+    durasiAktual: drafProyek.durasiAktual,
+    selisihDurasi: drafProyek.selisihDurasi
+  };
+}
+
+export const TAHAP_ALUR_SATU_KLIK = [
+  { tahap: 1, persentase: 20, label: 'Susun naskah lengkap dari premis dan rincian adegan' },
+  { tahap: 2, persentase: 40, label: 'Buat tokoh animasi SVG beserta ekspresi dasar (netral, senang, sedih, kaget)' },
+  { tahap: 3, persentase: 60, label: 'Susun linimasa adegan, jeda pergantian, & target durasi' },
+  { tahap: 4, persentase: 80, label: 'Tambahkan narasi/dialog suara, musik latar, & efek suara' },
+  { tahap: 5, persentase: 100, label: 'Simpan ke Karya Saya & tampilkan pratinjau otomatis' }
+];
+
+// Runner berurutan 5 tahap dengan persentase & retry khusus tahap yang gagal saja
+export function buatSesiAlurSatuKlik(tpl, opsi = {}) {
+  const jedaMs = Number.isFinite(Number(opsi.jedaMs)) ? Number(opsi.jedaMs) : 90;
+  const simpanProyekFn = opsi.simpanProyekFn || (async (draf) => draf);
+  const injeksiGagalTahap = opsi.injeksiGagalTahap ? new Set(opsi.injeksiGagalTahap) : new Set();
+
+  const statusTahap = TAHAP_ALUR_SATU_KLIK.map((t) => ({
+    ...t,
+    status: 'menunggu', // menunggu | proses | selesai | gagal
+    pesanGalat: ''
+  }));
+
+  const state = {
+    template: tpl,
+    variasiSeed: Number(opsi.variasiSeed || 0),
+    naskah: null,
+    tokoh: null,
+    drafLinimasa: null,
+    proyekFinal: null
+  };
+
+  const hitungPersentase = () => {
+    const selesaiCount = statusTahap.filter((x) => x.status === 'selesai').length;
+    const adaProses = statusTahap.some((x) => x.status === 'proses');
+    const dasar = Math.round((selesaiCount / statusTahap.length) * 100);
+    return Math.min(100, adaProses && dasar < 100 ? dasar + 10 : dasar);
+  };
+
+  const tunggu = () => (jedaMs > 0 ? new Promise((r) => setTimeout(r, jedaMs)) : Promise.resolve());
+
+  const beritahu = () => {
+    if (typeof opsi.onUpdate === 'function') {
+      const persentase = hitungPersentase();
+      const tahapAktif = statusTahap.find((x) => x.status === 'proses') || statusTahap.find((x) => x.status === 'gagal') || statusTahap[statusTahap.length - 1];
+      opsi.onUpdate(statusTahap.map((x) => ({ ...x })), state.proyekFinal, {
+        persentase,
+        tahapAktifLabel: tahapAktif?.label || ''
+      });
+    }
+  };
+
+  async function jalankanDari(tahapAwal = 1) {
+    for (let t = tahapAwal; t <= 5; t++) {
+      const entri = statusTahap[t - 1];
+      entri.status = 'proses';
+      entri.pesanGalat = '';
+      beritahu();
+      await tunggu();
+
+      try {
+        if (injeksiGagalTahap.has(t)) {
+          injeksiGagalTahap.delete(t);
+          throw new Error(`Simulasi kegagalan pada tahap ${t}: ${entri.label}.`);
+        }
+
+        if (t === 1) {
+          state.naskah = bangunNaskahTemplate(state.template, { variasiSeed: state.variasiSeed });
+        } else if (t === 2) {
+          state.tokoh = bangunTokohTemplate(state.template, { variasiSeed: state.variasiSeed });
+        } else if (t === 3) {
+          state.drafLinimasa = susunLinimasaTemplate(state.template, state.naskah, state.tokoh, {
+            variasiSeed: state.variasiSeed
+          });
+        } else if (t === 4) {
+          state.proyekFinal = pasangAudioTemplate(state.template, state.drafLinimasa, {
+            variasiSeed: state.variasiSeed
+          });
+        } else if (t === 5) {
+          if (!state.proyekFinal) {
+            throw new Error('Proyek belum siap ditampilkan di pratinjau.');
+          }
+          state.proyekFinal = await simpanProyekFn(state.proyekFinal);
+        }
+
+        entri.status = 'selesai';
+        beritahu();
+      } catch (err) {
+        entri.status = 'gagal';
+        entri.pesanGalat = err?.message || `Terjadi kendala pada tahap ${t}.`;
+        beritahu();
+        return { sukses: false, tahapGagal: t, galat: entri.pesanGalat, statusTahap };
+      }
+    }
+
+    return { sukses: true, proyek: state.proyekFinal, statusTahap };
+  }
+
+  return {
+    mulai: () => jalankanDari(1),
+    cobaLagiTahap: (tahapKe) => jalankanDari(Math.max(1, Math.min(5, Number(tahapKe) || 1))),
+    ambilStatus: () => statusTahap.map((x) => ({ ...x })),
+    ambilProyek: () => state.proyekFinal,
+    ambilPersentase: hitungPersentase
+  };
+}

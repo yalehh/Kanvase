@@ -596,7 +596,16 @@ export function pemeriksaSiapEkspor(proyek) {
   const mixer = proyek?.audio?.mixer || {};
   const temuan = [];
 
-  const tanpaNarasi = scenes.filter((s) => !(s.narasi || '').trim() && s.audio?.sumber !== 'senyap');
+  const ambilTeksScene = (s) => {
+    const nar = (s?.narasi || '').trim();
+    if (nar) return nar;
+    return (s?.penempatan || [])
+      .map((p) => (p?.teksDialog || '').trim())
+      .filter(Boolean)
+      .join(' ');
+  };
+
+  const tanpaNarasi = scenes.filter((s) => !ambilTeksScene(s) && s.audio?.sumber !== 'senyap');
   temuan.push({
     id: 'narasi',
     label: 'Semua scene punya narasi atau ditandai senyap',
@@ -632,7 +641,7 @@ export function pemeriksaSiapEkspor(proyek) {
     langkah: 4
   });
 
-  const adaHook = Boolean((proyek?.ide?.hookTerpilih || '').trim() || (scenes[0]?.narasi || '').trim());
+  const adaHook = Boolean((proyek?.ide?.hookTerpilih || '').trim() || ambilTeksScene(scenes[0]));
   temuan.push({
     id: 'hook',
     label: 'Ada hook di 3 detik pertama',
@@ -641,7 +650,7 @@ export function pemeriksaSiapEkspor(proyek) {
     langkah: 1
   });
 
-  const teksAkhir = (scenes[scenes.length - 1]?.narasi || '').toLowerCase();
+  const teksAkhir = ambilTeksScene(scenes[scenes.length - 1]).toLowerCase();
   const adaCta = /simpan|bagikan|komentar|ikuti|coba|klik|tulis|cek/.test(teksAkhir);
   temuan.push({
     id: 'cta',

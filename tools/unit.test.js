@@ -583,129 +583,338 @@ test('Latar Luar Angkasa modular & Helm Astronot Kiko toggleable', async () => {
   assert.equal(svgTanpaHelm.includes('data-bagian="helm-astronot"'), false);
 });
 
-test('Target katalog diperbanyak: >=100 preset latar (5 modular tetap utama), >=1.000 elemen SVG, >=1.000 template', async () => {
-  const { PRESET_LATAR, ambilPresetLatar } = await import('../src/lib/renderer.js');
-  const { renderOpsiPresetLatarGrouped } = await import('../src/lib/latar/preset-latar.js');
-  const kv = JSON.parse(fs.readFileSync(path.resolve('src/data/katalog-visual.json'), 'utf8'));
-  const tpls = JSON.parse(fs.readFileSync(path.resolve('src/data/template.json'), 'utf8'));
+test('Sistem Karakter Modular: 10 preset bawaan, Mimi ekor, Robo-Bot LED, 3 kacamata, duplikat, acak, ekspor/impor JSON', async () => {
+  const { setDataCache } = await import('../src/lib/data-loader.js');
+  const tokohBagian = JSON.parse(fs.readFileSync(path.resolve('src/data/tokoh-bagian.json'), 'utf8'));
+  setDataCache('tokoh-bagian', tokohBagian);
 
-  assert.ok(PRESET_LATAR.length >= 100, `Preset latar baru ${PRESET_LATAR.length}, harus >= 100`);
-  const ids = PRESET_LATAR.map((p) => p.id);
-  assert.equal(new Set(ids).size, ids.length, 'ID preset latar harus unik');
-  assert.deepEqual(ids.slice(0, 5), ['kamar-belajar-malam', 'kota-malam', 'taman-kota', 'kelas', 'luar-angkasa']);
-  assert.ok(ambilPresetLatar('alam-hujan-lembah'));
-  assert.ok(renderOpsiPresetLatarGrouped('kamar-belajar-malam').includes('<optgroup'));
+  const {
+    PRESET_KARAKTER_BAWAAN,
+    duplikatKarakterModular,
+    acakKarakterModular,
+    eksporPresetKarakterJson,
+    imporPresetKarakterJson
+  } = await import('../src/lib/tokoh/preset-karakter.js');
 
-  assert.ok(kv.ikonStiker.length >= 1000, `Elemen SVG baru ${kv.ikonStiker.length}, harus >= 1000`);
-  assert.ok(kv.polaLatar.length >= 100, `Pola latar baru ${kv.polaLatar.length}, harus >= 100`);
-  assert.ok(tpls.length >= 1000, `Template baru ${tpls.length}, harus >= 1000`);
-  assert.equal(new Set(tpls.map((t) => t.id)).size, tpls.length, 'ID template harus unik');
-  assert.ok(tpls.some((t) => t.id === 'tpl-pelangi-hujan'));
+  assert.equal(PRESET_KARAKTER_BAWAAN.length, 10);
+  const namaPreset = PRESET_KARAKTER_BAWAAN.map((p) => p.nama);
+  for (const wajib of ['Kiko', 'Mimi', 'Dodo', 'Bima', 'Sari', 'Pak Guru', 'Bu Dokter', 'Chef Ucup', 'Kakek Bijak', 'Robo-Bot']) {
+    assert.ok(namaPreset.includes(wajib), `Preset karakter wajib ada: ${wajib}`);
+  }
+
+  // Mimi memiliki ekor kucing yang dianimasikan
+  const mimi = PRESET_KARAKTER_BAWAAN.find((p) => p.id === 'preset-mimi');
+  const svgMimi = renderTokohSvg(mimi, { waktu: 0.7 });
+  assert.ok(svgMimi.includes('data-bagian="ekor"'));
+  assert.ok(svgMimi.includes('data-bagian="telinga-kiri"'));
+
+  // Robo-Bot memiliki antena dan lampu LED berkedip
+  const robo = PRESET_KARAKTER_BAWAAN.find((p) => p.id === 'preset-robo-bot');
+  const svgRobo = renderTokohSvg(robo, { waktu: 0.5 });
+  assert.ok(svgRobo.includes('data-bagian="badan"'));
+  assert.ok(svgRobo.includes('#4ADE80') && svgRobo.includes('#38BDF8'));
+
+  // 3 model kacamata berbeda merender lapisan-kacamata
+  for (const model of ['kacamata-bulat', 'kacamata-kotak', 'kacamata-baca']) {
+    const mod = structuredClone(mimi);
+    mod.bagian.mata = model;
+    mod.rakitan.mata = model;
+    const svgKac = renderTokohSvg(mod, { waktu: 0.2 });
+    assert.ok(svgKac.includes('data-bagian="kacamata"'), `Harus merender ${model}`);
+  }
+
+  // Duplikat, Acak, dan Ekspor/Impor JSON roundtrip
+  const dup = duplikatKarakterModular(mimi, 'Mimi Salinan');
+  assert.equal(dup.nama, 'Mimi Salinan');
+  assert.notEqual(dup.id, mimi.id);
+  assert.equal(dup.buatanku, true);
+
+  const acak = acakKarakterModular(tokohBagian.modular, () => 0.35);
+  assert.ok(acak.bagian.kepala && acak.bagian.baju && acak.warna.kulit);
+
+  const jsonTeks = eksporPresetKarakterJson([mimi, robo]);
+  const hasilImpor = imporPresetKarakterJson(jsonTeks);
+  assert.equal(hasilImpor.length, 2);
+  assert.equal(hasilImpor[0].nama, 'Mimi');
+  assert.equal(hasilImpor[1].bagian.kepala, 'kep-kotak');
 });
 
-test('Tween / blend klip aksi 150-250 ms menghaluskan transisi pose antar klip dan saat kembali ke idle', async () => {
+test('Multi-Karakter Slots, Z-Ordering, Dialog Bergantian (Turn-Taking), & Preset Adegan', async () => {
   const {
-    TWEEN_DEFAULT_MS,
-    TWEEN_MIN_MS,
-    TWEEN_MAX_MS,
-    normalisasiTweenMs
-  } = await import('../src/lib/tokoh/animasi-aksi.js');
+    evaluasiDialogAdegan,
+    PRESET_ADEGAN_BAWAAN,
+    terapkanPresetAdegan,
+    buatOpsiProyekDemoNgobrol
+  } = await import('../src/lib/latar/preset-adegan.js');
+  const { PRESET_KARAKTER_BAWAAN } = await import('../src/lib/tokoh/preset-karakter.js');
 
-  assert.equal(TWEEN_DEFAULT_MS, 200);
-  assert.equal(TWEEN_MIN_MS, 150);
-  assert.equal(TWEEN_MAX_MS, 250);
-  assert.equal(normalisasiTweenMs(40), 150);
-  assert.equal(normalisasiTweenMs(500), 250);
-  assert.equal(normalisasiTweenMs(210), 210);
+  assert.equal(PRESET_ADEGAN_BAWAAN.length, 5);
 
-  const pen = {
-    tweenMs: 200,
-    aksi: 'idle',
-    ekspresi: 'netral',
-    timelineAksi: [
-      { id: 'k1', aksi: 'melambai', ekspresi: 'senang', mulai: 0, durasi: 2, kecepatan: 1, ulang: true },
-      { id: 'k2', aksi: 'lompat', ekspresi: 'semangat', mulai: 2, durasi: 2, kecepatan: 1, ulang: true }
+  const tokohA = { ...PRESET_KARAKTER_BAWAAN[0], id: 'tk_a', nama: 'Kiko' };
+  const tokohB = { ...PRESET_KARAKTER_BAWAAN[1], id: 'tk_b', nama: 'Mimi' };
+  const tokohC = { ...PRESET_KARAKTER_BAWAAN[2], id: 'tk_c', nama: 'Dodo' };
+
+  // 1. Evaluasi turn-taking bergantian vs serentak vs fallback narasi
+  const sceneDialog = {
+    id: 'sc_dlg',
+    durasi: 6,
+    modeDialog: 'bergantian',
+    narasi: '',
+    penempatan: [
+      { tokohId: tokohA.id, slotKarakter: 'kiri', urutanLapis: 3, aksi: 'idle', teksDialog: 'Halo Mimi!' },
+      { tokohId: tokohB.id, slotKarakter: 'tengah', urutanLapis: 1, aksi: 'idle', teksDialog: 'Halo Kiko, ayo belajar bersama sekarang!' },
+      { tokohId: tokohC.id, slotKarakter: 'kanan', urutanLapis: 2, aksi: 'idle', teksDialog: 'Aku ikut!' }
     ]
   };
+  const awal = evaluasiDialogAdegan(sceneDialog, 0.4, [tokohA, tokohB, tokohC]);
+  assert.equal(awal.adaDialogSlot, true);
+  assert.equal(awal.aktifIdx, 0);
+  const tengah = evaluasiDialogAdegan(sceneDialog, 3.0, [tokohA, tokohB, tokohC]);
+  assert.equal(tengah.aktifIdx, 1);
 
-  // Saat masuk klip 2 (t = 2.08 -> 80ms dari batas 200ms)
-  const evMasuk = evaluasiTimelineTokoh(pen, 2.08);
-  assert.equal(evMasuk.aksi, 'lompat');
-  assert.equal(evMasuk.tween?.aktif, true);
-  assert.equal(evMasuk.tween.prevAksi, 'melambai');
-  assert.ok(evMasuk.tween.faktor > 0 && evMasuk.tween.faktor < 1);
+  const sceneSerentak = { ...sceneDialog, modeDialog: 'serentak' };
+  const serentak = evaluasiDialogAdegan(sceneSerentak, 1.5, [tokohA, tokohB, tokohC]);
+  assert.equal(serentak.daftarAktif.length, 3);
 
-  const poseDari = evaluasiPosePadaWaktu('berdiri', 'melambai', 2.0, 1, { _skipTween: true });
-  const poseTujuan = evaluasiPosePadaWaktu('berdiri', 'lompat', 0.08, 1, { _skipTween: true });
-  const poseBlend = evaluasiPosePadaWaktu('berdiri', 'lompat', 0.08, 1, { tween: evMasuk.tween });
+  const sceneFallback = {
+    id: 'sc_fb',
+    durasi: 5,
+    narasi: 'Narasi tunggal scene.',
+    penempatan: [{ tokohId: tokohA.id, slotKarakter: 'tengah', teksDialog: '' }]
+  };
+  const evFallback = evaluasiDialogAdegan(sceneFallback, 1.0, [tokohA]);
+  assert.equal(evFallback.adaDialogSlot, false);
+  assert.equal(evFallback.mode, 'narasi-scene');
 
-  // Sudut bahuKanan & sikuKanan harus berada di antara posisi akhir melambai dan pose target lompat
-  const lo = Math.min(poseDari.bahuKanan, poseTujuan.bahuKanan);
-  const hi = Math.max(poseDari.bahuKanan, poseTujuan.bahuKanan);
-  assert.ok(poseBlend.bahuKanan >= lo - 0.01 && poseBlend.bahuKanan <= hi + 0.01);
-  assert.notEqual(poseBlend.bahuKanan, poseTujuan.bahuKanan);
-
-  // Saat keluar klip 2 kembali ke idle (t = 4.06 -> 60ms)
-  const evKeluar = evaluasiTimelineTokoh(pen, 4.06);
-  assert.equal(evKeluar.aksi, 'idle');
-  assert.equal(evKeluar.tween?.aktif, true);
-  assert.equal(evKeluar.tween.prevAksi, 'lompat');
-});
-
-test('Pustaka Gerak Latar: awan bergeser, hujan, daun tertiup angin berjalan real-time loop + easing', async () => {
-  const {
-    PUSTAKA_GERAK_LATAR,
-    ambilGerakLatar,
-    evaluasiGerakLatar,
-    renderGerakLatarSvg
-  } = await import('../src/lib/latar/gerak-latar.js');
-
-  const ids = PUSTAKA_GERAK_LATAR.map((g) => g.id);
-  for (const wajib of ['awan-bergeser', 'hujan', 'daun-tertiup-angin']) {
-    assert.ok(ids.includes(wajib), `Gerak latar wajib ada: ${wajib}`);
-  }
-  assert.ok(ambilGerakLatar('awan-bergeser'));
-
-  const s0 = evaluasiGerakLatar('awan-bergeser', 0, { w: 360, h: 640, kecepatan: 1 });
-  const s1 = evaluasiGerakLatar('awan-bergeser', 2.5, { w: 360, h: 640, kecepatan: 1 });
-  assert.ok(s0.awan.length > 0 && s1.awan.length > 0);
-  assert.notEqual(s0.awan[0].x, s1.awan[0].x);
-
-  const d0 = evaluasiGerakLatar('daun-tertiup-angin', 0, { w: 360, h: 640 });
-  const d1 = evaluasiGerakLatar('daun-tertiup-angin', 1.8, { w: 360, h: 640 });
-  assert.ok(d0.daun.length > 0);
-  assert.notEqual(d0.daun[0].x, d1.daun[0].x);
-
-  const svgHujan = renderGerakLatarSvg({ gerakLatar: 'hujan' }, { w: 360, h: 640, waktu: 1.2 });
-  assert.ok(svgHujan.includes('data-gerak-latar="hujan"'));
-
-  const kiko = buatTokohBeruangTosca();
-  const proyek = migrasiProyek({
-    judul: 'Uji Gerak Latar',
-    tokoh: [kiko],
-    scenes: [
-      {
-        id: 'gl1',
-        urutan: 1,
-        durasi: 5,
-        narasi: 'Daun tertiup angin sore.',
-        latar: { preset: 'alam-hujan-lembah', gerakLatar: 'daun-tertiup-angin', gerakKecepatan: 1.2 },
-        penempatan: [{ tokohId: kiko.id }]
-      }
-    ]
+  // 2. Z-Ordering & gelembung dialog & subtitle proyek
+  const proyekMulti = migrasiProyek({
+    judul: 'Uji Multi Karakter',
+    tokoh: [tokohA, tokohB, tokohC],
+    scenes: [sceneDialog]
   });
-  const svgScene = buatSvgStringScene(proyek.scenes[0], proyek, 1.4);
-  assert.ok(svgScene.includes('data-gerak-latar="daun-tertiup-angin"'));
+  const svgScene = buatSvgStringScene(proyekMulti.scenes[0], proyekMulti, 0.4);
+  assert.ok(svgScene.includes('data-bagian="gelembung-dialog"'));
+  assert.ok(svgScene.includes('Halo Mimi!'));
+  // Urutan lapis: 1 (idx 1) muncul sebelum 2 (idx 2) sebelum 3 (idx 0)
+  const posLapis1 = svgScene.indexOf('data-penempatan-idx="1"');
+  const posLapis2 = svgScene.indexOf('data-penempatan-idx="2"');
+  const posLapis3 = svgScene.indexOf('data-penempatan-idx="0"');
+  assert.ok(posLapis1 !== -1 && posLapis2 !== -1 && posLapis3 !== -1);
+  assert.ok(posLapis1 < posLapis2 && posLapis2 < posLapis3);
+
+  const segsSlot = kumpulkanSemuaSegmenProyek(proyekMulti);
+  assert.ok(segsSlot.some((s) => s.teks.includes('Kiko: Halo Mimi!')));
+  assert.equal(pemeriksaSiapEkspor(proyekMulti).find((t) => t.id === 'narasi')?.lolos, true);
+
+  // 3. Terapkan preset adegan & buat demo ngobrol
+  const proyekKosong = migrasiProyek({ judul: 'Uji Preset', tokoh: [], scenes: [{ id: 's1', urutan: 1, durasi: 4, penempatan: [] }] });
+  const { scene: hasilTerap } = terapkanPresetAdegan('guru-murid-kelas', proyekKosong.scenes[0], proyekKosong);
+  assert.equal(hasilTerap.penempatan.length, 3);
+  assert.equal(hasilTerap.latar.preset, 'kelas');
+
+  const demoNgobrol = migrasiProyek(buatOpsiProyekDemoNgobrol());
+  assert.equal(demoNgobrol.tokoh.length, 2);
+  assert.equal(demoNgobrol.scenes[0].penempatan.length, 2);
+  assert.equal(demoNgobrol.scenes[0].modeDialog, 'bergantian');
+  assert.equal(pemeriksaSiapEkspor(demoNgobrol).every((t) => t.lolos), true);
 });
 
-test('Tombol Buat Proyek (30s) di Pembuat Latar menghasilkan proyek berdurasi tepat 30 detik (bukan 15s)', async () => {
-  const { buatOpsiProyekDariPembuatLatar } = await import('../src/pages/tools/visual-animasi.js');
+test('Generator Prompt Visual 8 Style (15 Detik): palet hex, struktur 4 bagian, timestamp 0-15 dtk, dan ekspor', async () => {
+  const {
+    KATALOG_8_STYLE_PROMPT,
+    buatPrompt8Style,
+    eksporPrompt8StyleKeFormat
+  } = await import('../src/lib/ekspor/prompt-thumbnail.js');
 
-  for (const preset of ['kamar-belajar-malam', 'alam-hujan-lembah']) {
-    const opsi = buatOpsiProyekDariPembuatLatar({ preset });
-    const proyek = migrasiProyek(opsi);
-    assert.equal(proyek.pengaturan.durasi, 30, `${preset} harus berdurasi 30 detik`);
-    const totalAdegan = proyek.scenes.reduce((a, s) => a + s.durasi, 0);
-    assert.equal(totalAdegan, 30, `${preset} total durasi 5 adegan harus 30 detik`);
+  assert.equal(KATALOG_8_STYLE_PROMPT.length, 8);
+  const hasil = buatPrompt8Style('Fotosintesis');
+  assert.equal(hasil.durasi, 15);
+  assert.equal(hasil.jumlahStyle, 8);
+  assert.equal(hasil.topik, 'Fotosintesis');
+
+  const hexWajib = ['#2B1B4A', '#0D0D0D', '#1E3A5F', '#F7F3E8', '#2F4F3A', '#C2185B', '#9DB48F', '#FAFAF5'];
+  hasil.styles.forEach((st, idx) => {
+    assert.equal(st.kode, `STYLE 0${idx + 1}`);
+    assert.ok(st.gayaDanPalet.includes(hexWajib[idx]), `${st.kode} harus memuat hex ${hexWajib[idx]}`);
+    assert.ok(st.promptLengkap.includes('1. Gaya dan Palet:'));
+    assert.ok(st.promptLengkap.includes('2. Teks yang Muncul:'));
+    assert.ok(st.promptLengkap.includes('3. Animasi per Adegan dengan Timestamp:'));
+    assert.ok(st.promptLengkap.includes('4. Negatif Prompt:'));
+    assert.equal(st.daftarTimestamp.length, 4);
+    assert.ok(st.daftarTimestamp[3].includes('-15 dtk:'));
+    assert.ok(st.animasiPerAdegan.includes('Fotosintesis'));
+  });
+
+  const md = eksporPrompt8StyleKeFormat(hasil, 'md');
+  assert.ok(md.includes('# Prompt Visual 8 Style (15 Detik)'));
+  assert.ok(md.includes('STYLE 08: Notebook Doodle'));
+});
+
+test('Regresi: preset latar tetap 5 utama, serta fitur tween/gerak-latar/1000-template tidak ada lagi', async () => {
+  const { PRESET_LATAR } = await import('../src/lib/latar/preset-latar.js');
+  assert.deepEqual(
+    PRESET_LATAR.map((p) => p.id),
+    ['kamar-belajar-malam', 'kota-malam', 'taman-kota', 'kelas', 'luar-angkasa']
+  );
+  assert.equal(fs.existsSync(path.resolve('src/lib/latar/gerak-latar.js')), false);
+});
+
+test('Template Preset Satu Klik: data terpisah, 3 template awal, rincianAdegan, 4 ekspresi, jeda 0.5-1s, ringkas otomatis, variasi & coba lagi', async () => {
+  const dataMod = await import('../src/data/template-satu-klik.js');
+  const {
+    TEMPLATE_PRESET_SATU_KLIK,
+    EKSPRESI_DASAR_SATU_KLIK,
+    filterTemplateSatuKlik,
+    formatDurasiLabel,
+    parseDaftarTokohTeks,
+    parsePaletWarna,
+    ringkasNarasiOtomatis,
+    bangunNaskahTemplate,
+    bangunTokohTemplate,
+    susunLinimasaTemplate,
+    pasangAudioTemplate,
+    buatSesiAlurSatuKlik
+  } = await import('../src/lib/template-satu-klik.js');
+  const { renderTokohSvg } = await import('../src/lib/tokoh/rig.js');
+
+  assert.equal(dataMod.TEMPLATE_PRESET_SATU_KLIK, TEMPLATE_PRESET_SATU_KLIK);
+  assert.equal(TEMPLATE_PRESET_SATU_KLIK.length, 3);
+  assert.deepEqual(
+    TEMPLATE_PRESET_SATU_KLIK.map((t) => t.id),
+    ['tiga-detik', 'pustakawan-bulan', 'lima-musim-sawah']
+  );
+
+  const kolomWajib = [
+    'id',
+    'judul',
+    'durasiDetik',
+    'genre',
+    'premis',
+    'tokoh',
+    'rincianAdegan',
+    'paletWarna',
+    'suasanaMusik',
+    'gayaNarasi'
+  ];
+  for (const tpl of TEMPLATE_PRESET_SATU_KLIK) {
+    for (const k of kolomWajib) {
+      assert.ok(tpl[k] !== undefined && tpl[k] !== '', `Template ${tpl.id} wajib punya ${k}`);
+    }
+    assert.ok(Array.isArray(tpl.rincianAdegan) && tpl.rincianAdegan.length >= 5);
+    const jumlahDurasiRincian = tpl.rincianAdegan.reduce((s, a) => s + Number(a.durasiDetik || 0), 0);
+    assert.equal(jumlahDurasiRincian, tpl.durasiDetik, `Jumlah durasi rincianAdegan ${tpl.id} harus sama dengan durasiDetik`);
+    for (const ad of tpl.rincianAdegan) {
+      assert.ok(ad.nomor && ad.durasiDetik && ad.deskripsiVisual && ad.narasi);
+    }
   }
+
+  // Cek filter durasi: Semua (3), Pendek (1), Sedang (1), Panjang (1)
+  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'semua').length, 3);
+  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'pendek').length, 1);
+  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'sedang').length, 1);
+  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'panjang').length, 1);
+
+  assert.equal(formatDurasiLabel(60), '1 menit');
+  assert.equal(formatDurasiLabel(120), '2 menit');
+  assert.equal(formatDurasiLabel(210), '3,5 menit');
+
+  // Cek parser tokoh & palet
+  assert.equal(parseDaftarTokohTeks(TEMPLATE_PRESET_SATU_KLIK[0].tokoh).length, 3);
+  assert.equal(parseDaftarTokohTeks(TEMPLATE_PRESET_SATU_KLIK[2].tokoh).length, 4);
+  const paletSawah = parsePaletWarna(TEMPLATE_PRESET_SATU_KLIK[2].paletWarna);
+  assert.equal(paletSawah.progresAwal, '#86EFAC');
+  assert.equal(paletSawah.progresAkhir, '#FACC15');
+
+  // Cek ringkas narasi otomatis pada 2.5 kata/detik
+  const narasiPanjang = Array.from({ length: 45 }, (_, i) => `kata${i + 1}`).join(' ') + '.';
+  const hasilRingkas = ringkasNarasiOtomatis(narasiPanjang, 5);
+  assert.ok(hasilRingkas.split(/\s+/).length <= 13);
+
+  // Uji seluruh 3 template awal + 4 ekspresi dasar (netral, senang, sedih, kaget) + SVG & ekspor
+  for (const tpl of TEMPLATE_PRESET_SATU_KLIK) {
+    const naskah = bangunNaskahTemplate(tpl);
+    const tokoh = bangunTokohTemplate(tpl);
+    const draf = susunLinimasaTemplate(tpl, naskah, tokoh);
+    const proyek = pasangAudioTemplate(tpl, draf);
+
+    const totalDur = proyek.scenes.reduce((s, sc) => s + Number(sc.durasi || 0), 0);
+    assert.ok(Math.abs(totalDur - tpl.durasiDetik) <= 3);
+    assert.equal(totalDur, tpl.durasiDetik);
+    assert.equal(proyek.durasiAktual, tpl.durasiDetik);
+
+    for (const tk of tokoh) {
+      assert.deepEqual(tk.ekspresiTersedia, ['netral', 'senang', 'sedih', 'kaget']);
+      for (const eks of EKSPRESI_DASAR_SATU_KLIK) {
+        const svgTk = renderTokohSvg(tk, { ekspresi: eks, waktu: 0.5 });
+        assert.ok(svgTk.includes('<g') && svgTk.length > 100);
+      }
+    }
+
+    for (const sc of proyek.scenes) {
+      assert.ok(sc.jedaNapas >= 0.5 && sc.jedaNapas <= 1.0, `Jeda adegan ${sc.urutan} harus 0.5-1.0 detik`);
+      assert.ok(sc.audio.durasiNarasi <= sc.durasi);
+      assert.ok(sc.audio.rate <= 1.08, 'Kecepatan suara tidak boleh dipercepat berlebihan');
+      assert.ok(sc.narasi.trim().split(/\s+/).length >= 4);
+    }
+
+    const svgAwal = buatSvgStringScene(proyek.scenes[0], proyek, 1);
+    const svgAkhir = buatSvgStringScene(proyek.scenes[proyek.scenes.length - 1], proyek, 1);
+    assert.ok(svgAwal.includes('<svg') && svgAkhir.includes('<svg'));
+
+    const temuan = pemeriksaSiapEkspor(proyek);
+    assert.equal(temuan.every((x) => x.lolos), true, `Temuan ekspor ${tpl.id} gagal: ${JSON.stringify(temuan.filter((x) => !x.lolos))}`);
+  }
+
+  // Uji ekstensibilitas: tambah 1 objek template baru tanpa menyentuh logika utama
+  const templateKustom = {
+    id: 'uji-kustom-pasar',
+    judul: 'Pagi di Pasar Terapung',
+    durasiDetik: 45,
+    genre: 'Dokumenter budaya',
+    premis: 'Perahu kayu bermuatan buah segar berkumpul di sungai saat matahari terbit.',
+    tokoh: 'Mak Siti (pedagang sayur bertopi caping, senyum ramah), Dika (anak 9 tahun membawa kamera).',
+    rincianAdegan: [
+      { nomor: 1, durasiDetik: 15, deskripsiVisual: 'Sungai pagi berkabut, perahu mulai merapat.', narasi: 'pembukaan suasana sungai yang hidup.' },
+      { nomor: 2, durasiDetik: 15, deskripsiVisual: 'Mak Siti menyapa pelanggan dari atas perahu.', narasi: 'Dialog dua tokoh tentang buah segar.' },
+      { nomor: 3, durasiDetik: 15, deskripsiVisual: 'Matahari pagi menyinari pasar terapung.', narasi: 'penutup hangat tentang warisan budaya.' }
+    ],
+    paletWarna: 'biru langit pagi, hijau muda, kuning emas',
+    suasanaMusik: 'seruling bambu dan kendang ringan',
+    gayaNarasi: 'narator tenang, ramah'
+  };
+  const proyekKustom = pasangAudioTemplate(
+    templateKustom,
+    susunLinimasaTemplate(templateKustom, bangunNaskahTemplate(templateKustom), bangunTokohTemplate(templateKustom))
+  );
+  assert.equal(proyekKustom.scenes.reduce((s, x) => s + x.durasi, 0), 45);
+  assert.equal(pemeriksaSiapEkspor(proyekKustom).every((x) => x.lolos), true);
+
+  // Uji alur 5 tahap, persentase, retry per tahap, & variasi
+  const persentaseTercatat = [];
+  const sesi = buatSesiAlurSatuKlik(TEMPLATE_PRESET_SATU_KLIK[0], {
+    jedaMs: 0,
+    injeksiGagalTahap: [3],
+    onUpdate: (_st, _pr, info) => persentaseTercatat.push(info.persentase)
+  });
+  const hasilGagal = await sesi.mulai();
+  assert.equal(hasilGagal.sukses, false);
+  assert.equal(hasilGagal.tahapGagal, 3);
+  assert.equal(sesi.ambilStatus()[0].status, 'selesai');
+  assert.equal(sesi.ambilStatus()[1].status, 'selesai');
+  assert.equal(sesi.ambilStatus()[2].status, 'gagal');
+
+  const hasilPulih = await sesi.cobaLagiTahap(3);
+  assert.equal(hasilPulih.sukses, true);
+  assert.equal(sesi.ambilPersentase(), 100);
+  assert.ok(persentaseTercatat.includes(20) && persentaseTercatat.includes(100));
+  assert.equal(hasilPulih.proyek.judul, 'Tiga Detik Sebelum Lampu Hijau');
+
+  const sesiVariasi = buatSesiAlurSatuKlik(TEMPLATE_PRESET_SATU_KLIK[0], { jedaMs: 0, variasiSeed: 1 });
+  const hasilVariasi = await sesiVariasi.mulai();
+  assert.equal(hasilVariasi.sukses, true);
+  assert.equal(hasilVariasi.proyek.variasiSeed, 1);
+  assert.notEqual(hasilVariasi.proyek.judul, hasilPulih.proyek.judul);
 });
+
+
+

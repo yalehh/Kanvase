@@ -5,7 +5,6 @@ import { acakResep, buatResepBaku, buatWarnaBaku, buatAltTextTokoh } from '../..
 import { POSE_LIST } from '../../lib/pose.js';
 import { PRESET_LATAR, renderScene, ambilPresetLatar } from '../../lib/renderer.js';
 import { renderOpsiPresetLatarGrouped } from '../../lib/latar/preset-latar.js';
-import { PUSTAKA_GERAK_LATAR } from '../../lib/latar/gerak-latar.js';
 import { renderGaleriGaya } from '../galeri-gaya.js';
 import { buatLembarKarakterPng } from '../../lib/ekspor/mesin.js';
 import { daftarProyek, simpanProyek, buatId } from '../../lib/proyek.js';
@@ -13,6 +12,8 @@ import { simpanSatu, bacaPengaturan, tulisPengaturan } from '../../lib/storage.j
 import { bukaModal } from '../../components/modal.js';
 import { tampilkanToast } from '../../components/toast.js';
 import { buatTokohBeruangTosca, buatTimelineContohKamarBelajar } from '../../lib/tokoh/animasi-aksi.js';
+import { PRESET_KARAKTER_BAWAAN, ambilPresetKarakterBawaan } from '../../lib/tokoh/preset-karakter.js';
+import { buatPanelKarakter } from '../../components/panel-karakter.js';
 import { normalisasiKonfigKamarBelajar, SLOT_KARAKTER_KAMAR } from '../../lib/latar/kamar-belajar/index.js';
 import { normalisasiKonfigKafeSantai, SLOT_KARAKTER_KAFE } from '../../lib/latar/kafe-santai/index.js';
 import { buatEditorKamarBelajar } from '../../components/editor-kamar-belajar.js';
@@ -25,7 +26,7 @@ export function buatOpsiProyekDariPembuatLatar({
   latarDipakai,
   penempatanDemo = {},
   tokohUtama,
-  teksNarasiDemo = 'Ayo ikuti cerita seru kita selama tiga puluh detik ke depan!',
+  teksNarasiDemo = 'Ayo belajar fokus dua puluh lima menit di kamar malam ini!',
   isKafe = false,
   specBaru = null
 } = {}) {
@@ -43,12 +44,10 @@ export function buatOpsiProyekDariPembuatLatar({
     latarDipakai || {
       preset,
       warnaUtama: presetMeta?.warnaUtama || '#FBF6EC',
-      warnaAksen: presetMeta?.warnaAksen || '#F6C85F',
-      gerakLatar: presetMeta?.gerakDefault || 'tidak-ada'
+      warnaAksen: presetMeta?.warnaAksen || '#F6C85F'
     }
   );
 
-  // Tepat 5 adegan berdurasi [5, 7, 7, 6, 5] = 30 detik penuh
   const adeganSpec = [
     {
       judul: isKafe ? 'Sapaan Kafe' : 'Pembuka',
@@ -58,27 +57,13 @@ export function buatOpsiProyekDariPembuatLatar({
       ekspresi: 'senang'
     },
     {
-      judul: 'Masalah & Rasa Penasaran',
-      durasi: 7,
-      narasi: 'Pernahkah kamu bertanya bagaimana semuanya bekerja dengan sangat teratur setiap hari?',
-      aksi: 'berpikir',
-      ekspresi: 'bingung'
-    },
-    {
       judul: isKafe ? 'Menu Spesial' : 'Fokus 25 Menit',
-      durasi: 7,
+      durasi: 5,
       narasi: isKafe
         ? 'Nikmati kopi susu hangat dan croissant renyah sambil menyusun ide cerita baru!'
         : 'Bagi waktu belajarmu jadi dua puluh lima menit fokus penuh dan lima menit istirahat!',
       aksi: 'menunjuk',
       ekspresi: 'semangat'
-    },
-    {
-      judul: 'Contoh Praktis',
-      durasi: 6,
-      narasi: 'Mulai dari langkah kecil paling mudah agar kebiasaan baikmu bertahan lebih lama.',
-      aksi: 'mengangguk',
-      ekspresi: 'senang'
     },
     {
       judul: 'Penutup',
@@ -91,7 +76,7 @@ export function buatOpsiProyekDariPembuatLatar({
 
   return {
     judul: judulProyek,
-    pengaturan: { durasi: 30, rasio: '9:16', tujuan: 'Ngajarin', nada: 'hangat' },
+    pengaturan: { durasi: 15, rasio: '9:16', tujuan: 'Ngajarin', nada: 'hangat' },
     tokoh: [tk],
     scenes: adeganSpec.map((item, idx) => ({
       id: buatId('scn'),
@@ -171,10 +156,14 @@ export function renderToolVisual(kontainer, toolId) {
 
     const kategoriUnik = ['Semua', ...Array.from(new Set(katalog.map((t) => t.kategori)))];
 
+    let panelKarakterRef = null;
     const render = () => {
+      panelKarakterRef?.hancurkan?.();
+      panelKarakterRef = null;
       kontainer.innerHTML = `
         <div class="tab-bar">
           <button type="button" class="tab-btn" data-bt-tab="katalog" aria-selected="${mode === 'katalog'}">Katalog 500 Tokoh</button>
+          <button type="button" class="tab-btn" data-bt-tab="modular" aria-selected="${mode === 'modular'}">🎭 Preset & Modular (Panel Karakter)</button>
           <button type="button" class="tab-btn" data-bt-tab="perakit" aria-selected="${mode === 'perakit'}">Perakit Tokoh Kustom</button>
         </div>
         <div id="bt-isi"></div>
@@ -188,6 +177,15 @@ export function renderToolVisual(kontainer, toolId) {
       });
 
       const isi = kontainer.querySelector('#bt-isi');
+      if (mode === 'modular') {
+        panelKarakterRef = buatPanelKarakter({
+          karakterAwal: ambilPresetKarakterBawaan('preset-kiko'),
+          labelTerapkan: '✓ Pakai di Proyek',
+          onTerapkan: (k) => pakaiTokohDiProyek(k)
+        });
+        isi.appendChild(panelKarakterRef.elemen);
+        return;
+      }
       if (mode === 'katalog') {
         const favs = new Set(bacaPengaturan('tokoh-favorit', []));
         const q = cari.trim().toLowerCase();
@@ -497,8 +495,6 @@ export function renderToolVisual(kontainer, toolId) {
   let preset = 'kamar-belajar-malam';
   let wUtama = '#FBF6EC';
   let wAksen = '#F6C85F';
-  let gerakLatarId = 'tidak-ada';
-  let gerakKecepatan = 1;
   let latarKamar = normalisasiKonfigKamarBelajar();
   let latarKafe = normalisasiKonfigKafeSantai();
   const stateLatarBaru = {};
@@ -508,7 +504,8 @@ export function renderToolVisual(kontainer, toolId) {
     if (!stateLatarBaru[spec.id]) stateLatarBaru[spec.id] = spec.normalisasi();
     return stateLatarBaru[spec.id];
   };
-  const tokohUtama = buatTokohBeruangTosca();
+  let presetKarakterDemoId = 'preset-kiko';
+  let tokohUtama = buatTokohBeruangTosca();
   let penempatanDemo = {
     tokohId: tokohUtama.id,
     x: SLOT_KARAKTER_KAMAR.tengah.x,
@@ -550,12 +547,12 @@ export function renderToolVisual(kontainer, toolId) {
           ? specBaru.judulPanggung
           : `${presetMeta?.nama || 'Pratinjau Latar'} (9:16)`;
     const labelTombolBuat = isKafe
-      ? '☕ Buat Proyek Kafe (30s)'
+      ? '☕ Buat Proyek Kafe (15s)'
       : specBaru
         ? specBaru.tombolProyek
         : isKamar
-          ? '🎬 Buat Proyek Kamar (30s)'
-          : `🎬 Buat Proyek ${presetMeta?.nama?.split(' ').slice(0, 2).join(' ') || 'Latar'} (30s)`;
+          ? '🎬 Buat Proyek Kamar (15s)'
+          : `🎬 Buat Proyek ${presetMeta?.nama?.split(' ').slice(0, 2).join(' ') || 'Latar'} (15s)`;
 
     kontainer.innerHTML = `
       <div class="studio-3-kolom" style="align-items:start;">
@@ -566,17 +563,6 @@ export function renderToolVisual(kontainer, toolId) {
             <select id="pl-preset" class="select">
               ${renderOpsiPresetLatarGrouped(preset)}
             </select>
-          </div>
-
-          <div style="padding:0.55rem; border:2px solid var(--warna-garis); border-radius:10px; background:var(--warna-permukaan-2); display:flex; flex-direction:column; gap:0.45rem;">
-            <label class="label-bidang" for="pl-gerak-latar">🌬️ Pustaka Gerak Latar (Real-Time Loop)</label>
-            <select id="pl-gerak-latar" class="select">
-              ${PUSTAKA_GERAK_LATAR.map((g) => `<option value="${g.id}" ${g.id === gerakLatarId ? 'selected' : ''}>${g.ikon} ${g.nama}</option>`).join('')}
-            </select>
-            <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:700;">
-              <span>Kecepatan Gerak (<span id="pl-gerak-kec-lbl">${gerakKecepatan.toFixed(1)}</span>x)</span>
-              <input type="range" id="pl-gerak-kec" min="0.5" max="2" step="0.1" value="${gerakKecepatan}" style="width:115px;" />
-            </label>
           </div>
 
           ${
@@ -595,11 +581,18 @@ export function renderToolVisual(kontainer, toolId) {
         </section>
 
         <section class="kanvas-bungkus">
-          <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
             <strong>${judulLatar}</strong>
-            <label style="font-size:0.78rem; font-weight:700; display:inline-flex; gap:0.3rem; align-items:center;">
-              <input type="checkbox" id="pl-tampil-tokoh" ${tampilkanTokohDemo ? 'checked' : ''} /> 🐻 Kiko (Beruang Tosca)
-            </label>
+            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              <label style="font-size:0.78rem; font-weight:700; display:inline-flex; gap:0.3rem; align-items:center;">
+                <input type="checkbox" id="pl-tampil-tokoh" ${tampilkanTokohDemo ? 'checked' : ''} /> Tampilkan
+              </label>
+              <select id="pl-pilih-preset-tokoh" class="select" style="width:auto; min-height:36px; padding:0.25rem 0.5rem; font-size:0.78rem;">
+                ${PRESET_KARAKTER_BAWAAN.map(
+                  (pk) => `<option value="${pk.id}" ${presetKarakterDemoId === pk.id ? 'selected' : ''}>${pk.nama}</option>`
+                ).join('')}
+              </select>
+            </div>
           </div>
           <div class="panggung-svg-bingkai" data-rasio="9:16" style="aspect-ratio:9/16;">
             <div id="pl-preview" style="width:100%; height:100%; cursor:${isModular ? 'grab' : 'default'};"></div>
@@ -628,16 +621,13 @@ export function renderToolVisual(kontainer, toolId) {
     const btnPutar = kontainer.querySelector('#pl-btn-putar');
 
     const buatKonfigLatarAktif = () => {
-      const dasar = isKamar
+      return isKamar
         ? structuredClone(latarKamar)
         : isKafe
           ? structuredClone(latarKafe)
           : specBaru
             ? structuredClone(ambilAtauBuatLatarBaru(preset))
             : { preset, warnaUtama: wUtama, warnaAksen: wAksen, pola: 'halus' };
-      dasar.gerakLatar = gerakLatarId;
-      dasar.gerakKecepatan = gerakKecepatan;
-      return dasar;
     };
 
     const gambarLatar = (opsiRender = {}) => {
@@ -755,22 +745,17 @@ export function renderToolVisual(kontainer, toolId) {
       if (metaBaru) {
         wUtama = metaBaru.warnaUtama || wUtama;
         wAksen = metaBaru.warnaAksen || wAksen;
-        gerakLatarId = metaBaru.gerakDefault || 'tidak-ada';
       }
       renderPembuatLatar();
     });
-    kontainer.querySelector('#pl-gerak-latar').addEventListener('change', (e) => {
-      gerakLatarId = e.target.value;
-      gambarLatar();
-    });
-    kontainer.querySelector('#pl-gerak-kec').addEventListener('input', (e) => {
-      gerakKecepatan = Number(e.target.value);
-      const lblKec = kontainer.querySelector('#pl-gerak-kec-lbl');
-      if (lblKec) lblKec.textContent = gerakKecepatan.toFixed(1);
-      gambarLatar();
-    });
     kontainer.querySelector('#pl-tampil-tokoh').addEventListener('change', (e) => {
       tampilkanTokohDemo = e.target.checked;
+      gambarLatar();
+    });
+    kontainer.querySelector('#pl-pilih-preset-tokoh').addEventListener('change', (e) => {
+      presetKarakterDemoId = e.target.value;
+      tokohUtama = ambilPresetKarakterBawaan(presetKarakterDemoId);
+      penempatanDemo.tokohId = tokohUtama.id;
       gambarLatar();
     });
     kontainer.querySelector('#pl-narasi').addEventListener('input', (e) => {
@@ -816,7 +801,7 @@ export function renderToolVisual(kontainer, toolId) {
     });
 
     kontainer.querySelector('#pl-buat-proyek').addEventListener('click', async () => {
-      const tk = buatTokohBeruangTosca();
+      const tk = structuredClone(tokohUtama);
       const { buatProyek } = await import('../../lib/proyek.js');
       const { navigasiKe } = await import('../../router.js');
       const latarDipakai = buatKonfigLatarAktif();
@@ -830,7 +815,7 @@ export function renderToolVisual(kontainer, toolId) {
         specBaru
       });
       const p = await buatProyek(opsiProyek);
-      tampilkanToast(`Proyek 30 detik "${opsiProyek.judul}" siap diedit & diekspor!`, 'sukses');
+      tampilkanToast(`Proyek 15 detik "${opsiProyek.judul}" siap diedit!`, 'sukses');
       navigasiKe(`#/proyek/${p.id}/langkah/3`);
     });
 

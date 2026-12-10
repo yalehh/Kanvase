@@ -35,7 +35,7 @@
     "kepribadian": "Karakter suka bercerita santai yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Bapak Bijak dengan ember air",
     "kataKunci": "dimas mahardika bapak bijak sehari-hari & keluarga oval-tinggi ember-air",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-monitor",
@@ -63,7 +63,7 @@
     "kepribadian": "Karakter hemat dan cerdik yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Kakek Penyabar dengan buku catatan",
     "kataKunci": "heru wahyuni kakek penyabar sehari-hari & keluarga pendek-gemuk buku-catatan",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-bintang",
@@ -147,7 +147,7 @@
     "kepribadian": "Karakter hangat dan perhatian yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Adik Bungsu dengan cangkir kopi",
     "kataKunci": "sinta lestari adik bungsu sehari-hari & keluarga robot cangkir-kopi",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-awan",
@@ -175,7 +175,7 @@
     "kepribadian": "Karakter suka bercerita santai yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Anak Kos Hemat dengan buku catatan",
     "kataKunci": "yanto suryani anak kos hemat sehari-hari & keluarga hewan-4kaki buku-catatan",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-berlian",
@@ -231,7 +231,7 @@
     "kepribadian": "Karakter ceria penuh tanya yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Perantau Tangguh dengan buku catatan",
     "kataKunci": "eko firmansyah perantau tangguh sehari-hari & keluarga siluet buku-catatan",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-kucing",
@@ -287,7 +287,7 @@
     "kepribadian": "Karakter hangat dan perhatian yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Paman Lucu dengan botol tumbler",
     "kataKunci": "mira wijaya paman lucu sehari-hari & keluarga stickman-tebal botol-tumbler",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-lebar",
@@ -343,7 +343,7 @@
     "kepribadian": "Karakter hemat dan cerdik yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Ibu Rumah Tangga dengan buku catatan",
     "kataKunci": "teguh pasaribu ibu rumah tangga sehari-hari & keluarga kotak buku-catatan",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-bulat",
@@ -483,7 +483,7 @@
     "kepribadian": "Karakter hemat dan cerdik yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Adik Bungsu dengan ember air",
     "kataKunci": "nita mahardika adik bungsu sehari-hari & keluarga robot ember-air",
-    "ekspresiDefault": "lelah",
+    "ekspresiDefault": "ngantuk",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-kotak",
@@ -539,7 +539,7 @@
     "kepribadian": "Karakter selalu siap menolong yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Tetangga Ramah dengan ikal pendek",
     "kataKunci": "vina tambunan tetangga ramah sehari-hari & keluarga melayang tanpa-aksesori",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-burung",
@@ -623,7 +623,7 @@
     "kepribadian": "Karakter hemat dan cerdik yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Paman Lucu dengan ponsel rekam",
     "kataKunci": "heru suryani paman lucu sehari-hari & keluarga stickman-tebal ponsel-rekam",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-heksagon",
@@ -651,7 +651,7 @@
     "kepribadian": "Karakter ceria penuh tanya yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Tante Jago Masak dengan cangkir kopi",
     "kataKunci": "lutfi basuki tante jago masak sehari-hari & keluarga bulat cangkir-kopi",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-bulat",
@@ -791,7 +791,7 @@
     "kepribadian": "Karakter ceria penuh tanya yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Kakak Peduli dengan ponsel rekam",
     "kataKunci": "eko pasaribu kakak peduli sehari-hari & keluarga balita ponsel-rekam",
-    "ekspresiDefault": "lelah",
+    "ekspresiDefault": "ngantuk",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-tetes",
@@ -819,7 +819,7 @@
     "kepribadian": "Karakter selalu siap menolong yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Adik Bungsu dengan kuncir kuda",
     "kataKunci": "intan wardani adik bungsu sehari-hari & keluarga robot tanpa-aksesori",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-beruang",
@@ -847,7 +847,7 @@
     "kepribadian": "Karakter hangat dan perhatian yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Anak Kos Hemat dengan buku catatan",
     "kataKunci": "mira suherman anak kos hemat sehari-hari & keluarga hewan-4kaki buku-catatan",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-monitor",
@@ -875,7 +875,7 @@
     "kepribadian": "Karakter suka bercerita santai yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Tetangga Ramah dengan buku catatan",
     "kataKunci": "rani kambuaya tetangga ramah sehari-hari & keluarga melayang buku-catatan",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-segitiga",
@@ -931,7 +931,7 @@
     "kepribadian": "Karakter ceria penuh tanya yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Balita Aktif dengan buku catatan",
     "kataKunci": "agus mahardika balita aktif sehari-hari & keluarga stickman-garis buku-catatan",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-segitiga",
@@ -987,7 +987,7 @@
     "kepribadian": "Karakter hangat dan perhatian yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Tante Jago Masak dengan payung lipat",
     "kataKunci": "gani tambunan tante jago masak sehari-hari & keluarga bulat payung-lipat",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-apel",
@@ -1015,7 +1015,7 @@
     "kepribadian": "Karakter suka bercerita santai yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Ibu Rumah Tangga dengan botol tumbler",
     "kataKunci": "kemal sugiarto ibu rumah tangga sehari-hari & keluarga kotak botol-tumbler",
-    "ekspresiDefault": "bicara",
+    "ekspresiDefault": "jahil",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-oval",
@@ -1043,7 +1043,7 @@
     "kepribadian": "Karakter hemat dan cerdik yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Bapak Bijak dengan tas belanja",
     "kataKunci": "nita lestari bapak bijak sehari-hari & keluarga oval-tinggi tas-belanja",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-botol",
@@ -1071,7 +1071,7 @@
     "kepribadian": "Karakter ceria penuh tanya yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Kakek Penyabar dengan payung lipat",
     "kataKunci": "riska suryani kakek penyabar sehari-hari & keluarga pendek-gemuk payung-lipat",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-kacang",
@@ -1099,7 +1099,7 @@
     "kepribadian": "Karakter selalu siap menolong yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Nenek Ceria dengan hijab segiempat",
     "kataKunci": "vina basuki nenek ceria sehari-hari & keluarga kurus-tinggi tanpa-aksesori",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-buku",
@@ -1127,7 +1127,7 @@
     "kepribadian": "Karakter hangat dan perhatian yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Kakak Peduli dengan buku catatan",
     "kataKunci": "anisa firmansyah kakak peduli sehari-hari & keluarga balita buku-catatan",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-segitiga",
@@ -1155,7 +1155,7 @@
     "kepribadian": "Karakter suka bercerita santai yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Adik Bungsu dengan cangkir kopi",
     "kataKunci": "dimas atmaja adik bungsu sehari-hari & keluarga robot cangkir-kopi",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-bulat",
@@ -1183,7 +1183,7 @@
     "kepribadian": "Karakter hemat dan cerdik yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Anak Kos Hemat dengan ponsel rekam",
     "kataKunci": "heru wijaya anak kos hemat sehari-hari & keluarga hewan-4kaki ponsel-rekam",
-    "ekspresiDefault": "jahil",
+    "ekspresiDefault": "lelah",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-buku",
@@ -1267,7 +1267,7 @@
     "kepribadian": "Karakter hangat dan perhatian yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Balita Aktif dengan ponsel rekam",
     "kataKunci": "sinta wardani balita aktif sehari-hari & keluarga stickman-garis ponsel-rekam",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-beruang",
@@ -1295,7 +1295,7 @@
     "kepribadian": "Karakter suka bercerita santai yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Paman Lucu dengan tas belanja",
     "kataKunci": "yanto suherman paman lucu sehari-hari & keluarga stickman-tebal tas-belanja",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-oval",
@@ -1351,7 +1351,7 @@
     "kepribadian": "Karakter ceria penuh tanya yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Ibu Rumah Tangga dengan ember air",
     "kataKunci": "eko hutapea ibu rumah tangga sehari-hari & keluarga kotak ember-air",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-koin",
@@ -1491,7 +1491,7 @@
     "kepribadian": "Karakter ceria penuh tanya yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Adik Bungsu dengan cangkir kopi",
     "kataKunci": "agus lestari adik bungsu sehari-hari & keluarga robot cangkir-kopi",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-botol",
@@ -1519,7 +1519,7 @@
     "kepribadian": "Karakter selalu siap menolong yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Anak Kos Hemat dengan ikal pendek",
     "kataKunci": "citra suryani anak kos hemat sehari-hari & keluarga hewan-4kaki tanpa-aksesori",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-koin",
@@ -1547,7 +1547,7 @@
     "kepribadian": "Karakter hangat dan perhatian yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Tetangga Ramah dengan buku catatan",
     "kataKunci": "gani basuki tetangga ramah sehari-hari & keluarga melayang buku-catatan",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-oval",
@@ -1575,7 +1575,7 @@
     "kepribadian": "Karakter suka bercerita santai yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Perantau Tangguh dengan ponsel rekam",
     "kataKunci": "kemal firmansyah perantau tangguh sehari-hari & keluarga siluet ponsel-rekam",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-beruang",
@@ -1603,7 +1603,7 @@
     "kepribadian": "Karakter hemat dan cerdik yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Balita Aktif dengan ponsel rekam",
     "kataKunci": "nita atmaja balita aktif sehari-hari & keluarga stickman-garis ponsel-rekam",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-tetes",
@@ -1631,7 +1631,7 @@
     "kepribadian": "Karakter ceria penuh tanya yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Paman Lucu dengan tas belanja",
     "kataKunci": "riska wijaya paman lucu sehari-hari & keluarga stickman-tebal tas-belanja",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-monitor",
@@ -1659,7 +1659,7 @@
     "kepribadian": "Karakter selalu siap menolong yang cocok untuk cerita sehari-hari & keluarga.",
     "ciriKhas": "Tante Jago Masak dengan panjang lurus",
     "kataKunci": "vina raharjo tante jago masak sehari-hari & keluarga bulat tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-monitor",
@@ -1743,7 +1743,7 @@
     "kepribadian": "Karakter sabar membimbing yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Siswa SMA Kreatif dengan botol tumbler",
     "kataKunci": "teguh firmansyah siswa sma kreatif pelajar & pendidikan pendek-gemuk botol-tumbler",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-beruang",
@@ -1855,7 +1855,7 @@
     "kepribadian": "Karakter tekun mencatat yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Kepala Sekolah dengan kaca pembesar",
     "kataKunci": "kemal pasaribu kepala sekolah pelajar & pendidikan hewan-4kaki kaca-pembesar",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-koin",
@@ -1939,7 +1939,7 @@
     "kepribadian": "Karakter teliti menghitung yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Ketua Pramuka dengan belah tengah",
     "kataKunci": "vina kambuaya ketua pramuka pelajar & pendidikan stickman-garis tanpa-aksesori",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-bintang",
@@ -2079,7 +2079,7 @@
     "kepribadian": "Karakter teliti menghitung yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Guru Teladan dengan rambut bob",
     "kataKunci": "rahma wenda guru teladan pelajar & pendidikan pendek-gemuk tanpa-aksesori",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-botol",
@@ -2191,7 +2191,7 @@
     "kepribadian": "Karakter semangat mencoba hal baru yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Anak Olimpiade Sains dengan buku catatan",
     "kataKunci": "farhan siahaan anak olimpiade sains pelajar & pendidikan hewan-4kaki buku-catatan",
-    "ekspresiDefault": "lelah",
+    "ekspresiDefault": "ngantuk",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-burung",
@@ -2219,7 +2219,7 @@
     "kepribadian": "Karakter teliti menghitung yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Ketua Pramuka dengan jambul tinggi",
     "kataKunci": "jaka hermawan ketua pramuka pelajar & pendidikan melayang tanpa-aksesori",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-kucing",
@@ -2331,7 +2331,7 @@
     "kepribadian": "Karakter semangat mencoba hal baru yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Mahasiswa Skripsi dengan papan klip",
     "kataKunci": "amir fadillah mahasiswa skripsi pelajar & pendidikan bulat papan-klip",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-apel",
@@ -2359,7 +2359,7 @@
     "kepribadian": "Karakter teliti menghitung yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Guru Teladan dengan hijab sport",
     "kataKunci": "dara subagyo guru teladan pelajar & pendidikan kotak tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-burung",
@@ -2415,7 +2415,7 @@
     "kepribadian": "Karakter tekun mencatat yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Kepala Sekolah dengan papan klip",
     "kataKunci": "laksmi kurniawan kepala sekolah pelajar & pendidikan pendek-gemuk papan-klip",
-    "ekspresiDefault": "lelah",
+    "ekspresiDefault": "ngantuk",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-bintang",
@@ -2471,7 +2471,7 @@
     "kepribadian": "Karakter semangat mencoba hal baru yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Anak Olimpiade Sains dengan papan klip",
     "kataKunci": "santi halim anak olimpiade sains pelajar & pendidikan balita papan-klip",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-segitiga",
@@ -2555,7 +2555,7 @@
     "kepribadian": "Karakter tekun mencatat yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Pelajar SMP Aktif dengan papan klip",
     "kataKunci": "doni tarigan pelajar smp aktif pelajar & pendidikan melayang papan-klip",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-burung",
@@ -2583,7 +2583,7 @@
     "kepribadian": "Karakter sabar membimbing yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Siswa SMA Kreatif dengan buku tebal",
     "kataKunci": "imam kartono siswa sma kreatif pelajar & pendidikan siluet buku-tebal",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-buku",
@@ -2639,7 +2639,7 @@
     "kepribadian": "Karakter teliti menghitung yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Guru Teladan dengan rambut bob",
     "kataKunci": "rahma siahaan guru teladan pelajar & pendidikan stickman-tebal tanpa-aksesori",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-kotak",
@@ -2667,7 +2667,7 @@
     "kepribadian": "Karakter haus ilmu dan kritis yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Dosen Pembimbing dengan tas ransel",
     "kataKunci": "sri hermawan dosen pembimbing pelajar & pendidikan bulat tas-ransel",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-oval",
@@ -2695,7 +2695,7 @@
     "kepribadian": "Karakter tekun mencatat yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Kepala Sekolah dengan botol tumbler",
     "kataKunci": "yusuf permana kepala sekolah pelajar & pendidikan kotak botol-tumbler",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-segitiga",
@@ -2723,7 +2723,7 @@
     "kepribadian": "Karakter sabar membimbing yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Penjaga Kantin dengan pena raksasa",
     "kataKunci": "budi hartono penjaga kantin pelajar & pendidikan oval-tinggi pena-raksasa",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-botol",
@@ -2835,7 +2835,7 @@
     "kepribadian": "Karakter tekun mencatat yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Pelajar SMP Aktif dengan laptop kerja",
     "kataKunci": "rian saputra pelajar smp aktif pelajar & pendidikan robot laptop-kerja",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-bulat",
@@ -2863,7 +2863,7 @@
     "kepribadian": "Karakter sabar membimbing yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Siswa SMA Kreatif dengan papan klip",
     "kataKunci": "tri kurniawan siswa sma kreatif pelajar & pendidikan hewan-4kaki papan-klip",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-beruang",
@@ -2947,7 +2947,7 @@
     "kepribadian": "Karakter haus ilmu dan kritis yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Dosen Pembimbing dengan tas ransel",
     "kataKunci": "hadi komara dosen pembimbing pelajar & pendidikan stickman-garis tas-ransel",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-awan",
@@ -3003,7 +3003,7 @@
     "kepribadian": "Karakter sabar membimbing yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Penjaga Kantin dengan botol tumbler",
     "kataKunci": "oki tarigan penjaga kantin pelajar & pendidikan bulat botol-tumbler",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-lebar",
@@ -3031,7 +3031,7 @@
     "kepribadian": "Karakter semangat mencoba hal baru yang cocok untuk cerita pelajar & pendidikan.",
     "ciriKhas": "Anak Olimpiade Sains dengan kaca pembesar",
     "kataKunci": "santi kartono anak olimpiade sains pelajar & pendidikan kotak kaca-pembesar",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-heksagon",
@@ -3087,7 +3087,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Dokter Umum dengan laptop kerja",
     "kataKunci": "kurnia kusuma dokter umum profesi hewan-4kaki laptop-kerja",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-beruang",
@@ -3115,7 +3115,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Perawat Sigap dengan termometer",
     "kataKunci": "nurul mahendra perawat sigap profesi melayang termometer",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-bulat",
@@ -3199,7 +3199,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Tukang Bangunan dengan pendek rapi",
     "kataKunci": "arum sobari tukang bangunan profesi stickman-tebal tanpa-aksesori",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-kapsul",
@@ -3311,7 +3311,7 @@
     "kepribadian": "Karakter ramah melayani warga yang cocok untuk cerita profesi.",
     "ciriKhas": "Barista Kopi dengan termometer",
     "kataKunci": "putri astuti barista kopi profesi pendek-gemuk termometer",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-burung",
@@ -3395,7 +3395,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Pemadam Kebakaran dengan tas selempang",
     "kataKunci": "bima utomo pemadam kebakaran profesi robot tas-selempang",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-beruang",
@@ -3423,7 +3423,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Pilot Pesawat dengan stetoskop",
     "kataKunci": "fani gunawan pilot pesawat profesi hewan-4kaki stetoskop",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-bulat",
@@ -3451,7 +3451,7 @@
     "kepribadian": "Karakter ramah melayani warga yang cocok untuk cerita profesi.",
     "ciriKhas": "Montir Bengkel dengan mikrofon genggam",
     "kataKunci": "iwan suharto montir bengkel profesi melayang mikrofon-genggam",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-heksagon",
@@ -3507,7 +3507,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Desainer Grafis dengan stetoskop",
     "kataKunci": "reza pramudita desainer grafis profesi stickman-garis stetoskop",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-kucing",
@@ -3619,7 +3619,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Seniman Lukis dengan caping petani",
     "kataKunci": "gunawan salim seniman lukis profesi oval-tinggi tanpa-aksesori",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-monitor",
@@ -3647,7 +3647,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Dokter Umum dengan stetoskop",
     "kataKunci": "kurnia sobari dokter umum profesi pendek-gemuk stetoskop",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-bintang",
@@ -3675,7 +3675,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Perawat Sigap dengan mikrofon genggam",
     "kataKunci": "nurul rumainum perawat sigap profesi kurus-tinggi mikrofon-genggam",
-    "ekspresiDefault": "lelah",
+    "ekspresiDefault": "ngantuk",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-bintang",
@@ -3703,7 +3703,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Petani Modern dengan mikrofon genggam",
     "kataKunci": "rudi simanjuntak petani modern profesi balita mikrofon-genggam",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-beruang",
@@ -3731,7 +3731,7 @@
     "kepribadian": "Karakter ramah melayani warga yang cocok untuk cerita profesi.",
     "ciriKhas": "Nelayan Pesisir dengan papan klip",
     "kataKunci": "wati marbun nelayan pesisir profesi robot papan-klip",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-heksagon",
@@ -3759,7 +3759,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Tukang Bangunan dengan helm ojol",
     "kataKunci": "arum astuti tukang bangunan profesi hewan-4kaki tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-awan",
@@ -3843,7 +3843,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Koki Dapur dengan cangkul kecil",
     "kataKunci": "maharani utomo koki dapur profesi stickman-garis cangkul-kecil",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-buku",
@@ -3899,7 +3899,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Pedagang Pasar dengan pendek rapi",
     "kataKunci": "slamet suharto pedagang pasar profesi bulat tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-oval",
@@ -3927,7 +3927,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Polisi Lalu Lintas dengan kamera foto",
     "kataKunci": "yuda mansyur polisi lalu lintas profesi kotak kamera-foto",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-kucing",
@@ -4067,7 +4067,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Desainer Grafis dengan cangkul kecil",
     "kataKunci": "reza salim desainer grafis profesi robot cangkul-kecil",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-monitor",
@@ -4123,7 +4123,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Jurnalis Lapangan dengan laptop kerja",
     "kataKunci": "alif rumainum jurnalis lapangan profesi melayang laptop-kerja",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-kapsul",
@@ -4207,7 +4207,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Dokter Umum dengan jala ikan",
     "kataKunci": "kurnia astuti dokter umum profesi stickman-tebal jala-ikan",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-lebar",
@@ -4263,7 +4263,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Petani Modern dengan jala ikan",
     "kataKunci": "rudi irawan petani modern profesi kotak jala-ikan",
-    "ekspresiDefault": "semangat",
+    "ekspresiDefault": "bingung",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-heksagon",
@@ -4347,7 +4347,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Pengemudi Ojol dengan cangkul kecil",
     "kataKunci": "dodi suharto pengemudi ojol profesi kurus-tinggi cangkul-kecil",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-lebar",
@@ -4375,7 +4375,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Kurir Paket dengan papan klip",
     "kataKunci": "ilham mansyur kurir paket profesi balita papan-klip",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-berlian",
@@ -4459,7 +4459,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Pedagang Pasar dengan caping petani",
     "kataKunci": "slamet mahendra pedagang pasar profesi melayang tanpa-aksesori",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-kacang",
@@ -4515,7 +4515,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Pemadam Kebakaran dengan tablet gambar",
     "kataKunci": "bima salim pemadam kebakaran profesi stickman-garis tablet-gambar",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-bulat",
@@ -4655,7 +4655,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Akuntan Teliti dengan cangkir kopi",
     "kataKunci": "tono astuti akuntan teliti profesi pendek-gemuk cangkir-kopi",
-    "ekspresiDefault": "semangat",
+    "ekspresiDefault": "bingung",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-bintang",
@@ -4683,7 +4683,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Jurnalis Lapangan dengan jala ikan",
     "kataKunci": "alif manullang jurnalis lapangan profesi kurus-tinggi jala-ikan",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-oval",
@@ -4711,7 +4711,7 @@
     "kepribadian": "Karakter ramah melayani warga yang cocok untuk cerita profesi.",
     "ciriKhas": "Atlet Lari dengan papan klip",
     "kataKunci": "danang irawan atlet lari profesi balita papan-klip",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-bulat",
@@ -4739,7 +4739,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Seniman Lukis dengan caping petani",
     "kataKunci": "gunawan utomo seniman lukis profesi robot tanpa-aksesori",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-monitor",
@@ -4963,7 +4963,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Koki Dapur dengan papan klip",
     "kataKunci": "maharani salim koki dapur profesi oval-tinggi papan-klip",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-bulat",
@@ -4991,7 +4991,7 @@
     "kepribadian": "Karakter ramah melayani warga yang cocok untuk cerita profesi.",
     "ciriKhas": "Barista Kopi dengan ponsel rekam",
     "kataKunci": "putri sobari barista kopi profesi pendek-gemuk ponsel-rekam",
-    "ekspresiDefault": "semangat",
+    "ekspresiDefault": "bingung",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-monitor",
@@ -5019,7 +5019,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Pedagang Pasar dengan pendek rapi",
     "kataKunci": "slamet rumainum pedagang pasar profesi kurus-tinggi tanpa-aksesori",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-bintang",
@@ -5047,7 +5047,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Polisi Lalu Lintas dengan cangkul kecil",
     "kataKunci": "yuda simanjuntak polisi lalu lintas profesi balita cangkul-kecil",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-bintang",
@@ -5075,7 +5075,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Pemadam Kebakaran dengan ponsel rekam",
     "kataKunci": "bima marbun pemadam kebakaran profesi robot ponsel-rekam",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-koin",
@@ -5103,7 +5103,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Pilot Pesawat dengan papan klip",
     "kataKunci": "fani astuti pilot pesawat profesi hewan-4kaki papan-klip",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-beruang",
@@ -5271,7 +5271,7 @@
     "kepribadian": "Karakter ramah melayani warga yang cocok untuk cerita profesi.",
     "ciriKhas": "Atlet Lari dengan kamera foto",
     "kataKunci": "danang mansyur atlet lari profesi kotak kamera-foto",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-kacang",
@@ -5299,7 +5299,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Seniman Lukis dengan ikat kepala",
     "kataKunci": "gunawan pramudita seniman lukis profesi oval-tinggi tanpa-aksesori",
-    "ekspresiDefault": "semangat",
+    "ekspresiDefault": "bingung",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-monitor",
@@ -5355,7 +5355,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Perawat Sigap dengan mikrofon genggam",
     "kataKunci": "prabu susanto perawat sigap profesi kurus-tinggi mikrofon-genggam",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-burung",
@@ -5383,7 +5383,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Petani Modern dengan termometer",
     "kataKunci": "satria mulyono petani modern profesi balita termometer",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-bulat",
@@ -5467,7 +5467,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Pengemudi Ojol dengan tablet gambar",
     "kataKunci": "endah santoso pengemudi ojol profesi melayang tablet-gambar",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-botol",
@@ -5635,7 +5635,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Pemadam Kebakaran dengan termometer",
     "kataKunci": "candra wibowo pemadam kebakaran profesi oval-tinggi termometer",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-apel",
@@ -5663,7 +5663,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Pilot Pesawat dengan laptop kerja",
     "kataKunci": "galih panggabean pilot pesawat profesi pendek-gemuk laptop-kerja",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-monitor",
@@ -5691,7 +5691,7 @@
     "kepribadian": "Karakter ramah melayani warga yang cocok untuk cerita profesi.",
     "ciriKhas": "Montir Bengkel dengan tablet gambar",
     "kataKunci": "kartika wulandari montir bengkel profesi kurus-tinggi tablet-gambar",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-kucing",
@@ -5719,7 +5719,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Programmer Andal dengan topi bisbol",
     "kataKunci": "niken purba programmer andal profesi balita tanpa-aksesori",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-oval",
@@ -5747,7 +5747,7 @@
     "kepribadian": "Karakter profesional dan cekatan yang cocok untuk cerita profesi.",
     "ciriKhas": "Desainer Grafis dengan papan klip",
     "kataKunci": "rini mangkualam desainer grafis profesi robot papan-klip",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-koin",
@@ -5831,7 +5831,7 @@
     "kepribadian": "Karakter ramah melayani warga yang cocok untuk cerita profesi.",
     "ciriKhas": "Atlet Lari dengan cangkul kecil",
     "kataKunci": "dewi mulyono atlet lari profesi siluet cangkul-kecil",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-lebar",
@@ -5859,7 +5859,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Seniman Lukis dengan topi bisbol",
     "kataKunci": "hendra matondang seniman lukis profesi stickman-garis tanpa-aksesori",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-kotak",
@@ -5943,7 +5943,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Petani Modern dengan kuas lukis",
     "kataKunci": "satria hakim petani modern profesi kotak kuas-lukis",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-botol",
@@ -5999,7 +5999,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Tukang Bangunan dengan helm proyek",
     "kataKunci": "bagas budiman tukang bangunan profesi pendek-gemuk tanpa-aksesori",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-kotak",
@@ -6055,7 +6055,7 @@
     "kepribadian": "Karakter santai tapi akurat yang cocok untuk cerita profesi.",
     "ciriKhas": "Kurir Paket dengan termometer",
     "kataKunci": "indra mambrasar kurir paket profesi balita termometer",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-monitor",
@@ -6083,7 +6083,7 @@
     "kepribadian": "Karakter berani ambil inisiatif yang cocok untuk cerita profesi.",
     "ciriKhas": "Koki Dapur dengan kuas lukis",
     "kataKunci": "melati wibowo koki dapur profesi robot kuas-lukis",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-buku",
@@ -6139,7 +6139,7 @@
     "kepribadian": "Karakter pekerja keras pantang menyerah yang cocok untuk cerita profesi.",
     "ciriKhas": "Pedagang Pasar dengan topi bisbol",
     "kataKunci": "taufik wulandari pedagang pasar profesi melayang tanpa-aksesori",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-awan",
@@ -6167,7 +6167,7 @@
     "kepribadian": "Karakter menjaga warisan luhur yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Dalang Muda dengan dayung perahu",
     "kataKunci": "ujang latuconsina dalang muda budaya & nusantara kotak dayung-perahu",
-    "ekspresiDefault": "semangat",
+    "ekspresiDefault": "bingung",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-kapsul",
@@ -6223,7 +6223,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendekar Silat dengan buku tebal",
     "kataKunci": "darma anggraini pendekar silat budaya & nusantara pendek-gemuk buku-tebal",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-bulat",
@@ -6279,7 +6279,7 @@
     "kepribadian": "Karakter cinta tradisi daerah yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pemain Gamelan dengan udeng bali",
     "kataKunci": "laras rangkuti pemain gamelan budaya & nusantara balita tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-monitor",
@@ -6363,7 +6363,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendongeng Daerah dengan dayung perahu",
     "kataKunci": "widy fauzi pendongeng daerah budaya & nusantara melayang dayung-perahu",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-bintang",
@@ -6391,7 +6391,7 @@
     "kepribadian": "Karakter bijak bertutur kata yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Musisi Sasando dengan lampion cahaya",
     "kataKunci": "ayu piliang musisi sasando budaya & nusantara siluet lampion-cahaya",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-bintang",
@@ -6419,7 +6419,7 @@
     "kepribadian": "Karakter cinta tradisi daerah yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Penanam Padi dengan blangkon jawa",
     "kataKunci": "eka wicaksono penanam padi budaya & nusantara stickman-garis tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-awan",
@@ -6447,7 +6447,7 @@
     "kepribadian": "Karakter menjaga warisan luhur yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Dalang Muda dengan topeng pesta",
     "kataKunci": "indah darmawan dalang muda budaya & nusantara stickman-tebal topeng-pesta",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-buku",
@@ -6503,7 +6503,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendekar Silat dengan keranjang panen",
     "kataKunci": "raka setiawan pendekar silat budaya & nusantara kotak keranjang-panen",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-koin",
@@ -6531,7 +6531,7 @@
     "kepribadian": "Karakter bijak bertutur kata yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pembatik Tulis dengan kendang kecil",
     "kataKunci": "surya sihombing pembatik tulis budaya & nusantara oval-tinggi kendang-kecil",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-koin",
@@ -6587,7 +6587,7 @@
     "kepribadian": "Karakter menjaga warisan luhur yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pengrajin Wayang dengan payung lipat",
     "kataKunci": "cahya saragih pengrajin wayang budaya & nusantara kurus-tinggi payung-lipat",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-botol",
@@ -6727,7 +6727,7 @@
     "kepribadian": "Karakter menjaga warisan luhur yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Dalang Muda dengan buku tebal",
     "kataKunci": "ujang rangkuti dalang muda budaya & nusantara siluet buku-tebal",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-berlian",
@@ -6755,7 +6755,7 @@
     "kepribadian": "Karakter penuh wibawa dan lembut yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Penari Tradisional dengan topeng pesta",
     "kataKunci": "andi cahyadi penari tradisional budaya & nusantara stickman-garis topeng-pesta",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-botol",
@@ -6839,7 +6839,7 @@
     "kepribadian": "Karakter cinta tradisi daerah yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pemain Gamelan dengan peci hitam",
     "kataKunci": "laras piliang pemain gamelan budaya & nusantara kotak tanpa-aksesori",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-segitiga",
@@ -6867,7 +6867,7 @@
     "kepribadian": "Karakter menjaga warisan luhur yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pengrajin Wayang dengan buku tebal",
     "kataKunci": "pandu wicaksono pengrajin wayang budaya & nusantara oval-tinggi buku-tebal",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-apel",
@@ -6923,7 +6923,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendongeng Daerah dengan keranjang panen",
     "kataKunci": "widy yoku pendongeng daerah budaya & nusantara kurus-tinggi keranjang-panen",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-oval",
@@ -6951,7 +6951,7 @@
     "kepribadian": "Karakter bijak bertutur kata yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Musisi Sasando dengan topeng pesta",
     "kataKunci": "ayu setiawan musisi sasando budaya & nusantara balita topeng-pesta",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-kotak",
@@ -6979,7 +6979,7 @@
     "kepribadian": "Karakter cinta tradisi daerah yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Penanam Padi dengan blangkon jawa",
     "kataKunci": "eka sihombing penanam padi budaya & nusantara robot tanpa-aksesori",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-oval",
@@ -7063,7 +7063,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendekar Silat dengan topeng pesta",
     "kataKunci": "raka latuconsina pendekar silat budaya & nusantara siluet topeng-pesta",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-segitiga",
@@ -7091,7 +7091,7 @@
     "kepribadian": "Karakter bijak bertutur kata yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pembatik Tulis dengan payung lipat",
     "kataKunci": "surya nasution pembatik tulis budaya & nusantara stickman-garis payung-lipat",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-kotak",
@@ -7147,7 +7147,7 @@
     "kepribadian": "Karakter menjaga warisan luhur yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pengrajin Wayang dengan keris hias",
     "kataKunci": "cahya baskoro pengrajin wayang budaya & nusantara bulat keris-hias",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-kotak",
@@ -7175,7 +7175,7 @@
     "kepribadian": "Karakter penuh wibawa dan lembut yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Penjaga Adat dengan payung lipat",
     "kataKunci": "fitri rangkuti penjaga adat budaya & nusantara kotak payung-lipat",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-apel",
@@ -7203,7 +7203,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendongeng Daerah dengan keranjang panen",
     "kataKunci": "joko cahyadi pendongeng daerah budaya & nusantara oval-tinggi keranjang-panen",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-monitor",
@@ -7231,7 +7231,7 @@
     "kepribadian": "Karakter bijak bertutur kata yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Musisi Sasando dengan dayung perahu",
     "kataKunci": "nia hidayat musisi sasando budaya & nusantara pendek-gemuk dayung-perahu",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-kapsul",
@@ -7343,7 +7343,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendekar Silat dengan buku tebal",
     "kataKunci": "darma darmawan pendekar silat budaya & nusantara hewan-4kaki buku-tebal",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-bintang",
@@ -7371,7 +7371,7 @@
     "kepribadian": "Karakter bijak bertutur kata yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pembatik Tulis dengan keris hias",
     "kataKunci": "hana yoku pembatik tulis budaya & nusantara melayang keris-hias",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-kucing",
@@ -7455,7 +7455,7 @@
     "kepribadian": "Karakter penuh wibawa dan lembut yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Penjaga Adat dengan kuas lukis",
     "kataKunci": "sari kencana penjaga adat budaya & nusantara stickman-tebal kuas-lukis",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-kacang",
@@ -7483,7 +7483,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendongeng Daerah dengan buku tebal",
     "kataKunci": "widy saragih pendongeng daerah budaya & nusantara bulat buku-tebal",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-beruang",
@@ -7511,7 +7511,7 @@
     "kepribadian": "Karakter bijak bertutur kata yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Musisi Sasando dengan dayung perahu",
     "kataKunci": "ayu latuconsina musisi sasando budaya & nusantara kotak dayung-perahu",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-heksagon",
@@ -7539,7 +7539,7 @@
     "kepribadian": "Karakter cinta tradisi daerah yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Penanam Padi dengan cepol sanggul",
     "kataKunci": "eka nasution penanam padi budaya & nusantara oval-tinggi tanpa-aksesori",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-burung",
@@ -7567,7 +7567,7 @@
     "kepribadian": "Karakter menjaga warisan luhur yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Dalang Muda dengan kendang kecil",
     "kataKunci": "indah anggraini dalang muda budaya & nusantara pendek-gemuk kendang-kecil",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-heksagon",
@@ -7679,7 +7679,7 @@
     "kepribadian": "Karakter cinta tradisi daerah yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pemain Gamelan dengan caping petani",
     "kataKunci": "zahra hidayat pemain gamelan budaya & nusantara hewan-4kaki tanpa-aksesori",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-segitiga",
@@ -7763,7 +7763,7 @@
     "kepribadian": "Karakter lincah penuh ekspresi yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Pendongeng Daerah dengan lampion cahaya",
     "kataKunci": "joko wicaksono pendongeng daerah budaya & nusantara stickman-garis lampion-cahaya",
-    "ekspresiDefault": "semangat",
+    "ekspresiDefault": "bingung",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-beruang",
@@ -7791,7 +7791,7 @@
     "kepribadian": "Karakter bijak bertutur kata yang cocok untuk cerita budaya & nusantara.",
     "ciriKhas": "Musisi Sasando dengan dayung perahu",
     "kataKunci": "nia darmawan musisi sasando budaya & nusantara stickman-tebal dayung-perahu",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-buku",
@@ -7847,7 +7847,7 @@
     "kepribadian": "Karakter penuh keajaiban yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Penyihir Baik Hati dengan sayap peri",
     "kataKunci": "indah hidayat penyihir baik hati fantasi & dongeng kotak sayap-peri",
-    "ekspresiDefault": "jahil",
+    "ekspresiDefault": "lelah",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-beruang",
@@ -7875,7 +7875,7 @@
     "kepribadian": "Karakter suka menolong pengembara yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Naga Mini Penjaga dengan tongkat sihir",
     "kataKunci": "mega fauzi naga mini penjaga fantasi & dongeng oval-tinggi tongkat-sihir",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-kacang",
@@ -7987,7 +7987,7 @@
     "kepribadian": "Karakter penuh keajaiban yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Putri Negeri Awan dengan pedang mainan",
     "kataKunci": "cahya yoku putri negeri awan fantasi & dongeng robot pedang-mainan",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-oval",
@@ -8043,7 +8043,7 @@
     "kepribadian": "Karakter jenaka dan penuh teka-teki yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Penjaga Mata Air dengan pedang mainan",
     "kataKunci": "joko sihombing penjaga mata air fantasi & dongeng melayang pedang-mainan",
-    "ekspresiDefault": "lelah",
+    "ekspresiDefault": "ngantuk",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-kacang",
@@ -8071,7 +8071,7 @@
     "kepribadian": "Karakter setia kawan yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Kurcaci Pengrajin dengan sayap peri",
     "kataKunci": "nia kencana kurcaci pengrajin fantasi & dongeng siluet sayap-peri",
-    "ekspresiDefault": "lelah",
+    "ekspresiDefault": "ngantuk",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-beruang",
@@ -8127,7 +8127,7 @@
     "kepribadian": "Karakter penuh keajaiban yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Penyihir Baik Hati dengan topeng pesta",
     "kataKunci": "wahyu pratama penyihir baik hati fantasi & dongeng stickman-tebal topeng-pesta",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-kucing",
@@ -8155,7 +8155,7 @@
     "kepribadian": "Karakter suka menolong pengembara yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Naga Mini Penjaga dengan pedang mainan",
     "kataKunci": "arif purnama naga mini penjaga fantasi & dongeng bulat pedang-mainan",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-buku",
@@ -8407,7 +8407,7 @@
     "kepribadian": "Karakter penuh keajaiban yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Penyihir Baik Hati dengan balon merah",
     "kataKunci": "irfan yulianto penyihir baik hati fantasi & dongeng siluet balon-merah",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-lebar",
@@ -8575,7 +8575,7 @@
     "kepribadian": "Karakter suka menolong pengembara yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Hantu Kartun Lucu dengan sayap peri",
     "kataKunci": "gita pratama hantu kartun lucu fantasi & dongeng pendek-gemuk sayap-peri",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-beruang",
@@ -8603,7 +8603,7 @@
     "kepribadian": "Karakter jenaka dan penuh teka-teki yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Penjaga Mata Air dengan sayap naga",
     "kataKunci": "kirana purnama penjaga mata air fantasi & dongeng kurus-tinggi sayap-naga",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-kucing",
@@ -8631,7 +8631,7 @@
     "kepribadian": "Karakter setia kawan yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Kurcaci Pengrajin dengan tongkat sihir",
     "kataKunci": "nugroho daulay kurcaci pengrajin fantasi & dongeng balita tongkat-sihir",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-buku",
@@ -8659,7 +8659,7 @@
     "kepribadian": "Karakter pemimpi pemberani yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Ksatria Bintang dengan tanduk naga",
     "kataKunci": "rizki prameswari ksatria bintang fantasi & dongeng robot tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-buku",
@@ -8743,7 +8743,7 @@
     "kepribadian": "Karakter jenaka dan penuh teka-teki yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Peri Hutan dengan balon merah",
     "kataKunci": "dina lubis peri hutan fantasi & dongeng siluet balon-merah",
-    "ekspresiDefault": "bicara",
+    "ekspresiDefault": "jahil",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-segitiga",
@@ -8799,7 +8799,7 @@
     "kepribadian": "Karakter pemimpi pemberani yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Kesatria Nusantara dengan topi penyihir",
     "kataKunci": "made handayani kesatria nusantara fantasi & dongeng stickman-tebal tanpa-aksesori",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-koin",
@@ -8883,7 +8883,7 @@
     "kepribadian": "Karakter jenaka dan penuh teka-teki yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Penjaga Mata Air dengan pedang mainan",
     "kataKunci": "yani nugraha penjaga mata air fantasi & dongeng oval-tinggi pedang-mainan",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-kapsul",
@@ -8939,7 +8939,7 @@
     "kepribadian": "Karakter pemimpi pemberani yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Ksatria Bintang dengan mahkota emas",
     "kataKunci": "fajar sikumbang ksatria bintang fantasi & dongeng kurus-tinggi tanpa-aksesori",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-kapsul",
@@ -8967,7 +8967,7 @@
     "kepribadian": "Karakter penuh keajaiban yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Penyihir Baik Hati dengan perisai kayu",
     "kataKunci": "irfan adriansyah penyihir baik hati fantasi & dongeng balita perisai-kayu",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-heksagon",
@@ -9107,7 +9107,7 @@
     "kepribadian": "Karakter penuh keajaiban yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Putri Negeri Awan dengan sayap peri",
     "kataKunci": "damar prameswari putri negeri awan fantasi & dongeng stickman-garis sayap-peri",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-heksagon",
@@ -9135,7 +9135,7 @@
     "kepribadian": "Karakter suka menolong pengembara yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Hantu Kartun Lucu dengan pedang mainan",
     "kataKunci": "gita kosasih hantu kartun lucu fantasi & dongeng stickman-tebal pedang-mainan",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-apel",
@@ -9163,7 +9163,7 @@
     "kepribadian": "Karakter jenaka dan penuh teka-teki yang cocok untuk cerita fantasi & dongeng.",
     "ciriKhas": "Penjaga Mata Air dengan sayap peri",
     "kataKunci": "kirana pattimura penjaga mata air fantasi & dongeng bulat sayap-peri",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-lebar",
@@ -9275,7 +9275,7 @@
     "kepribadian": "Karakter berpikir logis cepat yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Alien Penasaran dengan headset gaming",
     "kataKunci": "kemal wijaya alien penasaran fiksi ilmiah & luar angkasa melayang headset-gaming",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-apel",
@@ -9303,7 +9303,7 @@
     "kepribadian": "Karakter mengamati dengan takjub yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Robot Asisten dengan kompas petualang",
     "kataKunci": "nita raharjo robot asisten fiksi ilmiah & luar angkasa siluet kompas-petualang",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-buku",
@@ -9415,7 +9415,7 @@
     "kepribadian": "Karakter berpikir logis cepat yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "AI Berwujud dengan tablet gambar",
     "kataKunci": "dimas kambuaya ai berwujud fiksi ilmiah & luar angkasa robot tablet-gambar",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-awan",
@@ -9443,7 +9443,7 @@
     "kepribadian": "Karakter mengamati dengan takjub yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Teknisi Stasiun Luar Angkasa dengan lampu ring",
     "kataKunci": "heru hutapea teknisi stasiun luar angkasa fiksi ilmiah & luar angkasa oval-tinggi lampu-ring",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-bintang",
@@ -9527,7 +9527,7 @@
     "kepribadian": "Karakter penasaran pada hal baru yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Robot Asisten dengan tablet gambar",
     "kataKunci": "sinta tambunan robot asisten fiksi ilmiah & luar angkasa balita tablet-gambar",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-tetes",
@@ -9583,7 +9583,7 @@
     "kepribadian": "Karakter mengamati dengan takjub yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Kapten Pesawat Orbit dengan mikrofon podcast",
     "kataKunci": "bambang lestari kapten pesawat orbit fiksi ilmiah & luar angkasa robot mikrofon-podcast",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-bintang",
@@ -9639,7 +9639,7 @@
     "kepribadian": "Karakter siap menjelajah galaksi yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "AI Berwujud dengan hijab sport",
     "kataKunci": "intan basuki ai berwujud fiksi ilmiah & luar angkasa siluet tanpa-aksesori",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-monitor",
@@ -9695,7 +9695,7 @@
     "kepribadian": "Karakter berpikir logis cepat yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Astronot Nusantara dengan tablet gambar",
     "kataKunci": "rani atmaja astronot nusantara fiksi ilmiah & luar angkasa stickman-tebal tablet-gambar",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-burung",
@@ -9723,7 +9723,7 @@
     "kepribadian": "Karakter mengamati dengan takjub yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Alien Penasaran dengan kompas petualang",
     "kataKunci": "teguh wijaya alien penasaran fiksi ilmiah & luar angkasa bulat kompas-petualang",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-kucing",
@@ -9779,7 +9779,7 @@
     "kepribadian": "Karakter siap menjelajah galaksi yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Ilmuwan Kuantum dengan jambul tinggi",
     "kataKunci": "citra pasaribu ilmuwan kuantum fiksi ilmiah & luar angkasa oval-tinggi tanpa-aksesori",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-oval",
@@ -9835,7 +9835,7 @@
     "kepribadian": "Karakter berpikir logis cepat yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Penjelajah Bulan dengan jam tangan besar",
     "kataKunci": "kemal suherman penjelajah bulan fiksi ilmiah & luar angkasa robot jam-tangan-besar",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-lebar",
@@ -9863,7 +9863,7 @@
     "kepribadian": "Karakter mengamati dengan takjub yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "AI Berwujud dengan lampu ring",
     "kataKunci": "nita kambuaya ai berwujud fiksi ilmiah & luar angkasa balita lampu-ring",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-kacang",
@@ -9891,7 +9891,7 @@
     "kepribadian": "Karakter futuristik dan ramah yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Teknisi Stasiun Luar Angkasa dengan jam tangan besar",
     "kataKunci": "riska hutapea teknisi stasiun luar angkasa fiksi ilmiah & luar angkasa robot jam-tangan-besar",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-tetes",
@@ -9975,7 +9975,7 @@
     "kepribadian": "Karakter berpikir logis cepat yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Robot Asisten dengan headset gaming",
     "kataKunci": "dimas tambunan robot asisten fiksi ilmiah & luar angkasa siluet headset-gaming",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-botol",
@@ -10003,7 +10003,7 @@
     "kepribadian": "Karakter mengamati dengan takjub yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Ilmuwan Kuantum dengan kompas petualang",
     "kataKunci": "heru sugiarto ilmuwan kuantum fiksi ilmiah & luar angkasa robot kompas-petualang",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-oval",
@@ -10059,7 +10059,7 @@
     "kepribadian": "Karakter siap menjelajah galaksi yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Penjelajah Bulan dengan helm astronot",
     "kataKunci": "pramono suryani penjelajah bulan fiksi ilmiah & luar angkasa bulat tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-buku",
@@ -10115,7 +10115,7 @@
     "kepribadian": "Karakter berpikir logis cepat yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Teknisi Stasiun Luar Angkasa dengan kamera foto",
     "kataKunci": "yanto firmansyah teknisi stasiun luar angkasa fiksi ilmiah & luar angkasa oval-tinggi kamera-foto",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-monitor",
@@ -10199,7 +10199,7 @@
     "kepribadian": "Karakter siap menjelajah galaksi yang cocok untuk cerita fiksi ilmiah & luar angkasa.",
     "ciriKhas": "Robot Asisten dengan antena robot",
     "kataKunci": "intan raharjo robot asisten fiksi ilmiah & luar angkasa balita tanpa-aksesori",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-awan",
@@ -10395,7 +10395,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Ayam Jago Kampung dengan balon merah",
     "kataKunci": "sari piliang ayam jago kampung hewan & makhluk melayang balon-merah",
-    "ekspresiDefault": "malu",
+    "ekspresiDefault": "berpikir",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-beruang",
@@ -10479,7 +10479,7 @@
     "kepribadian": "Karakter penuh rasa ingin tahu yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Bebek Pemandu dengan telinga kelinci",
     "kataKunci": "eka yoku bebek pemandu hewan & makhluk stickman-tebal tanpa-aksesori",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-kucing",
@@ -10535,7 +10535,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Burung Jalak Ceria dengan buku catatan",
     "kataKunci": "mega sihombing burung jalak ceria hewan & makhluk hewan-4kaki buku-catatan",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-burung",
@@ -10563,7 +10563,7 @@
     "kepribadian": "Karakter rajin bekerja sama yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Ikan Cupang Lincah dengan topeng pesta",
     "kataKunci": "raka kencana ikan cupang lincah hewan & makhluk oval-tinggi topeng-pesta",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-koin",
@@ -10591,7 +10591,7 @@
     "kepribadian": "Karakter santai menikmati hari yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Lebah Rajin dengan kacamata bulat",
     "kataKunci": "surya saragih lebah rajin hewan & makhluk pendek-gemuk kacamata-bulat",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-kucing",
@@ -10619,7 +10619,7 @@
     "kepribadian": "Karakter penuh rasa ingin tahu yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Maskot Studio dengan botak",
     "kataKunci": "zahra latuconsina maskot studio hewan & makhluk hewan-4kaki tanpa-aksesori",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-beruang",
@@ -10647,7 +10647,7 @@
     "kepribadian": "Karakter lincah menggemaskan yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Kucing Oren Pintar dengan botol tumbler",
     "kataKunci": "cahya nasution kucing oren pintar hewan & makhluk balita botol-tumbler",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-burung",
@@ -10675,7 +10675,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Ayam Jago Kampung dengan botol tumbler",
     "kataKunci": "fitri anggraini ayam jago kampung hewan & makhluk robot botol-tumbler",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-koin",
@@ -10731,7 +10731,7 @@
     "kepribadian": "Karakter santai menikmati hari yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Kerbau Sawah dengan botol tumbler",
     "kataKunci": "nia rangkuti kerbau sawah hewan & makhluk melayang botol-tumbler",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-beruang",
@@ -10815,7 +10815,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Burung Jalak Ceria dengan topeng pesta",
     "kataKunci": "andi fauzi burung jalak ceria hewan & makhluk stickman-tebal topeng-pesta",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-kucing",
@@ -10955,7 +10955,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Ayam Jago Kampung dengan buku catatan",
     "kataKunci": "sari setiawan ayam jago kampung hewan & makhluk hewan-4kaki buku-catatan",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-beruang",
@@ -11095,7 +11095,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Burung Jalak Ceria dengan cangkir kopi",
     "kataKunci": "mega nasution burung jalak ceria hewan & makhluk siluet cangkir-kopi",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-burung",
@@ -11207,7 +11207,7 @@
     "kepribadian": "Karakter lincah menggemaskan yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Kucing Oren Pintar dengan balon merah",
     "kataKunci": "cahya cahyadi kucing oren pintar hewan & makhluk hewan-4kaki balon-merah",
-    "ekspresiDefault": "bicara",
+    "ekspresiDefault": "jahil",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-burung",
@@ -11235,7 +11235,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Ayam Jago Kampung dengan buku catatan",
     "kataKunci": "fitri hidayat ayam jago kampung hewan & makhluk oval-tinggi buku-catatan",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-koin",
@@ -11291,7 +11291,7 @@
     "kepribadian": "Karakter santai menikmati hari yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Kerbau Sawah dengan tas selempang",
     "kataKunci": "nia piliang kerbau sawah hewan & makhluk hewan-4kaki tas-selempang",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-beruang",
@@ -11487,7 +11487,7 @@
     "kepribadian": "Karakter lincah menggemaskan yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Kucing Oren Pintar dengan kacamata bulat",
     "kataKunci": "pandu saragih kucing oren pintar hewan & makhluk stickman-tebal kacamata-bulat",
-    "ekspresiDefault": "semangat",
+    "ekspresiDefault": "bingung",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-kucing",
@@ -11515,7 +11515,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Ayam Jago Kampung dengan topeng pesta",
     "kataKunci": "sari latuconsina ayam jago kampung hewan & makhluk bulat topeng-pesta",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-beruang",
@@ -11543,7 +11543,7 @@
     "kepribadian": "Karakter rajin bekerja sama yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Kambing Santai dengan buku catatan",
     "kataKunci": "widy nasution kambing santai hewan & makhluk hewan-4kaki buku-catatan",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-burung",
@@ -11627,7 +11627,7 @@
     "kepribadian": "Karakter lincah menggemaskan yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Kura-kura Bijak dengan buku catatan",
     "kataKunci": "indah rangkuti kura-kura bijak hewan & makhluk hewan-4kaki buku-catatan",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-beruang",
@@ -11655,7 +11655,7 @@
     "kepribadian": "Karakter suka berkomentar polos yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Burung Jalak Ceria dengan gitar akustik",
     "kataKunci": "mega cahyadi burung jalak ceria hewan & makhluk balita gitar-akustik",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-burung",
@@ -11711,7 +11711,7 @@
     "kepribadian": "Karakter santai menikmati hari yang cocok untuk cerita hewan & makhluk.",
     "ciriKhas": "Lebah Rajin dengan tas selempang",
     "kataKunci": "surya fauzi lebah rajin hewan & makhluk hewan-4kaki tas-selempang",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-kucing",
@@ -11767,7 +11767,7 @@
     "kepribadian": "Karakter jago tawar-menawar yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Pemilik UMKM Kreatif dengan jam tangan besar",
     "kataKunci": "nita simanjuntak pemilik umkm kreatif bisnis & jualan kotak jam-tangan-besar",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-berlian",
@@ -11823,7 +11823,7 @@
     "kepribadian": "Karakter jeli membaca peluang yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Sales Andal dengan laptop kerja",
     "kataKunci": "vina astuti sales andal bisnis & jualan pendek-gemuk laptop-kerja",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-berlian",
@@ -11907,7 +11907,7 @@
     "kepribadian": "Karakter jago tawar-menawar yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Investor Tenang dengan cangkir kopi",
     "kataKunci": "heru utomo investor tenang bisnis & jualan robot cangkir-kopi",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-berlian",
@@ -11935,7 +11935,7 @@
     "kepribadian": "Karakter komunikatif meyakinkan yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Admin Toko Online dengan jam tangan besar",
     "kataKunci": "lutfi gunawan admin toko online bisnis & jualan hewan-4kaki jam-tangan-besar",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-kotak",
@@ -11963,7 +11963,7 @@
     "kepribadian": "Karakter jeli membaca peluang yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Kurir Kilat dengan papan klip",
     "kataKunci": "pramono suharto kurir kilat bisnis & jualan melayang papan-klip",
-    "ekspresiDefault": "takut",
+    "ekspresiDefault": "bangga",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-segitiga",
@@ -11991,7 +11991,7 @@
     "kepribadian": "Karakter ramah ke pembeli yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Pemilik UMKM Kreatif dengan laptop kerja",
     "kataKunci": "sinta mansyur pemilik umkm kreatif bisnis & jualan siluet laptop-kerja",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-apel",
@@ -12047,7 +12047,7 @@
     "kepribadian": "Karakter jago tawar-menawar yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Sales Andal dengan mikrofon podcast",
     "kataKunci": "bambang kusuma sales andal bisnis & jualan stickman-tebal mikrofon-podcast",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "stickman-tebal",
       "kepala": "kep-kucing",
@@ -12159,7 +12159,7 @@
     "kepribadian": "Karakter fokus pada kualitas yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Admin Toko Online dengan jambul tinggi",
     "kataKunci": "rani sobari admin toko online bisnis & jualan pendek-gemuk tanpa-aksesori",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-tetes",
@@ -12271,7 +12271,7 @@
     "kepribadian": "Karakter ramah ke pembeli yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Sales Andal dengan mikrofon podcast",
     "kataKunci": "gani astuti sales andal bisnis & jualan hewan-4kaki mikrofon-podcast",
-    "ekspresiDefault": "jahil",
+    "ekspresiDefault": "lelah",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-bintang",
@@ -12411,7 +12411,7 @@
     "kepribadian": "Karakter ramah ke pembeli yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Kurir Kilat dengan cangkir kopi",
     "kataKunci": "anisa suharto kurir kilat bisnis & jualan bulat cangkir-kopi",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-awan",
@@ -12439,7 +12439,7 @@
     "kepribadian": "Karakter fokus pada kualitas yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Pemilik UMKM Kreatif dengan topi bisbol",
     "kataKunci": "dimas mansyur pemilik umkm kreatif bisnis & jualan kotak tanpa-aksesori",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-botol",
@@ -12467,7 +12467,7 @@
     "kepribadian": "Karakter jago tawar-menawar yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Kasir Toko Ramah dengan laptop kerja",
     "kataKunci": "heru pramudita kasir toko ramah bisnis & jualan oval-tinggi laptop-kerja",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-lebar",
@@ -12495,7 +12495,7 @@
     "kepribadian": "Karakter komunikatif meyakinkan yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Sales Andal dengan papan klip",
     "kataKunci": "lutfi kusuma sales andal bisnis & jualan pendek-gemuk papan-klip",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-apel",
@@ -12523,7 +12523,7 @@
     "kepribadian": "Karakter jeli membaca peluang yang cocok untuk cerita bisnis & jualan.",
     "ciriKhas": "Pelanggan Kritis dengan ponsel rekam",
     "kataKunci": "pramono mahendra pelanggan kritis bisnis & jualan kurus-tinggi ponsel-rekam",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-burung",
@@ -12607,7 +12607,7 @@
     "kepribadian": "Karakter suka menjelaskan konsep rumit yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Si Angka Pintar dengan papan klip",
     "kataKunci": "gani lestari si angka pintar tokoh abstrak & edukasi melayang papan-klip",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-monitor",
@@ -12635,7 +12635,7 @@
     "kepribadian": "Karakter ringkas dan mudah dicerna yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Huruf Ajaib dengan kacamata bulat",
     "kataKunci": "kemal suryani huruf ajaib tokoh abstrak & edukasi melayang kacamata-bulat",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-bintang",
@@ -12691,7 +12691,7 @@
     "kepribadian": "Karakter tenang membimbing yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Bintang Penuntun dengan jam tangan besar",
     "kataKunci": "riska firmansyah bintang penuntun tokoh abstrak & edukasi stickman-garis jam-tangan-besar",
-    "ekspresiDefault": "senang",
+    "ekspresiDefault": "netral",
     "rakitan": {
       "tubuh": "stickman-garis",
       "kepala": "kep-tetes",
@@ -12719,7 +12719,7 @@
     "kepribadian": "Karakter selalu memberi contoh nyata yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Awan Hujan dengan jambul tinggi",
     "kataKunci": "vina atmaja awan hujan tokoh abstrak & edukasi melayang tanpa-aksesori",
-    "ekspresiDefault": "jahil",
+    "ekspresiDefault": "lelah",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-heksagon",
@@ -12803,7 +12803,7 @@
     "kepribadian": "Karakter enerjik penuh fakta yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Buku Berjalan dengan tablet gambar",
     "kataKunci": "heru pasaribu buku berjalan tokoh abstrak & edukasi oval-tinggi tablet-gambar",
-    "ekspresiDefault": "semangat",
+    "ekspresiDefault": "bingung",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-kucing",
@@ -12859,7 +12859,7 @@
     "kepribadian": "Karakter selalu memberi contoh nyata yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Lampu Ide dengan topi wisuda",
     "kataKunci": "pramono suherman lampu ide tokoh abstrak & edukasi kurus-tinggi tanpa-aksesori",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "kurus-tinggi",
       "kepala": "kep-burung",
@@ -12887,7 +12887,7 @@
     "kepribadian": "Karakter suka menjelaskan konsep rumit yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Si Angka Pintar dengan tablet gambar",
     "kataKunci": "sinta kambuaya si angka pintar tokoh abstrak & edukasi balita tablet-gambar",
-    "ekspresiDefault": "ngantuk",
+    "ekspresiDefault": "semangat",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-koin",
@@ -12971,7 +12971,7 @@
     "kepribadian": "Karakter tenang membimbing yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Bintang Penuntun dengan jam tangan besar",
     "kataKunci": "eko wahyuni bintang penuntun tokoh abstrak & edukasi melayang jam-tangan-besar",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-bintang",
@@ -13111,7 +13111,7 @@
     "kepribadian": "Karakter tenang membimbing yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Baterai Energi dengan buku tebal",
     "kataKunci": "agus basuki baterai energi tokoh abstrak & edukasi kotak buku-tebal",
-    "ekspresiDefault": "bangga",
+    "ekspresiDefault": "malu",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-apel",
@@ -13167,7 +13167,7 @@
     "kepribadian": "Karakter suka menjelaskan konsep rumit yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Si Angka Pintar dengan kacamata bulat",
     "kataKunci": "hadi hermawan si angka pintar tokoh abstrak & edukasi melayang kacamata-bulat",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-beruang",
@@ -13251,7 +13251,7 @@
     "kepribadian": "Karakter tenang membimbing yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Bintang Penuntun dengan papan klip",
     "kataKunci": "santi sudrajat bintang penuntun tokoh abstrak & edukasi robot papan-klip",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-buku",
@@ -13307,7 +13307,7 @@
     "kepribadian": "Karakter suka menjelaskan konsep rumit yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Koin Rupiah dengan buku tebal",
     "kataKunci": "asep subagyo koin rupiah tokoh abstrak & edukasi melayang buku-tebal",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-bintang",
@@ -13335,7 +13335,7 @@
     "kepribadian": "Karakter ringkas dan mudah dicerna yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Jam Waktu dengan buku tebal",
     "kataKunci": "doni saputra jam waktu tokoh abstrak & edukasi siluet buku-tebal",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "siluet",
       "kepala": "kep-awan",
@@ -13391,7 +13391,7 @@
     "kepribadian": "Karakter tenang membimbing yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Baterai Energi dengan buku tebal",
     "kataKunci": "maya tanjung baterai energi tokoh abstrak & edukasi melayang buku-tebal",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-heksagon",
@@ -13419,7 +13419,7 @@
     "kepribadian": "Karakter selalu memberi contoh nyata yang cocok untuk cerita tokoh abstrak & edukasi.",
     "ciriKhas": "Lampu Ide dengan topi kupluk",
     "kataKunci": "rahma halim lampu ide tokoh abstrak & edukasi bulat tanpa-aksesori",
-    "ekspresiDefault": "kaget",
+    "ekspresiDefault": "marah",
     "rakitan": {
       "tubuh": "bulat",
       "kepala": "kep-kapsul",
@@ -13503,7 +13503,7 @@
     "kepribadian": "Karakter ceplas-ceplos apa adanya yang cocok untuk cerita komedi & karakter unik.",
     "ciriKhas": "Si Serba Tahu dengan ponsel rekam",
     "kataKunci": "intan mansyur si serba tahu komedi & karakter unik pendek-gemuk ponsel-rekam",
-    "ekspresiDefault": "bingung",
+    "ekspresiDefault": "takut",
     "rakitan": {
       "tubuh": "pendek-gemuk",
       "kepala": "kep-apel",
@@ -13559,7 +13559,7 @@
     "kepribadian": "Karakter mengundang tawa penonton yang cocok untuk cerita komedi & karakter unik.",
     "ciriKhas": "Si Baper Halus dengan peci hitam",
     "kataKunci": "rani kusuma si baper halus komedi & karakter unik balita tanpa-aksesori",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "balita",
       "kepala": "kep-apel",
@@ -13587,7 +13587,7 @@
     "kepribadian": "Karakter ekspresif dan dramatis yang cocok untuk cerita komedi & karakter unik.",
     "ciriKhas": "Si Paling Hemat dengan mikrofon genggam",
     "kataKunci": "teguh mahendra si paling hemat komedi & karakter unik robot mikrofon-genggam",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "robot",
       "kepala": "kep-buku",
@@ -13615,7 +13615,7 @@
     "kepribadian": "Karakter banyak alasan lucu yang cocok untuk cerita komedi & karakter unik.",
     "ciriKhas": "Si Salah Paham dengan cangkir kopi",
     "kataKunci": "agus chaniago si salah paham komedi & karakter unik hewan-4kaki cangkir-kopi",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-kapsul",
@@ -13643,7 +13643,7 @@
     "kepribadian": "Karakter ceplas-ceplos apa adanya yang cocok untuk cerita komedi & karakter unik.",
     "ciriKhas": "Si Komentator dengan kacamata hitam",
     "kataKunci": "citra salim si komentator komedi & karakter unik melayang kacamata-hitam",
-    "ekspresiDefault": "marah",
+    "ekspresiDefault": "sedih",
     "rakitan": {
       "tubuh": "melayang",
       "kepala": "kep-koin",
@@ -13783,7 +13783,7 @@
     "kepribadian": "Karakter ceplas-ceplos apa adanya yang cocok untuk cerita komedi & karakter unik.",
     "ciriKhas": "Si Serba Tahu dengan balon merah",
     "kataKunci": "wawan budiman si serba tahu komedi & karakter unik kotak balon-merah",
-    "ekspresiDefault": "sedih",
+    "ekspresiDefault": "senang",
     "rakitan": {
       "tubuh": "kotak",
       "kepala": "kep-berlian",
@@ -13811,7 +13811,7 @@
     "kepribadian": "Karakter selalu punya teori sendiri yang cocok untuk cerita komedi & karakter unik.",
     "ciriKhas": "Si Pemalas Kreatif dengan headset gaming",
     "kataKunci": "asep rukmana si pemalas kreatif komedi & karakter unik oval-tinggi headset-gaming",
-    "ekspresiDefault": "jahil",
+    "ekspresiDefault": "lelah",
     "rakitan": {
       "tubuh": "oval-tinggi",
       "kepala": "kep-beruang",
@@ -13951,7 +13951,7 @@
     "kepribadian": "Karakter selalu punya teori sendiri yang cocok untuk cerita komedi & karakter unik.",
     "ciriKhas": "Si Anti Ribet dengan cangkir kopi",
     "kataKunci": "sri purba si anti ribet komedi & karakter unik hewan-4kaki cangkir-kopi",
-    "ekspresiDefault": "berpikir",
+    "ekspresiDefault": "kaget",
     "rakitan": {
       "tubuh": "hewan-4kaki",
       "kepala": "kep-apel",

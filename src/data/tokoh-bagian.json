@@ -58,6 +58,7 @@
     "bulat-badut", "pipi-merah", "bintik-freckles", "pipi-garis"
   ],
   "ekspresi": [
+    { "id": "netral", "nama": "Netral", "mata": "oval-cerah", "mulut": "senyum-garis", "alis": "lurus-tenang" },
     { "id": "senang", "nama": "Senang", "mata": "oval-cerah", "mulut": "senyum-lebar", "alis": "lengkung-ramah" },
     { "id": "sedih", "nama": "Sedih", "mata": "mata-berair", "mulut": "cemberut", "alis": "miring-sedih" },
     { "id": "marah", "nama": "Marah", "mata": "mata-tegas", "mulut": "cemberut", "alis": "miring-marah" },
@@ -166,5 +167,82 @@
     "#2A9D8F", "#E76F51", "#8C4A27", "#6D597A", "#B56576",
     "#355070", "#588157", "#D62828", "#003049", "#F77F00",
     "#457B9D", "#A8DADC", "#E9C46A", "#4A4E69", "#F4A261"
-  ]
+  ],
+  "modularBagian": {
+    "kepala": [
+      { "id": "kep-bulat", "nama": "Bulat" },
+      { "id": "kep-oval", "nama": "Oval" },
+      { "id": "kep-kotak", "nama": "Kotak Membulat" }
+    ],
+    "telinga": [
+      { "id": "beruang", "nama": "Beruang" },
+      { "id": "kucing", "nama": "Kucing" },
+      { "id": "kelinci", "nama": "Kelinci" },
+      { "id": "anjing", "nama": "Anjing" },
+      { "id": "tanpa-telinga", "nama": "Tanpa Telinga" },
+      { "id": "tanduk-kecil", "nama": "Tanduk Kecil" }
+    ],
+    "rambut": [
+      { "id": "tanpa-rambut", "nama": "Tanpa Rambut" },
+      { "id": "pendek", "nama": "Pendek" },
+      { "id": "poni", "nama": "Poni" },
+      { "id": "kuncir", "nama": "Kuncir" },
+      { "id": "keriting", "nama": "Keriting / Afro" },
+      { "id": "berjilbab", "nama": "Berjilbab" },
+      { "id": "topi-beanie", "nama": "Topi / Beanie" },
+      { "id": "topi-koki", "nama": "Topi Koki" },
+      { "id": "antena-robot", "nama": "Antena Robot" }
+    ],
+    "mata": [
+      { "id": "bulat", "nama": "Bulat" },
+      { "id": "oval", "nama": "Oval" },
+      { "id": "sipit-senang", "nama": "Sipit Senang" },
+      { "id": "kacamata-bulat", "nama": "Kacamata Bulat" },
+      { "id": "kacamata-kotak", "nama": "Kacamata Kotak" },
+      { "id": "kacamata-baca", "nama": "Kacamata Baca" }
+    ],
+    "mulut": [
+      { "id": "gaya-dasar", "nama": "Gaya Dasar" },
+      { "id": "gigi-kelinci", "nama": "Gigi Kelinci" },
+      { "id": "kumis", "nama": "Kumis" },
+      { "id": "bintik-pipi", "nama": "Bintik Pipi" }
+    ],
+    "badan": [
+      { "id": "bulat", "nama": "Bulat" },
+      { "id": "tinggi-kurus", "nama": "Tinggi Kurus" },
+      { "id": "gempal", "nama": "Gempal" },
+      { "id": "kecil-anak", "nama": "Kecil / Anak" },
+      { "id": "robot", "nama": "Robot" }
+    ],
+    "baju": [
+      { "id": "kaos-polos", "nama": "Kaos Polos" },
+      { "id": "hoodie", "nama": "Hoodie" },
+      { "id": "seragam-sekolah", "nama": "Seragam Sekolah" },
+      { "id": "jas-lab", "nama": "Jas Lab" },
+      { "id": "kemeja", "nama": "Kemeja" },
+      { "id": "jaket", "nama": "Jaket" },
+      { "id": "baju-adat", "nama": "Baju Adat (Batik)" },
+      { "id": "apron", "nama": "Apron" }
+    ],
+    "aksesori": [
+      { "id": "tanpa-aksesori", "nama": "Tanpa Aksesori" },
+      { "id": "tas-ransel", "nama": "Tas Ransel" },
+      { "id": "headphone", "nama": "Headphone" },
+      { "id": "topi", "nama": "Topi" },
+      { "id": "syal", "nama": "Syal" },
+      { "id": "jam-tangan", "nama": "Jam Tangan" },
+      { "id": "name-tag", "nama": "Name Tag" },
+      { "id": "tongkat-kakek", "nama": "Tongkat" }
+    ],
+    "swatchWarna8": [
+      { "nama": "Krem Hangat", "hex": "#FAD7B8" },
+      { "nama": "Sawo Matang", "hex": "#C68B59" },
+      { "nama": "Tosca Kiko", "hex": "#2A9D8F" },
+      { "nama": "Kuning Cerah", "hex": "#F6C85F" },
+      { "nama": "Oranye Bata", "hex": "#E4572E" },
+      { "nama": "Biru Kobalt", "hex": "#235699" },
+      { "nama": "Putih Bersih", "hex": "#FFFFFF" },
+      { "nama": "Tinta Gelap", "hex": "#2A2420" }
+    ]
+  }
 }

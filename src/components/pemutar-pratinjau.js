@@ -142,7 +142,7 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
     if (!cfg || cfg.trackId === 'senyap') return;
     const ctx = pastikanAudioContext();
     if (!ctx) return;
-    const buf = buatBufferMusik(ctx, cfg.trackId, Math.max(8, totalDur));
+    const buf = buatBufferMusik(ctx, cfg.trackId, Math.min(32, Math.max(8, totalDur)));
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
@@ -238,6 +238,13 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
   });
 
   renderPadaWaktu(waktuSekarang);
+  if (opsi.autoPutar) {
+    setTimeout(() => {
+      if (wadah.isConnected && !sedangPutar) {
+        putar();
+      }
+    }, 60);
+  }
 
   return {
     elemen: wadah,

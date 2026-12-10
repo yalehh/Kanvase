@@ -26,8 +26,8 @@ export async function renderProyekSaya(kontainer) {
   kontainer.innerHTML = `
     <div class="kepala-bagian">
       <div>
-        <h1>Proyek Saya</h1>
-        <p class="teks-sekunder">Kelola seluruh draf dan video yang tersimpan lokal di browser ini.</p>
+        <h1>Karya Saya & Proyek</h1>
+        <p class="teks-sekunder">Kelola seluruh karya template satu klik, draf, dan video yang tersimpan lokal di browser ini.</p>
       </div>
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
         <label class="btn" style="cursor:pointer;">

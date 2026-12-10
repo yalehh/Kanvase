@@ -298,14 +298,39 @@ export function kumpulkanSemuaSegmenProyek(proyek) {
   const kataPer = proyek?.subtitle?.kataPerKelompok || 3;
   const mode = proyek?.subtitle?.mode || 'kelompok';
   const maksKarakterPerBaris = proyek?.subtitle?.maksKarakterPerBaris || 28;
+  const tokohList = proyek?.tokoh || [];
   const hasil = [];
   let posisi = 0;
   for (const s of scenes) {
     const dur = Math.max(1, Number(s.durasi || 5));
-    if (s.subtitle?.aktif !== false && (s.narasi || '').trim()) {
-      const segs = pecahTeksKeSegmen(s.narasi, posisi, dur, kataPer, { mode, maksKarakterPerBaris });
-      for (const seg of segs) {
-        hasil.push({ ...seg, sceneId: s.id, gayaId: s.subtitle?.gayaId || proyek?.subtitle?.gayaDefault });
+    if (s.subtitle?.aktif !== false) {
+      const slotDialog = (Array.isArray(s.penempatan) ? s.penempatan : [])
+        .map((p, idx) => ({
+          p,
+          idx,
+          teks: String(p?.teksDialog || '').trim()
+        }))
+        .filter((x) => Boolean(x.teks));
+
+      if (slotDialog.length > 0 && !(s.narasi || '').trim()) {
+        const bobot = slotDialog.map((x) => Math.max(2, x.teks.split(/\s+/).filter(Boolean).length));
+        const total = bobot.reduce((a, b) => a + b, 0);
+        let kursor = posisi;
+        slotDialog.forEach((item, i) => {
+          const dSlot = (bobot[i] / total) * dur;
+          const tk = tokohList.find((t) => t.id === item.p.tokohId);
+          const prefix = tk?.nama ? `${tk.nama}: ` : '';
+          const segs = pecahTeksKeSegmen(`${prefix}${item.teks}`, kursor, dSlot, kataPer, { mode, maksKarakterPerBaris });
+          for (const seg of segs) {
+            hasil.push({ ...seg, sceneId: s.id, gayaId: s.subtitle?.gayaId || proyek?.subtitle?.gayaDefault });
+          }
+          kursor += dSlot;
+        });
+      } else if ((s.narasi || '').trim()) {
+        const segs = pecahTeksKeSegmen(s.narasi, posisi, dur, kataPer, { mode, maksKarakterPerBaris });
+        for (const seg of segs) {
+          hasil.push({ ...seg, sceneId: s.id, gayaId: s.subtitle?.gayaId || proyek?.subtitle?.gayaDefault });
+        }
       }
     }
     posisi += dur;

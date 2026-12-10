@@ -13,6 +13,8 @@ import {
 import {
   buatPromptProyek,
   eksporPromptKeFormat,
+  buatPrompt8Style,
+  eksporPrompt8StyleKeFormat,
   TEMPLATE_THUMBNAIL,
   buatSvgThumbnail,
   cekKontrasWarna,
@@ -276,6 +278,8 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
         target: proyek.prompt.target,
         gayaPanjang: proyek.prompt.gayaPanjang
       });
+      const topikAktif = proyek.ide?.topik || proyek.judul || '[isi]';
+      const hasil8 = buatPrompt8Style(topikAktif, { rasio: proyek.pengaturan?.rasio || '9:16' });
       panel.innerHTML = `
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <select id="prm-target" class="select" style="flex:1;">
@@ -293,7 +297,7 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
         <div style="font-size:0.8rem; background:var(--warna-permukaan-2); padding:0.6rem; border-radius:8px; border:1px solid var(--warna-garis);">
           <strong>Blok Konsistensi:</strong> ${hasil.blokKonsistensi}
         </div>
-        <div style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:0.5rem;">
+        <div style="max-height:210px; overflow-y:auto; display:flex; flex-direction:column; gap:0.5rem;">
           ${hasil.scenePrompts
             .map(
               (sp) => `
@@ -312,6 +316,14 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
           <button type="button" class="btn btn-kecil btn-utama" id="prm-salin-semua">Salin Semua</button>
           <button type="button" class="btn btn-kecil" id="prm-dl-md">Unduh .MD</button>
           <button type="button" class="btn btn-kecil" id="prm-dl-csv">Unduh .CSV</button>
+        </div>
+        <div style="border-top:1px solid var(--warna-garis-halus); padding-top:0.65rem; display:flex; flex-direction:column; gap:0.45rem;">
+          <strong style="font-size:0.84rem;">🎨 Paket 8 Style Visual (15 Detik) — "${topikAktif}"</strong>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-kecil btn-sorot" id="prm8-salin-semua">📋 Salin 8 Style (15s)</button>
+            <button type="button" class="btn btn-kecil" id="prm8-dl-txt">⬇ 8 Style .TXT</button>
+            <a href="#/tool/pabrik-prompt" class="btn btn-kecil btn-sekunder">Buka Editor 8 Style Penuh →</a>
+          </div>
         </div>
       `;
       panel.querySelector('#prm-target').addEventListener('change', (e) => {
@@ -342,6 +354,13 @@ export async function renderLangkah5(kontainer, proyek, { tandaiUbah }) {
       });
       panel.querySelector('#prm-dl-csv').addEventListener('click', () => {
         unduhBlob(new Blob([eksporPromptKeFormat(hasil, 'csv')], { type: 'text/csv' }), `${bersihkanNamaFile(proyek.judul)}_prompt.csv`);
+      });
+      panel.querySelector('#prm8-salin-semua').addEventListener('click', () => {
+        navigator.clipboard?.writeText(eksporPrompt8StyleKeFormat(hasil8, 'txt'));
+        tampilkanToast('Semua prompt 8 Style (15 detik) disalin!', 'sukses');
+      });
+      panel.querySelector('#prm8-dl-txt').addEventListener('click', () => {
+        unduhBlob(new Blob([eksporPrompt8StyleKeFormat(hasil8, 'txt')], { type: 'text/plain;charset=utf-8' }), `${bersihkanNamaFile(proyek.judul)}_8style_15s.txt`);
       });
     } else if (tabTambahan === 'thumb') {
       const thm = proyek.thumbnail;

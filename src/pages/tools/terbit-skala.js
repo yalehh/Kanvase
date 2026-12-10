@@ -5,7 +5,10 @@ import {
   cekKontrasWarna,
   buatSaranUnggah,
   buatPromptProyek,
-  eksporPromptKeFormat
+  eksporPromptKeFormat,
+  KATALOG_8_STYLE_PROMPT,
+  buatPrompt8Style,
+  eksporPrompt8StyleKeFormat
 } from '../../lib/ekspor/prompt-thumbnail.js';
 import { DAFTAR_FONT_SUBTITLE } from '../../lib/subtitle/gaya.js';
 import { daftarProyek, simpanProyek, buatProyek } from '../../lib/proyek.js';
@@ -250,18 +253,26 @@ export async function renderToolTerbitSkala(kontainer, toolId) {
   let proyekAktif = proyekList[0] || null;
   let target = proyekAktif?.prompt?.target || 'veo';
   let gayaPanjang = proyekAktif?.prompt?.gayaPanjang || 'detail';
+  let modePabrik = 'proyek'; // 'proyek' | '8-style'
+  let topik8Style = proyekAktif?.ide?.topik || proyekAktif?.judul || 'Cara kerja fotosintesis tumbuhan';
+  let filterStyleId = 'semua';
 
   kontainer.innerHTML = `
     <div class="kartu" style="display:flex; flex-direction:column; gap:1rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
         <div>
-          <h3>Pabrik Prompt Konsisten (4 Target Generator)</h3>
-          <p class="teks-sekunder" style="font-size:0.86rem;">Ubah seluruh adegan, gaya visual, dan tokoh tetap proyek menjadi prompt siap salin untuk Google Flow / Veo, Krea, Midjourney, atau Umum.</p>
+          <h3>Pabrik Prompt Konsisten (4 Target & 8 Style 15 Detik)</h3>
+          <p class="teks-sekunder" style="font-size:0.86rem;">Buat prompt adegan proyek atau hasilkan prompt visual 15 detik lengkap untuk STYLE 01–08 sesuai topikmu.</p>
         </div>
         <button type="button" class="btn btn-kecil btn-sorot" id="fp-buat-contoh">+ Buat Proyek Contoh jika Kosong</button>
       </div>
 
-      <div class="grid-3">
+      <div class="tab-bar" style="margin-bottom:0;">
+        <button type="button" class="tab-btn" data-fp-mode="proyek" aria-selected="true" style="min-height:44px;">🎬 Prompt Adegan Proyek</button>
+        <button type="button" class="tab-btn" data-fp-mode="8-style" aria-selected="false" style="min-height:44px;">🎨 8 Style Visual (15 Detik)</button>
+      </div>
+
+      <div id="fp-kontrol-proyek" class="grid-3">
         <div class="bidang">
           <label class="label-bidang" for="fp-proyek">Proyek Sumber</label>
           <select id="fp-proyek" class="select">
@@ -291,12 +302,104 @@ export async function renderToolTerbitSkala(kontainer, toolId) {
         </div>
       </div>
 
+      <div id="fp-kontrol-8style" style="display:none; flex-direction:column; gap:0.65rem;">
+        <div class="grid-2">
+          <div class="bidang">
+            <label class="label-bidang" for="fp-topik-8style">Topik [isi] untuk STYLE 01–08 (15 Detik)</label>
+            <input id="fp-topik-8style" class="input" value="${topik8Style.replace(/"/g, '')}" placeholder="Ketik topik, misal: Cara kerja fotosintesis" style="min-height:44px;" />
+          </div>
+          <div class="bidang">
+            <label class="label-bidang" for="fp-filter-style">Pilih Style</label>
+            <select id="fp-filter-style" class="select" style="min-height:44px;">
+              <option value="semua">Semua 8 Style (STYLE 01 – STYLE 08)</option>
+              ${KATALOG_8_STYLE_PROMPT.map((s) => `<option value="${s.id}">${s.kode}: ${s.nama}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+          <span class="teks-sekunder" style="font-size:0.78rem;">Contoh cepat:</span>
+          ${['Cara kerja fotosintesis', 'Mengapa langit berwarna biru', 'Aturan fokus 25 menit belajar', 'Cara kerja mesin uap sederhana']
+            .map((ct) => `<button type="button" class="btn btn-kecil" data-fp-contoh-topik="${ct}">${ct}</button>`)
+            .join('')}
+        </div>
+      </div>
+
       <div id="fp-isi-hasil"></div>
     </div>
   `;
 
   const renderHasil = () => {
     const wadah = kontainer.querySelector('#fp-isi-hasil');
+    const kProyek = kontainer.querySelector('#fp-kontrol-proyek');
+    const k8Style = kontainer.querySelector('#fp-kontrol-8style');
+    if (kProyek) kProyek.style.display = modePabrik === 'proyek' ? '' : 'none';
+    if (k8Style) k8Style.style.display = modePabrik === '8-style' ? 'flex' : 'none';
+
+    if (modePabrik === '8-style') {
+      const hasil8 = buatPrompt8Style(topik8Style, {
+        styleIds: filterStyleId === 'semua' ? [] : [filterStyleId],
+        rasio: proyekAktif?.pengaturan?.rasio || '9:16'
+      });
+      const namaDasar8 = bersihkanNamaFile(hasil8.topik || '8-style');
+      wadah.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; padding:0.7rem; border:2px solid var(--warna-garis); border-radius:10px; background:var(--warna-sorot); color:var(--warna-sorot-teks); margin-bottom:0.85rem;">
+          <span style="font-size:0.84rem; font-weight:700;">🎨 ${hasil8.jumlahStyle} Prompt Visual 15 Detik siap pakai untuk topik: "${hasil8.topik}"</span>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-utama btn-kecil" id="fp8-salin-semua" style="min-height:40px;">📋 Salin Semua</button>
+            <button type="button" class="btn btn-kecil" id="fp8-dl-txt" style="min-height:40px;">⬇ .TXT</button>
+            <button type="button" class="btn btn-kecil" id="fp8-dl-md" style="min-height:40px;">⬇ .MD</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.85rem;">
+          ${hasil8.styles
+            .map(
+              (s, i) => `
+            <article class="kartu" style="padding:0.9rem; display:flex; flex-direction:column; gap:0.55rem;" data-style-card="${s.id}">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+                <div>
+                  <span class="badge-aktif">${s.kode} · 15 dtk</span>
+                  <strong style="margin-left:0.4rem;">${s.nama}</strong>
+                </div>
+                <button type="button" class="btn btn-kecil btn-sorot" data-fp8-salin="${i}" style="min-height:40px;">📋 Salin Prompt</button>
+              </div>
+              <div style="font-size:0.8rem;"><strong>(1) Gaya dan Palet:</strong> ${s.gayaDanPalet}</div>
+              <div style="font-size:0.8rem;"><strong>(2) Teks yang Muncul:</strong> ${s.teksMuncul}</div>
+              <div style="font-size:0.8rem;">
+                <strong>(3) Animasi per Adegan dengan Timestamp:</strong>
+                <ul style="margin:0.25rem 0 0 1.15rem;">
+                  ${s.daftarTimestamp.map((baris) => `<li>${baris}</li>`).join('')}
+                </ul>
+              </div>
+              <div style="font-size:0.8rem; color:var(--warna-bahaya);"><strong>(4) Negatif Prompt:</strong> ${s.negatifPrompt}</div>
+            </article>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      wadah.querySelectorAll('[data-fp8-salin]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const item = hasil8.styles[Number(b.dataset.fp8Salin)];
+          if (item) {
+            navigator.clipboard?.writeText(item.promptLengkap);
+            tampilkanToast(`Prompt ${item.kode} (${item.nama}) disalin!`, 'sukses');
+          }
+        });
+      });
+      wadah.querySelector('#fp8-salin-semua')?.addEventListener('click', () => {
+        navigator.clipboard?.writeText(eksporPrompt8StyleKeFormat(hasil8, 'txt'));
+        tampilkanToast('Semua prompt 8 Style (15 detik) disalin!', 'sukses');
+      });
+      wadah.querySelector('#fp8-dl-txt')?.addEventListener('click', () =>
+        unduhBlob(new Blob([eksporPrompt8StyleKeFormat(hasil8, 'txt')], { type: 'text/plain;charset=utf-8' }), `${namaDasar8}_8style_15s.txt`)
+      );
+      wadah.querySelector('#fp8-dl-md')?.addEventListener('click', () =>
+        unduhBlob(new Blob([eksporPrompt8StyleKeFormat(hasil8, 'md')], { type: 'text/markdown;charset=utf-8' }), `${namaDasar8}_8style_15s.md`)
+      );
+      return;
+    }
+
     if (!proyekAktif) {
       wadah.innerHTML = `<div class="keadaan-kosong"><p>Buat proyek terlebih dahulu atau klik tombol "Buat Proyek Contoh" di atas.</p></div>`;
       return;
@@ -385,8 +488,36 @@ export async function renderToolTerbitSkala(kontainer, toolId) {
     );
   };
 
+  kontainer.querySelectorAll('[data-fp-mode]').forEach((b) => {
+    b.addEventListener('click', () => {
+      modePabrik = b.dataset.fpMode;
+      kontainer.querySelectorAll('[data-fp-mode]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      renderHasil();
+    });
+  });
+
+  kontainer.querySelector('#fp-topik-8style').addEventListener('input', (e) => {
+    topik8Style = e.target.value;
+    renderHasil();
+  });
+  kontainer.querySelector('#fp-filter-style').addEventListener('change', (e) => {
+    filterStyleId = e.target.value;
+    renderHasil();
+  });
+  kontainer.querySelectorAll('[data-fp-contoh-topik]').forEach((b) => {
+    b.addEventListener('click', () => {
+      topik8Style = b.dataset.fpContohTopik;
+      kontainer.querySelector('#fp-topik-8style').value = topik8Style;
+      renderHasil();
+    });
+  });
+
   kontainer.querySelector('#fp-proyek').addEventListener('change', (e) => {
     proyekAktif = proyekList.find((p) => p.id === e.target.value) || null;
+    if (proyekAktif?.ide?.topik || proyekAktif?.judul) {
+      topik8Style = proyekAktif.ide?.topik || proyekAktif.judul;
+      kontainer.querySelector('#fp-topik-8style').value = topik8Style;
+    }
     renderHasil();
   });
   kontainer.querySelector('#fp-target').addEventListener('change', (e) => {

@@ -92,15 +92,28 @@ export function migrasiProyek(p) {
     tokoh: Array.isArray(p.tokoh) ? p.tokoh : [],
     scenes:
       Array.isArray(p.scenes) && p.scenes.length > 0
-        ? p.scenes.map((s, idx) => ({
-            ...buatSceneBawaan(idx + 1, s.narasi || ''),
-            ...s,
-            latar: { preset: 'rumah', warnaUtama: '#FBF6EC', warnaAksen: '#F6C85F', pola: 'halus', ...(s.latar || {}) },
-            penempatan: Array.isArray(s.penempatan) ? s.penempatan : [],
-            sumberMedia: s.sumberMedia || null,
-            audio: { sumber: 'tts', rekamanId: null, presetId: 'narator-hangat', durasiNarasi: Math.max(2, (s.narasi || '').split(/\s+/).filter(Boolean).length / 2.5), ...(s.audio || {}) },
-            subtitle: { aktif: true, gayaId: 'shorts-tebal-kuning', override: {}, ...(s.subtitle || {}) }
-          }))
+        ? p.scenes.map((s, idx) => {
+            const gabunganDialogSlot = Array.isArray(s.penempatan)
+              ? s.penempatan.map((pt) => (pt?.teksDialog || '').trim()).filter(Boolean).join(' ')
+              : '';
+            const teksUntukDurasi = (s.narasi || '').trim() || gabunganDialogSlot;
+            return {
+              ...buatSceneBawaan(idx + 1, s.narasi || ''),
+              ...s,
+              modeDialog: s.modeDialog || 'bergantian',
+              latar: { preset: 'rumah', warnaUtama: '#FBF6EC', warnaAksen: '#F6C85F', pola: 'halus', ...(s.latar || {}) },
+              penempatan: Array.isArray(s.penempatan) ? s.penempatan : [],
+              sumberMedia: s.sumberMedia || null,
+              audio: {
+                sumber: 'tts',
+                rekamanId: null,
+                presetId: 'narator-hangat',
+                durasiNarasi: Math.max(2, teksUntukDurasi.split(/\s+/).filter(Boolean).length / 2.5),
+                ...(s.audio || {})
+              },
+              subtitle: { aktif: true, gayaId: 'shorts-tebal-kuning', override: {}, ...(s.subtitle || {}) }
+            };
+          })
         : [
             buatSceneBawaan(1, 'Hook pembuka 3 detik pertama agar penonton berhenti menggulir.'),
             buatSceneBawaan(2, 'Penjelasan inti yang padat dan mudah dipahami.'),

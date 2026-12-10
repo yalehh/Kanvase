@@ -3,8 +3,6 @@ import {
   EKSPRESI_KARAKTER,
   AKSI_16_LIST,
   PROPERTI_TANGAN_LIST,
-  TWEEN_DEFAULT_MS,
-  normalisasiTweenMs,
   ambilSemuaPresetTimeline,
   simpanPresetTimelineKustom
 } from '../lib/tokoh/animasi-aksi.js';
@@ -29,7 +27,6 @@ export function buatEditorAksiKarakter({
     }
     const durasiScene = Math.max(1, Number(getDurasiScene?.() || 5));
     if (!Array.isArray(pen.timelineAksi)) pen.timelineAksi = [];
-    const tweenMs = normalisasiTweenMs(pen.tweenMs ?? TWEEN_DEFAULT_MS);
     const presets = ambilSemuaPresetTimeline();
 
     wadah.innerHTML = `
@@ -67,11 +64,6 @@ export function buatEditorAksiKarakter({
             <button type="button" class="btn btn-kecil btn-sorot" id="ak-tambah-klip">+ Klip Aksi</button>
           </div>
         </div>
-
-        <label style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; font-size:0.74rem; font-weight:700;">
-          <span>Tween / Blend Klip (<span id="ak-tween-label">${tweenMs}</span> ms)</span>
-          <input type="range" id="ak-tween-ms" min="150" max="250" step="10" value="${tweenMs}" style="width:120px;" />
-        </label>
 
         <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
           <select id="ak-pilih-preset" class="select" style="flex:1; min-width:130px; font-size:0.75rem;">
@@ -132,13 +124,6 @@ export function buatEditorAksiKarakter({
       const wNow = Number(getWaktuSekarang?.() ?? 0);
       const aktifKlip = pen.timelineAksi.find((k) => wNow >= Number(k.mulai || 0) && wNow <= Number(k.mulai || 0) + Number(k.durasi || 1));
       if (aktifKlip) aktifKlip.propertiTangan = e.target.value;
-      onPerubahan?.();
-    });
-
-    wadah.querySelector('#ak-tween-ms')?.addEventListener('input', (e) => {
-      pen.tweenMs = normalisasiTweenMs(e.target.value);
-      const lblTween = wadah.querySelector('#ak-tween-label');
-      if (lblTween) lblTween.textContent = String(pen.tweenMs);
       onPerubahan?.();
     });
 

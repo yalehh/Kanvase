@@ -9,6 +9,19 @@ import { navigasiKe } from '../router.js';
 import { tampilkanToast } from '../components/toast.js';
 import { bungkusSvgTokohMandiri } from '../lib/tokoh/rig.js';
 import { buatOpsiProyekPelangi } from '../lib/cerita-edukasi.js';
+import { buatOpsiProyekDemoNgobrol } from '../lib/latar/preset-adegan.js';
+import {
+  TEMPLATE_PRESET_SATU_KLIK,
+  FILTER_DURASI_SATU_KLIK,
+  filterTemplateSatuKlik,
+  formatDurasiLabel,
+  deskripsiSatuKalimat,
+  ambilTemplateSatuKlik
+} from '../lib/template-satu-klik.js';
+import {
+  bukaDetailTemplateSatuKlik,
+  bukaProsesSatuKlik
+} from '../components/modal-satu-klik.js';
 
 const TIP_HARIAN = [
   'Mulai 3 detik pertama dengan pertanyaan tajam atau angka spesifik agar penonton berhenti menggulir.',
@@ -111,6 +124,7 @@ export async function renderBeranda(kontainer) {
           <button type="button" class="btn btn-sekunder" id="hero-dari-artikel">📰 Dari teks artikel</button>
           <button type="button" class="btn" id="hero-dari-template">🎞️ Dari template</button>
           <button type="button" class="btn" id="hero-contoh-proyek">🌈 Muat Contoh: Pelangi (30s)</button>
+          <button type="button" class="btn btn-sorot" id="hero-demo-ngobrol">🐻💬 Demo: 2 Karakter Ngobrol (Kamar Belajar)</button>
         </div>
       </div>
 
@@ -149,10 +163,29 @@ export async function renderBeranda(kontainer) {
       </div>
     </section>
 
-    <section class="bagian-beranda" aria-labelledby="judul-proyek-terakhir">
+    <section id="bagian-template-satu-klik" class="bagian-beranda" aria-labelledby="judul-template-siap-pakai">
       <div class="kepala-bagian">
-        <h2 id="judul-proyek-terakhir">Proyek terakhir</h2>
-        <a href="#/proyek" class="topbar-link">Lihat semua proyek →</a>
+        <div>
+          <h2 id="judul-template-siap-pakai">Template Siap Pakai</h2>
+          <span class="teks-sekunder" style="font-size:0.875rem;">Pilih satu template dan tekan Buat Sekarang untuk langsung menghasilkan animasi utuh.</span>
+        </div>
+        <div id="filter-durasi-satu-klik" class="daftar-chip" role="group" aria-label="Filter durasi template siap pakai">
+          ${FILTER_DURASI_SATU_KLIK.map(
+            (f, idx) =>
+              `<button type="button" class="chip-filter" data-filter-durasi="${f.id}" aria-pressed="${idx === 0 ? 'true' : 'false'}" style="min-height:44px;">${bersihkanTeksHtml(f.label)}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div id="grid-template-satu-klik" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 285px), 1fr)); gap:var(--spasi-4);"></div>
+    </section>
+
+    <section id="bagian-karya-saya" class="bagian-beranda" aria-labelledby="judul-karya-saya">
+      <div class="kepala-bagian">
+        <div>
+          <h2 id="judul-karya-saya">Karya Saya</h2>
+          <span class="teks-sekunder" style="font-size:0.875rem;">Semua karya hasil template satu klik dan proyek studio tersimpan otomatis di browser ini.</span>
+        </div>
+        <a href="#/proyek" class="topbar-link">Lihat semua karya →</a>
       </div>
       <div id="wadah-proyek-terakhir" class="grid-3"></div>
     </section>
@@ -191,6 +224,75 @@ export async function renderBeranda(kontainer) {
     tampilkanToast('Cerita edukasi 30 detik "Kenapa Pelangi Muncul Setelah Hujan?" siap diputar & diekspor MP4!', 'sukses');
     navigasiKe(`#/proyek/${p.id}/langkah/5`);
   });
+  kontainer.querySelector('#hero-demo-ngobrol').addEventListener('click', async () => {
+    const p = await buatProyek(buatOpsiProyekDemoNgobrol());
+    tampilkanToast('Demo "2 Karakter Ngobrol di Kamar Belajar" (Kiko & Mimi) siap diputar & diedit!', 'sukses');
+    navigasiKe(`#/proyek/${p.id}/langkah/3`);
+  });
+
+  // Galeri Template Siap Pakai (Satu Klik) + Filter Durasi
+  let filterDurasiAktif = 'semua';
+  const gridSatuKlik = kontainer.querySelector('#grid-template-satu-klik');
+  const filterWrap = kontainer.querySelector('#filter-durasi-satu-klik');
+
+  let segarkanKaryaSaya = () => {};
+
+  const renderGaleriSatuKlik = () => {
+    const daftarTerfilter = filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, filterDurasiAktif);
+    gridSatuKlik.innerHTML = daftarTerfilter
+      .map(
+        (tpl) => `
+        <article class="kartu" data-template-satu-klik="${tpl.id}" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem; padding:1.1rem;">
+          <div style="display:flex; flex-direction:column; gap:0.55rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:0.4rem;">
+              <span class="tag-kategori" data-badge-genre="${tpl.id}" style="background:var(--warna-aksen-2); color:#FFFFFF; font-size:0.7rem; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${bersihkanTeksHtml(tpl.genre)}</span>
+              <span class="tag-kategori tabular" data-badge-durasi="${tpl.id}" style="flex-shrink:0; white-space:nowrap;">${formatDurasiLabel(tpl.durasiDetik)}</span>
+            </div>
+            <h3 style="font-size:1.08rem; line-height:1.3;">${bersihkanTeksHtml(tpl.judul)}</h3>
+            <p class="teks-sekunder" style="font-size:0.85rem; line-height:1.45;">${bersihkanTeksHtml(deskripsiSatuKalimat(tpl))}</p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.25rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-kecil" data-detail-satu-klik="${tpl.id}" aria-label="Lihat Detail: ${bersihkanTeksHtml(tpl.judul)}" style="min-height:42px;">Lihat Detail</button>
+            <button type="button" class="btn btn-utama btn-kecil" data-buat-satu-klik="${tpl.id}" aria-label="Buat Sekarang: ${bersihkanTeksHtml(tpl.judul)}" style="min-height:42px; padding:0.45rem 0.9rem;">Buat Sekarang</button>
+          </div>
+        </article>
+      `
+      )
+      .join('');
+
+    gridSatuKlik.querySelectorAll('[data-detail-satu-klik]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = ambilTemplateSatuKlik(btn.dataset.detailSatuKlik);
+        bukaDetailTemplateSatuKlik(item, {
+          onBuatSekarang: (terpilih) =>
+            bukaProsesSatuKlik(terpilih, {
+              onSelesai: () => segarkanKaryaSaya()
+            })
+        });
+      });
+    });
+
+    gridSatuKlik.querySelectorAll('[data-buat-satu-klik]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = ambilTemplateSatuKlik(btn.dataset.buatSatuKlik);
+        bukaProsesSatuKlik(item, {
+          onSelesai: () => segarkanKaryaSaya()
+        });
+      });
+    });
+  };
+
+  filterWrap.querySelectorAll('[data-filter-durasi]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      filterDurasiAktif = chip.dataset.filterDurasi;
+      filterWrap.querySelectorAll('[data-filter-durasi]').forEach((c) => {
+        c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+      });
+      renderGaleriSatuKlik();
+    });
+  });
+
+  renderGaleriSatuKlik();
 
   const pakaiTemplateDariBeranda = async (tpl) => {
     if (tpl.presetCerita === 'pelangi') {
@@ -308,23 +410,30 @@ export async function renderBeranda(kontainer) {
   }
 
   const wadahProyek = kontainer.querySelector('#wadah-proyek-terakhir');
-  const daftar = semuaProyek.slice(0, 3);
-  if (daftar.length === 0) {
-    const kosong = document.createElement('div');
-    kosong.className = 'keadaan-kosong';
-    kosong.style.gridColumn = '1 / -1';
-    kosong.innerHTML = `
-      <div style="font-size:2.4rem;" aria-hidden="true">🎬</div>
-      <h3>Belum ada proyek tersimpan</h3>
-      <p class="teks-sekunder">Mulai proyek pertamamu atau muat proyek contoh untuk mencoba studio.</p>
-      <button type="button" class="btn btn-utama" id="btn-mulai-pertama">+ Buat Proyek Pertama</button>
-    `;
-    kosong.querySelector('#btn-mulai-pertama').addEventListener('click', () => bukaModalProyekBaru());
-    wadahProyek.appendChild(kosong);
-  } else {
+
+  const renderDaftarKaryaSaya = (daftarSumber = []) => {
+    wadahProyek.innerHTML = '';
+    const daftar = daftarSumber.slice(0, 6);
+    if (daftar.length === 0) {
+      const kosong = document.createElement('div');
+      kosong.className = 'keadaan-kosong';
+      kosong.style.gridColumn = '1 / -1';
+      kosong.innerHTML = `
+        <div style="font-size:2.4rem;" aria-hidden="true">🎬</div>
+        <h3>Belum ada karya tersimpan</h3>
+        <p class="teks-sekunder">Pilih salah satu Template Siap Pakai di atas atau buat proyek baru untuk mulai berkarya.</p>
+        <button type="button" class="btn btn-utama" id="btn-mulai-pertama">+ Buat Proyek Pertama</button>
+      `;
+      kosong.querySelector('#btn-mulai-pertama').addEventListener('click', () => bukaModalProyekBaru());
+      wadahProyek.appendChild(kosong);
+      return;
+    }
+
     for (const p of daftar) {
+      const totalDur = (p.scenes || []).reduce((s, sc) => s + Number(sc.durasi || 0), 0);
       const kartu = document.createElement('article');
       kartu.className = 'kartu';
+      kartu.dataset.karyaId = p.id;
       kartu.style.display = 'flex';
       kartu.style.flexDirection = 'column';
       kartu.style.justifyContent = 'space-between';
@@ -332,23 +441,30 @@ export async function renderBeranda(kontainer) {
       kartu.innerHTML = `
         <div>
           <div class="meta-teks">
-            <span>${p.status.toUpperCase()}</span>
+            <span>${bersihkanTeksHtml((p.status || 'draf').toUpperCase())}</span>
             <span aria-hidden="true">·</span>
-            <span class="tabular">Langkah ${p.langkahTerakhir}/5</span>
+            <span class="tabular">${totalDur > 0 ? `${totalDur} dtk` : `Langkah ${p.langkahTerakhir}/5`}</span>
             <span aria-hidden="true">·</span>
-            <span>${p.pengaturan?.rasio || '9:16'}</span>
+            <span>${bersihkanTeksHtml(p.pengaturan?.rasio || '9:16')}</span>
           </div>
           <h3 style="margin-top:0.35rem; font-size:1.15rem;">${bersihkanTeksHtml(p.judul)}</h3>
-          <p class="teks-sekunder" style="font-size:0.85rem; margin-top:0.35rem;">${bersihkanTeksHtml(p.ide?.topik || 'Belum ada topik tertulis.')}</p>
+          <p class="teks-sekunder" style="font-size:0.85rem; margin-top:0.35rem; line-height:1.4;">${bersihkanTeksHtml((p.ide?.topik || 'Belum ada topik tertulis.').slice(0, 110))}</p>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
           <span class="teks-sekunder tabular" style="font-size:0.75rem;">${new Date(p.diubah).toLocaleDateString('id-ID')}</span>
-          <a href="#/proyek/${p.id}/langkah/${p.langkahTerakhir}" class="btn btn-kecil btn-utama">Lanjutkan →</a>
+          <a href="#/proyek/${p.id}/langkah/${p.langkahTerakhir}" class="btn btn-kecil btn-utama">${p.langkahTerakhir === 5 ? 'Buka Karya →' : 'Lanjutkan →'}</a>
         </div>
       `;
       wadahProyek.appendChild(kartu);
     }
-  }
+  };
+
+  segarkanKaryaSaya = async () => {
+    const terbaru = await daftarProyek();
+    renderDaftarKaryaSaya(terbaru);
+  };
+
+  renderDaftarKaryaSaya(semuaProyek);
 
   // Tampilkan tur pengenalan 4 langkah hanya sekali saat pengguna baru pertama kali membuka (kecuali sudah dilewati)
   if (!bacaPengaturan('tur-selesai', false) && semuaProyek.length === 0) {

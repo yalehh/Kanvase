@@ -11,9 +11,75 @@ import { renderLuarAngkasaSvg, SLOT_KARAKTER_ANGKASA } from './latar/luar-angkas
 import { bacaPengaturan, bersihkanTeksHtml } from './storage.js';
 import { ambilPenyediaScene } from './scene-provider.js';
 import { PRESET_LATAR, ambilPresetLatar } from './latar/preset-latar.js';
-import { renderGerakLatarSvg } from './latar/gerak-latar.js';
+import { evaluasiDialogAdegan } from './latar/preset-adegan.js';
 
 export { PRESET_LATAR, ambilPresetLatar };
+
+export const SLOT_KARAKTER_UMUM = {
+  kiri: { id: 'kiri', nama: 'Slot Kiri', x: 26, y: 66.5, hadap: 'kanan' },
+  tengah: { id: 'tengah', nama: 'Slot Tengah', x: 50, y: 66.5, hadap: 'kanan' },
+  kanan: { id: 'kanan', nama: 'Slot Kanan', x: 74, y: 66.5, hadap: 'kiri' }
+};
+
+function bungkusTeksGelembung(teks, maksKarakter = 24) {
+  const kata = String(teks || '').trim().split(/\s+/).filter(Boolean);
+  const baris = [];
+  let saat = '';
+  for (const k of kata) {
+    const calon = saat ? `${saat} ${k}` : k;
+    if (calon.length <= maksKarakter || !saat) {
+      saat = calon;
+    } else {
+      baris.push(saat);
+      saat = k;
+      if (baris.length >= 2) break;
+    }
+  }
+  if (saat && baris.length < 3) baris.push(saat);
+  return baris.slice(0, 3);
+}
+
+function renderGelembungDialogSvg({ daftarAktif, posisiByIdx, w, h, gaya, adaTeksLayar }) {
+  if (!Array.isArray(daftarAktif) || daftarAktif.length === 0) return '';
+  const garis = gaya?.palet?.garis || '#2A2420';
+  const font = gaya?.font || 'Plus Jakarta Sans';
+  const yDasar = adaTeksLayar ? Math.round(h * 0.24) : Math.round(h * 0.14);
+
+  return daftarAktif
+    .slice(0, 2)
+    .map((aktif, urutanBubble) => {
+      const pos = posisiByIdx.get(aktif.penempatanIdx) || { px: w * 0.5, py: h * 0.65 };
+      const baris = bungkusTeksGelembung(aktif.teks, 24);
+      if (baris.length === 0) return '';
+
+      const boxW = Math.min(w * 0.84, Math.max(150, Math.max(...baris.map((b) => b.length)) * 7.6 + 34));
+      const boxH = 24 + baris.length * 16 + 10;
+      const targetX = Math.max(boxW * 0.5 + 14, Math.min(w - boxW * 0.5 - 14, pos.px));
+      const boxX = Math.max(12, Math.min(w - boxW - 12, targetX - boxW * 0.5));
+      const boxY = yDasar + urutanBubble * (boxH + 14);
+      const ekorX = Math.max(boxX + 20, Math.min(boxX + boxW - 20, pos.px));
+      const ekorTipX = Math.max(18, Math.min(w - 18, pos.px));
+      const ekorTipY = Math.min(pos.py - 34, boxY + boxH + 18);
+
+      return `
+        <g data-bagian="gelembung-dialog" data-penempatan-idx="${aktif.penempatanIdx}">
+          <rect x="${(boxX + 3).toFixed(1)}" y="${(boxY + 3).toFixed(1)}" width="${boxW.toFixed(1)}" height="${boxH}" rx="12" fill="${garis}" opacity="0.24"/>
+          <polygon points="${(ekorX - 8).toFixed(1)},${(boxY + boxH - 2).toFixed(1)} ${(ekorX + 8).toFixed(1)},${(boxY + boxH - 2).toFixed(1)} ${ekorTipX.toFixed(1)},${ekorTipY.toFixed(1)}" fill="#FFFDF7" stroke="${garis}" stroke-width="2.4" stroke-linejoin="round"/>
+          <rect x="${boxX.toFixed(1)}" y="${boxY.toFixed(1)}" width="${boxW.toFixed(1)}" height="${boxH}" rx="12" fill="#FFFDF7" stroke="${garis}" stroke-width="2.5"/>
+          <line x1="${(ekorX - 6).toFixed(1)}" y1="${(boxY + boxH).toFixed(1)}" x2="${(ekorX + 6).toFixed(1)}" y2="${(boxY + boxH).toFixed(1)}" stroke="#FFFDF7" stroke-width="4"/>
+          <rect x="${(boxX + 10).toFixed(1)}" y="${(boxY - 9).toFixed(1)}" width="${Math.min(132, Math.max(56, (aktif.nama || 'Tokoh').length * 7 + 16))}" height="18" rx="6" fill="#F6C85F" stroke="${garis}" stroke-width="2"/>
+          <text x="${(boxX + 18).toFixed(1)}" y="${(boxY + 3).toFixed(1)}" font-family="${font}, sans-serif" font-weight="800" font-size="10" fill="${garis}">${bersihkanTeksHtml((aktif.nama || 'Tokoh').slice(0, 16))}</text>
+          ${baris
+            .map(
+              (b, idx) =>
+                `<text x="${(boxX + boxW / 2).toFixed(1)}" y="${(boxY + 24 + idx * 16).toFixed(1)}" text-anchor="middle" font-family="${font}, sans-serif" font-weight="700" font-size="12.5" fill="${garis}">${bersihkanTeksHtml(b)}</text>`
+            )
+            .join('')}
+        </g>
+      `;
+    })
+    .join('');
+}
 
 export function dimensiUntukRasio(rasio = '9:16') {
   if (rasio === '1:1') return { w: 540, h: 540 };
@@ -298,17 +364,10 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
   const filterDefs = buatDefsFilterGaya(gaya, modeRingan, idSuffix);
   const camTf = hitungTransformKamera(scene?.efekKamera || 'diam', progres, w, h);
 
-  // Sinkronisasi gerak mulut 4 bentuk berdasarkan narasi & durasi
-  const durNarasi = Number(scene?.audio?.durasiNarasi || durasi * 0.85);
-  const aktifBicara = scene?.audio?.sumber !== 'senyap' && waktuDalamScene < durNarasi && Boolean((scene?.narasi || '').trim());
-  const sedangBicara = aktifBicara ? Math.max(0, Math.sin(waktuDalamScene * 16) * 0.5 + 0.5) : 0;
-  const bentukMulut = evaluasiBentukMulutLipSync(scene?.narasi || '', waktuDalamScene, durNarasi, aktifBicara);
-
   const daftarTokohProyek = proyek?.tokoh || [];
   const penempatan = Array.isArray(scene?.penempatan) ? scene.penempatan : [];
   const presetAktif = scene?.latar?.preset || 'rumah';
   const isKamarBelajar = presetAktif === 'kamar-belajar-malam';
-  const isKafeSantai = presetAktif === 'kafe-santai';
   const isLatarModular = [
     'kamar-belajar-malam',
     'kafe-santai',
@@ -324,11 +383,27 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
         : presetAktif === 'taman-kota' ? SLOT_KARAKTER_TAMAN
           : presetAktif === 'kelas' || presetAktif === 'ruang-kelas' ? SLOT_KARAKTER_KELAS
             : presetAktif === 'luar-angkasa' ? SLOT_KARAKTER_ANGKASA
-              : SLOT_KARAKTER_KAMAR;
+              : isLatarModular ? SLOT_KARAKTER_KAMAR
+                : SLOT_KARAKTER_UMUM;
 
-  const tokohLayers = penempatan
-    .map((p, idx) => {
-      const tokoh = daftarTokohProyek.find((t) => t.id === p.tokohId) || daftarTokohProyek[idx];
+  // Evaluasi dialog bergantian (turn-taking) atau fallback ke scene.narasi
+  const evalDialog = evaluasiDialogAdegan(scene, waktuDalamScene, daftarTokohProyek);
+  const aktifDialogMap = new Map(evalDialog.daftarAktif.map((d) => [d.penempatanIdx, d]));
+  const durNarasiGlobal = Number(scene?.audio?.durasiNarasi || durasi * 0.85);
+  const posisiByIdx = new Map();
+
+  // Urutkan Z-order berdasarkan urutanLapis (belakang ke depan)
+  const penempatanTerurut = penempatan
+    .map((p, origIdx) => ({
+      p,
+      origIdx,
+      urutanLapis: Number(p?.urutanLapis ?? origIdx + 1)
+    }))
+    .sort((a, b) => (a.urutanLapis - b.urutanLapis) || (a.origIdx - b.origIdx));
+
+  const tokohLayers = penempatanTerurut
+    .map(({ p, origIdx, urutanLapis }) => {
+      const tokoh = daftarTokohProyek.find((t) => t.id === p.tokohId) || daftarTokohProyek[origIdx];
       if (!tokoh) return '';
       const slotCfg = p.slotKarakter && petaSlot[p.slotKarakter];
       let px = ((slotCfg ? slotCfg.x : p.x ?? 45) / 100) * w;
@@ -355,10 +430,31 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
         else if (p.masuk === 'loncat') py -= Math.sin((1 - f) * Math.PI) * 55;
       }
 
+      posisiByIdx.set(origIdx, { px, py });
+
+      // Lip-sync hanya untuk pembicara aktif pada detik ini
+      const infoBicaraSlot = aktifDialogMap.get(origIdx) || null;
+      const isPembicaraAktif = Boolean(infoBicaraSlot) && scene?.audio?.sumber !== 'senyap';
+      const durBicaraSlot = infoBicaraSlot
+        ? Math.max(0.5, Number(infoBicaraSlot.selesai - infoBicaraSlot.mulai) || durNarasiGlobal)
+        : durNarasiGlobal;
+      const waktuBicaraLokal = infoBicaraSlot
+        ? Math.max(0, waktuDalamScene - Number(infoBicaraSlot.mulai || 0))
+        : waktuDalamScene;
+      const teksLipSync = infoBicaraSlot?.teks || scene?.narasi || '';
+      const sedangBicara = isPembicaraAktif ? Math.max(0, Math.sin(waktuDalamScene * 16) * 0.5 + 0.5) : 0;
+      const bentukMulut = isPembicaraAktif
+        ? evaluasiBentukMulutLipSync(teksLipSync, waktuBicaraLokal, durBicaraSlot, true)
+        : 'tutup';
+
       const helmAstronot =
         typeof p.helmAstronot === 'boolean'
           ? p.helmAstronot
           : presetAktif === 'luar-angkasa' && scene?.latar?.helmAstronot !== false;
+
+      // Optimasi 3+ karakter: karakter yang tidak sedang bicara & dalam pose idle otomatis kurangi gerak
+      const hematGerakKarakterDiam =
+        penempatan.length >= 3 && !isPembicaraAktif && evTl.aksi === 'idle';
 
       const konten = renderTokohSvg(tokoh, {
         waktu: evTl.waktuLokal,
@@ -367,18 +463,17 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
         ekspresi: evTl.ekspresi,
         kecepatan: evTl.kecepatan,
         propertiTangan: evTl.propertiTangan,
-        tween: evTl.tween || null,
-        bicara: idx === 0 ? sedangBicara : 0,
-        bentukMulut: idx === 0 ? bentukMulut : 'tutup',
+        bicara: sedangBicara,
+        bentukMulut,
         hadap: hadapAktif,
         gaya,
-        kurangiGerak,
+        kurangiGerak: kurangiGerak || hematGerakKarakterDiam,
         tebalTarget: isLatarModular ? 3.5 : 0,
         skalaPenempatan: skala,
         helmAstronot
       });
 
-      return `<g data-penempatan-idx="${idx}" opacity="${op.toFixed(2)}" transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) scale(${skala})">${konten}</g>`;
+      return `<g data-penempatan-idx="${origIdx}" data-urutan-lapis="${urutanLapis}" opacity="${op.toFixed(2)}" transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) scale(${skala})">${konten}</g>`;
     })
     .join('');
 
@@ -412,9 +507,23 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
     ? `
     <g transform="translate(${w / 2}, ${Math.round(h * 0.13)})">
       <rect x="${-Math.min(w * 0.42, teksLayar.length * 7.5 + 24)}" y="-22" width="${Math.min(w * 0.84, teksLayar.length * 15 + 48)}" height="42" rx="10" fill="${gaya.palet.sorot}" stroke="${gaya.palet.garis}" stroke-width="2.5"/>
-      <text x="0" y="5" text-anchor="middle" font-family="${gaya.font}, sans-serif" font-weight="800" font-size="18" fill="${gaya.palet.garis}">${teksLayar.replace(/[<>&]/g, '')}</text>
+      <text x="0" y="5" text-anchor="middle" font-family="${gaya.font}, sans-serif" font-weight="800" font-size="18" fill="${gaya.palet.garis}">${bersihkanTeksHtml(teksLayar)}</text>
     </g>
   `
+    : '';
+
+  // Gelembung dialog di zona aman atas bila slot memakai teksDialog (atau diminta via opsi)
+  const tampilkanGelembung =
+    evalDialog.adaDialogSlot && scene?.tampilkanGelembung !== false && !kontenInti;
+  const gelembungDialogSvg = tampilkanGelembung
+    ? renderGelembungDialogSvg({
+        daftarAktif: evalDialog.daftarAktif,
+        posisiByIdx,
+        w,
+        h,
+        gaya,
+        adaTeksLayar: Boolean(teksLayar)
+      })
     : '';
 
   // Watermark Brand Kit opsional
@@ -436,14 +545,6 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
     ? `<style>[data-latar-kamar] *, [data-bagian]{transition:fill 1s ease, opacity 0.25s ease;} @media (prefers-reduced-motion: reduce){[data-latar-kamar] *, [data-bagian]{transition:none !important;}}</style>`
     : '';
 
-  const presetMetaAktif = ambilPresetLatar(presetAktif);
-  const gerakIdAktif = scene?.latar?.gerakLatar
-    || (!isLatarModular && presetAktif !== 'halaman-setelah-hujan' && presetMetaAktif?.id === presetAktif ? presetMetaAktif.gerakDefault : 'tidak-ada');
-  const gerakLatarLayer = renderGerakLatarSvg(
-    { ...(scene?.latar || {}), gerakLatar: gerakIdAktif },
-    { w, h, waktu: waktuDalamScene, kurangiGerak, warnaGaris: gaya?.palet?.garis }
-  );
-
   const isiPanggung = kontenInti
     ? kontenInti
     : isLatarModular
@@ -451,12 +552,10 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
           ${gambarLatarParallax(scene?.latar, gaya, w, h, waktuDalamScene, scene, { ...opsi, kurangiGerak, lapisanKamar: 'latar' })}
           ${tokohLayers}
           ${gambarLatarParallax(scene?.latar, gaya, w, h, waktuDalamScene, scene, { ...opsi, kurangiGerak, lapisanKamar: 'depan' })}
-          ${gerakLatarLayer}
         </g>`
       : `<g transform="${camTf}" ${filterAttr}>
           ${gambarLatarParallax(scene?.latar, gaya, w, h, waktuDalamScene, scene, { ...opsi, kurangiGerak })}
           ${tokohLayers}
-          ${gerakLatarLayer}
         </g>`;
 
   return `
@@ -464,6 +563,7 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
       <defs>${filterDefs}</defs>
       ${transisiCss}
       ${isiPanggung}
+      ${gelembungDialogSvg}
       ${teksLayarSvg}
       ${watermarkSvg}
       ${grainOverlay}
