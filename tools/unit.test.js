@@ -750,16 +750,32 @@ test('Generator Prompt Visual 8 Style (15 Detik): palet hex, struktur 4 bagian, 
   assert.ok(md.includes('STYLE 08: Notebook Doodle'));
 });
 
-test('Regresi: preset latar tetap 5 utama, serta fitur tween/gerak-latar/1000-template tidak ada lagi', async () => {
+test('Regresi: preset latar mencakup 15 preset (5 lama + 10 baru) dan fitur lama tween/gerak-latar tetap tidak ada', async () => {
   const { PRESET_LATAR } = await import('../src/lib/latar/preset-latar.js');
   assert.deepEqual(
     PRESET_LATAR.map((p) => p.id),
-    ['kamar-belajar-malam', 'kota-malam', 'taman-kota', 'kelas', 'luar-angkasa']
+    [
+      'kamar-belajar-malam',
+      'kota-malam',
+      'taman-kota',
+      'kelas',
+      'luar-angkasa',
+      'warung-kopi-pagi',
+      'dapur-nenek',
+      'ruang-tamu-lesehan',
+      'toko-kelontong',
+      'teras-hujan',
+      'perpustakaan-mungil',
+      'bengkel-motor',
+      'pendopo-desa',
+      'rooftop-kafe-senja',
+      'studio-podcast'
+    ]
   );
   assert.equal(fs.existsSync(path.resolve('src/lib/latar/gerak-latar.js')), false);
 });
 
-test('Template Preset Satu Klik: data terpisah, 3 template awal, rincianAdegan, 4 ekspresi, jeda 0.5-1s, ringkas otomatis, variasi & coba lagi', async () => {
+test('Template Preset Satu Klik: data terpisah, 13 template (3 awal + 10 baru), rincianAdegan, 4 ekspresi, jeda 0.5-1s, ringkas otomatis, variasi & coba lagi', async () => {
   const dataMod = await import('../src/data/template-satu-klik.js');
   const {
     TEMPLATE_PRESET_SATU_KLIK,
@@ -778,10 +794,24 @@ test('Template Preset Satu Klik: data terpisah, 3 template awal, rincianAdegan, 
   const { renderTokohSvg } = await import('../src/lib/tokoh/rig.js');
 
   assert.equal(dataMod.TEMPLATE_PRESET_SATU_KLIK, TEMPLATE_PRESET_SATU_KLIK);
-  assert.equal(TEMPLATE_PRESET_SATU_KLIK.length, 3);
+  assert.equal(TEMPLATE_PRESET_SATU_KLIK.length, 13);
   assert.deepEqual(
     TEMPLATE_PRESET_SATU_KLIK.map((t) => t.id),
-    ['tiga-detik', 'pustakawan-bulan', 'lima-musim-sawah']
+    [
+      'tiga-detik',
+      'pustakawan-bulan',
+      'lima-musim-sawah',
+      'payung-merah',
+      'bakso-bulan',
+      'tukang-cukur',
+      'bayangan-bosan',
+      'kapal-kertas',
+      'bel-terakhir',
+      'penjaga-kunang',
+      'teleskop-kaleng',
+      'jukung-tawar',
+      'benang-pertama'
+    ]
   );
 
   const kolomWajib = [
@@ -808,11 +838,11 @@ test('Template Preset Satu Klik: data terpisah, 3 template awal, rincianAdegan, 
     }
   }
 
-  // Cek filter durasi: Semua (3), Pendek (1), Sedang (1), Panjang (1)
-  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'semua').length, 3);
-  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'pendek').length, 1);
-  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'sedang').length, 1);
-  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'panjang').length, 1);
+  // Cek filter durasi: Semua (13), Pendek <=60s (4), Sedang 90-150s (6), Panjang >=180s (3)
+  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'semua').length, 13);
+  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'pendek').length, 4);
+  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'sedang').length, 6);
+  assert.equal(filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'panjang').length, 3);
 
   assert.equal(formatDurasiLabel(60), '1 menit');
   assert.equal(formatDurasiLabel(120), '2 menit');
@@ -1573,4 +1603,424 @@ test('Pustaka Suara Permanen: 4 sumber, WASM offline, AI Online cache, Rekaman S
     globalThis.fetch = prevFetch;
   }
 });
+
+test('10 Template Siap Pakai Baru: filter genre, latarBawaan, latarSementara, gayaBahasaBawaan, gayaGerak & override pengguna', async () => {
+  const {
+    TEMPLATE_PRESET_SATU_KLIK,
+    PETA_LATAR_PENGGANTI_SEMENTARA,
+    FILTER_GENRE_SATU_KLIK,
+    filterTemplateSatuKlik,
+    cekLatarTersediaDiAplikasi,
+    ambilInfoLatarTemplate,
+    petakanGayaGerakTemplate,
+    petakanLatarTemplateKePreset,
+    bangunTokohTemplate,
+    buatSesiAlurSatuKlik
+  } = await import('../src/lib/template-satu-klik.js');
+
+  assert.deepEqual(
+    FILTER_GENRE_SATU_KLIK.map((g) => g.id),
+    ['semua', 'drama', 'komedi', 'fantasi', 'petualangan', 'edukasi', 'reflektif']
+  );
+
+  for (const genre of ['drama', 'komedi', 'fantasi', 'petualangan', 'edukasi', 'reflektif']) {
+    const hasil = filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, 'semua', genre);
+    assert.ok(hasil.length >= 1, `Genre ${genre} harus memiliki minimal 1 template`);
+  }
+
+  // 3 template lama tidak memakai penanda latarSementara
+  for (const tplLama of TEMPLATE_PRESET_SATU_KLIK.slice(0, 3)) {
+    assert.notEqual(tplLama.latarSementara, true, `Template lama ${tplLama.id} tidak perlu latarSementara`);
+  }
+
+  // Semua 10 id latar baru yang belum tersedia wajib memetakan ke background lama yang paling mirip
+  const sepuluhIdLatarBaru = [
+    'stasiun-hujan',
+    'gang-lampion',
+    'pasar-pagi',
+    'panggung-wayang',
+    'terasering-berkabut',
+    'pantai-jukung',
+    'kelas-kayu',
+    'rimba-kunang',
+    'atap-bintang',
+    'batik-berjalan'
+  ];
+  for (const idBaru of sepuluhIdLatarBaru) {
+    assert.equal(cekLatarTersediaDiAplikasi(idBaru), false);
+    const pengganti = petakanLatarTemplateKePreset(idBaru);
+    assert.ok(pengganti && cekLatarTersediaDiAplikasi(pengganti), `Pengganti sementara ${idBaru} -> ${pengganti} wajib tersedia`);
+    assert.equal(PETA_LATAR_PENGGANTI_SEMENTARA[idBaru], pengganti);
+  }
+
+  // Cek field baru di 10 template baru (indeks 3..12) termasuk latarSementara: true
+  const sepuluhBaru = TEMPLATE_PRESET_SATU_KLIK.slice(3);
+  assert.equal(sepuluhBaru.length, 10);
+  for (const tpl of sepuluhBaru) {
+    assert.equal(tpl.latarSementara, true, `${tpl.id} wajib bertanda latarSementara: true`);
+    assert.ok(tpl.latarBawaan, `${tpl.id} wajib punya latarBawaan`);
+    assert.ok(tpl.kualitasBawaan && tpl.kualitasBawaan.rasio && tpl.kualitasBawaan.fps, `${tpl.id} wajib punya kualitasBawaan`);
+    assert.ok(tpl.profilSuaraBawaan && tpl.profilSuaraBawaan.narator, `${tpl.id} wajib punya profilSuaraBawaan`);
+    assert.ok(tpl.gayaBahasaBawaan, `${tpl.id} wajib punya gayaBahasaBawaan`);
+    assert.ok(tpl.gayaGerak, `${tpl.id} wajib punya gayaGerak`);
+    const infoLatar = ambilInfoLatarTemplate(tpl);
+    assert.equal(infoLatar.latarSementara, true);
+    assert.ok(cekLatarTersediaDiAplikasi(infoLatar.idPengganti));
+    assert.ok(petakanLatarTemplateKePreset(tpl.latarBawaan), `latarBawaan ${tpl.latarBawaan} harus terpetakan`);
+  }
+
+  // Cek proyek bawaan dari template latarSementara menyimpan penanda dan presetAsli
+  const tplRim = TEMPLATE_PRESET_SATU_KLIK.find((t) => t.id === 'penjaga-kunang');
+  const sesiRim = buatSesiAlurSatuKlik(tplRim, { jedaMs: 0 });
+  const resRim = await sesiRim.mulai();
+  assert.equal(resRim.sukses, true);
+  assert.equal(resRim.proyek.latarSementara, true);
+  assert.equal(resRim.proyek.scenes[0].latar.latarSementara, true);
+  assert.equal(resRim.proyek.scenes[0].latar.presetAsli, 'rimba-kunang');
+  assert.equal(resRim.proyek.scenes[0].latar.preset, 'taman-kota');
+  assert.equal(resRim.proyek.scenes[0].latar.varianWaktu, 'sore');
+
+  // Cek bayangan-bosan memakai gayaGerak berbeda untuk tokoh Bayangan vs Arga
+  const tplBayangan = TEMPLATE_PRESET_SATU_KLIK.find((t) => t.id === 'bayangan-bosan');
+  assert.ok(tplBayangan);
+  assert.equal(petakanGayaGerakTemplate(tplBayangan.gayaGerak, 'Bayangan Arga'), 'kaku-boneka');
+  assert.equal(petakanGayaGerakTemplate(tplBayangan.gayaGerak, 'Arga'), 'realistis');
+  const tokohBayangan = bangunTokohTemplate(tplBayangan);
+  const tBay = tokohBayangan.find((t) => /bayangan/i.test(t.nama));
+  const tArga = tokohBayangan.find((t) => /arga/i.test(t.nama));
+  assert.equal(tBay?.gayaGerak, 'kaku-boneka');
+  assert.equal(tArga?.gayaGerak, 'realistis');
+
+  // Cek override pengguna untuk latar dan gaya gerak melalui sesi satu klik
+  const tplPayung = TEMPLATE_PRESET_SATU_KLIK.find((t) => t.id === 'payung-merah');
+  const sesi = buatSesiAlurSatuKlik(tplPayung, {
+    jedaMs: 0,
+    latarOverride: 'taman-kota',
+    gayaGerakOverride: 'kartun-lentur',
+    gayaBahasaOverride: 'gaul-jakarta'
+  });
+  const res = await sesi.mulai();
+  assert.equal(res.sukses, true);
+  assert.equal(res.proyek.scenes[0].latar.preset, 'taman-kota');
+  assert.equal(res.proyek.scenes[0].latar.latarSementara, false);
+  assert.equal(res.proyek.pengaturan.gayaBahasa, 'gaul-jakarta');
+  assert.equal(res.proyek.tokoh[0].gayaGerak, 'kartun-lentur');
+  assert.ok(Math.abs(res.proyek.durasiAktual - tplPayung.durasiDetik) <= 3);
+});
+
+test('Sistem Animasi Karakter Bertingkat: IK/FK, easing, 40+ gerakan, blending halus, viseme audio, cache SVG, kamera ikut & transisi', async () => {
+  const {
+    terapkanKurvaEasing,
+    kuantisasiWaktuGayaGerak,
+    GAYA_GERAK_PRESETS
+  } = await import('../src/lib/tokoh/kurva-easing.js');
+  const {
+    selesaikanIkDuaSendi,
+    terapkanIkDanKontakLantai
+  } = await import('../src/lib/tokoh/kinematika.js');
+  const {
+    PUSTAKA_GERAKAN,
+    KATEGORI_GERAKAN,
+    evaluasiEkspresiParametrik,
+    evaluasiVisemeHalus,
+    sesuaikanDurasiGerakanKeAdegan,
+    evaluasiTimelineTokoh,
+    buatTokohBeruangTosca
+  } = await import('../src/lib/tokoh/animasi-aksi.js');
+  const {
+    renderTokohSvg,
+    ukuranCacheSvgTokoh,
+    bersihkanCacheSvgTokoh
+  } = await import('../src/lib/tokoh/rig.js');
+  const {
+    evaluasiTransisiAntarScene,
+    buatSvgStringTransisiScene
+  } = await import('../src/lib/renderer.js');
+
+  // 1. Easing & gaya gerak
+  assert.ok(GAYA_GERAK_PRESETS.length >= 4);
+  assert.ok(Math.abs(terapkanKurvaEasing(0, 'easeInOut')) < 1e-6);
+  assert.ok(Math.abs(terapkanKurvaEasing(1, 'easeInOut') - 1) < 1e-6);
+  assert.ok(terapkanKurvaEasing(0.65, 'easeOutBack') > 0.99);
+  assert.equal(kuantisasiWaktuGayaGerak(1.07, 'kaku-boneka'), kuantisasiWaktuGayaGerak(1.09, 'kaku-boneka'));
+  assert.notEqual(kuantisasiWaktuGayaGerak(1.07, 'realistis'), kuantisasiWaktuGayaGerak(1.09, 'realistis'));
+
+  // 2. IK 2-sendi & floor contact
+  const ik = selesaikanIkDuaSendi(0, 0, 12, 18, 15, 13, 1);
+  assert.ok(Number.isFinite(ik.sudut1) && Number.isFinite(ik.sudut2));
+  const ikClamp = selesaikanIkDuaSendi(0, 0, 999, 999, 15, 13, 1);
+  assert.equal(ikClamp.jangkauanClamped, true);
+  const sendiLantai = terapkanIkDanKontakLantai({ badanY: 18, pinggulKiri: 0, lututKiri: 0, pinggulKanan: 0, lututKanan: 0 });
+  assert.ok(sendiLantai.badanY < 18, 'Kontak lantai mencegah kaki tembus ke bawah lantai');
+
+  // 3. Pustaka 40+ gerakan & 4 kategori + auto-fit + pose blending
+  assert.ok(PUSTAKA_GERAKAN.length >= 40, `Harus ada minimal 40 gerakan, saat ini ${PUSTAKA_GERAKAN.length}`);
+  assert.deepEqual(KATEGORI_GERAKAN, ['Semua', 'Dasar', 'Aksi', 'Komunikasi', 'Emosi']);
+  const durPas = sesuaikanDurasiGerakanKeAdegan(
+    [
+      { aksi: 'jalan', mulai: 0, durasi: 2 },
+      { aksi: 'melambai', mulai: 2, durasi: 2 }
+    ],
+    6
+  );
+  assert.equal(Number((durPas[0].durasi + durPas[1].durasi).toFixed(2)), 6);
+
+  const pen = {
+    pose: 'berdiri',
+    ekspresi: 'senang',
+    timelineAksi: [
+      { aksi: 'jalan', pose: 'jalan', ekspresi: 'netral', mulai: 0, durasi: 2 },
+      { aksi: 'melambai', pose: 'melambai', ekspresi: 'senang', mulai: 2, durasi: 2, durasiBlend: 0.3 }
+    ]
+  };
+  const evBlend = evaluasiTimelineTokoh(pen, 2.15, 1, {});
+  assert.equal(evBlend.aksi, 'melambai');
+  assert.equal(evBlend.aksiSebelumnya, 'jalan');
+  assert.ok(evBlend.blendFaktor > 0 && evBlend.blendFaktor < 1);
+
+  // 4. Ekspresi parametrik & viseme fallback amplitudo audio
+  const eks = evaluasiEkspresiParametrik('kaget', 'netral', 0.6, 0.5);
+  assert.ok(eks.mataSkalaY > 1 && eks.alisY < 0);
+  const visAudio = evaluasiVisemeHalus('', 0.5, 4, true, 0.62);
+  assert.equal(visAudio.bentukMulut, 'lebar');
+  assert.ok(visAudio.bukaMulut >= 0.6);
+
+  // 5. Cache SVG statis, sendi pergelangan kaki/tangan, rambut-gerak, pakaian-gerak, modeHemat, kamera ikutiTokoh, transisi
+  bersihkanCacheSvgTokoh();
+  const tk = buatTokohBeruangTosca();
+  const svgNormal = renderTokohSvg(tk, {
+    aksi: 'jalan',
+    pose: 'jalan',
+    ekspresi: 'senang',
+    waktu: 0.8,
+    seedTokoh: 1,
+    amplitudoAudio: 0.4,
+    sedangBicara: true
+  });
+  assert.ok(ukuranCacheSvgTokoh() > 0, 'Cache subtree SVG statis harus terisi');
+  assert.ok(svgNormal.includes('sendi-pergelangan-kaki-kiri'));
+  assert.ok(svgNormal.includes('sendi-pergelangan-tangan-kanan'));
+  assert.ok(svgNormal.includes('data-bagian="rambut-gerak"'));
+  assert.ok(svgNormal.includes('data-bagian="pakaian-gerak"'));
+
+  const svgHemat = renderTokohSvg(tk, {
+    aksi: 'jalan',
+    pose: 'jalan',
+    waktu: 0.8,
+    modeHemat: true
+  });
+  assert.equal(svgHemat.includes('will-change: transform'), false);
+
+  const proyekUji = migrasiProyek({ judul: 'Uji Animasi', versi: 8 });
+  proyekUji.tokoh = [tk];
+  proyekUji.scenes[0].efekKamera = 'ikutiTokoh';
+  proyekUji.scenes[0].transisi = 'potong';
+  proyekUji.scenes[1].transisi = 'geser';
+  proyekUji.scenes[2].transisi = 'lipat';
+  proyekUji.scenes[0].penempatanTokoh = [{ tokohId: tk.id, x: 64, y: 78, skala: 1, hadap: 'kanan', aksi: 'jalan', pose: 'jalan' }];
+
+  const svgKameraIkut = buatSvgStringScene(proyekUji.scenes[0], proyekUji, 1.2);
+  assert.ok(svgKameraIkut.includes('<svg') && svgKameraIkut.includes('translate('));
+
+  const tTransGeser = proyekUji.scenes[0].durasi + 0.2;
+  const evTr = evaluasiTransisiAntarScene(proyekUji.scenes, tTransGeser, 0.5);
+  assert.equal(evTr.transisiAktif?.jenis, 'geser');
+  const svgTrGeser = buatSvgStringTransisiScene(proyekUji, proyekUji.scenes, tTransGeser);
+  assert.ok(svgTrGeser.includes('data-transisi="geser"'));
+
+  const tTransLipat = proyekUji.scenes[0].durasi + proyekUji.scenes[1].durasi + 0.25;
+  const svgTrLipat = buatSvgStringTransisiScene(proyekUji, proyekUji.scenes, tTransLipat);
+  assert.ok(svgTrLipat.includes('data-transisi="lipat"'));
+});
+
+test('Studio Pembuat Latar 15 Preset: 4 grup, >=40 properti/preset, >=5 pola, slot dinamis, Mode Hemat, Tata Letak Saya, Undo/Redo, 3 rasio, & Template Satu Klik', async () => {
+  const {
+    GRUP_PRESET_LATAR,
+    POLA_PRESET_LAMA,
+    SPESIFIKASI_10_PRESET_BARU
+  } = await import('../src/data/katalog-studio-latar.js');
+  const {
+    PRESET_LATAR,
+    cariPresetLatar,
+    renderOpsiPresetLatarGrouped
+  } = await import('../src/lib/latar/preset-latar.js');
+  const {
+    ambilSpecPresetBaru,
+    renderPresetBaruSvg,
+    acakDekorasiPresetBaru,
+    resetDekorasiPresetBaru
+  } = await import('../src/lib/latar/mesin-preset-baru.js');
+  const {
+    ambilPetaSlotUntukLatar,
+    normalisasiLatarMenurutPreset
+  } = await import('../src/lib/latar/preset-adegan.js');
+  const {
+    hitungJumlahPropertiAktif,
+    gabungDaftarProperti
+  } = await import('../src/lib/latar/mesin-properti-prosedural.js');
+  const {
+    simpanTataLetakPengguna,
+    daftarTataLetakPengguna,
+    muatTataLetakPengguna,
+    hapusTataLetakPengguna,
+    simpanPreferensiStudioLatar,
+    bacaPreferensiStudioLatar,
+    buatRiwayatUndoRedo
+  } = await import('../src/lib/latar/tata-letak-pengguna.js');
+  const { DAFTAR_PROPERTI_KAMAR } = await import('../src/lib/latar/kamar-belajar/index.js');
+  const { DAFTAR_PROPERTI_KOTA } = await import('../src/lib/latar/kota-malam/index.js');
+  const { DAFTAR_PROPERTI_TAMAN } = await import('../src/lib/latar/taman-kota/index.js');
+  const { DAFTAR_PROPERTI_KELAS } = await import('../src/lib/latar/ruang-kelas/index.js');
+  const { DAFTAR_PROPERTI_ANGKASA } = await import('../src/lib/latar/luar-angkasa/index.js');
+  const { TEMPLATE_PRESET_SATU_KLIK, buatSesiAlurSatuKlik } = await import('../src/lib/template-satu-klik.js');
+
+  // 1. 15 preset dalam 4 grup + pencarian + optgroup HTML
+  assert.equal(PRESET_LATAR.length, 15);
+  assert.deepEqual(GRUP_PRESET_LATAR, ['Rumah', 'Usaha dan Tempat Kerja', 'Luar Ruangan', 'Budaya dan Kreatif']);
+  for (const g of GRUP_PRESET_LATAR) {
+    assert.ok(PRESET_LATAR.some((p) => p.grup === g), `Grup ${g} harus terisi`);
+  }
+  const hasilCari = cariPresetLatar('warung');
+  assert.ok(hasilCari.some((p) => p.id === 'warung-kopi-pagi'));
+  const htmlGrouped = renderOpsiPresetLatarGrouped('dapur-nenek');
+  assert.ok(htmlGrouped.includes('<optgroup label="Rumah'));
+  assert.ok(htmlGrouped.includes('value="dapur-nenek" selected'));
+
+  // 2. Seluruh 5 preset lama >= 40 properti & >= 5 pola & >= 4 slot
+  const daftarLama = [
+    ['kamar-belajar-malam', DAFTAR_PROPERTI_KAMAR],
+    ['kota-malam', DAFTAR_PROPERTI_KOTA],
+    ['taman-kota', DAFTAR_PROPERTI_TAMAN],
+    ['kelas', DAFTAR_PROPERTI_KELAS],
+    ['luar-angkasa', DAFTAR_PROPERTI_ANGKASA]
+  ];
+  for (const [id, propList] of daftarLama) {
+    assert.ok(propList.length >= 40, `Preset lama ${id} harus >= 40 properti (saat ini ${propList.length})`);
+    assert.ok((POLA_PRESET_LAMA[id] || []).length >= 5, `Preset lama ${id} harus >= 5 pola`);
+    const slotMap = ambilPetaSlotUntukLatar(id);
+    assert.ok(Object.keys(slotMap).length >= 4, `Preset lama ${id} harus >= 4 slot tokoh`);
+  }
+
+  // 3. Seluruh 10 preset baru >= 40 properti, >= 5 pola, >= 4 slot, dan render bersih di 9:16, 16:9, 1:1
+  assert.equal(SPESIFIKASI_10_PRESET_BARU.length, 10);
+  for (const spec of SPESIFIKASI_10_PRESET_BARU) {
+    assert.ok(spec.properti.length >= 40, `Preset baru ${spec.id} harus >= 40 properti (saat ini ${spec.properti.length})`);
+    assert.ok(spec.polaPilihan.length >= 5, `Preset baru ${spec.id} harus >= 5 pola`);
+    const slotMap = ambilPetaSlotUntukLatar(spec.id);
+    assert.ok(Object.keys(slotMap).length >= 4, `Preset baru ${spec.id} harus >= 4 slot tokoh`);
+
+    const cfgAwal = normalisasiLatarMenurutPreset({ preset: spec.id });
+    assert.ok(hitungJumlahPropertiAktif(spec.properti, cfgAwal) >= 40);
+
+    // Uji 3 rasio & semua varian waktu
+    for (const [rw, rh] of [[360, 640], [640, 360], [540, 540]]) {
+      const svg = renderPresetBaruSvg(spec.id, cfgAwal, { w: rw, h: rh, waktu: 1.5 });
+      assert.ok(svg.includes(`data-latar-preset="${spec.id}"`));
+      assert.ok(svg.includes('<g data-lapisan="FAR">'));
+      assert.ok(svg.includes('<g data-lapisan="FOREGROUND">'));
+    }
+
+    // Uji varian hujan jika ada
+    if (spec.varianWaktu.hujan) {
+      const cfgHujan = normalisasiLatarMenurutPreset({ preset: spec.id, varianWaktu: 'hujan' });
+      const svgHujan = renderPresetBaruSvg(spec.id, cfgHujan, { waktu: 1.2 });
+      assert.ok(svgHujan.includes('data-efek-hujan="true"'));
+      // Mode Hemat menonaktifkan animasi rintik hujan bergerak
+      const svgHemat = renderPresetBaruSvg(spec.id, { ...cfgHujan, modeHemat: true }, { waktu: 1.2 });
+      assert.equal(svgHemat.includes('data-efek-hujan="true"'), false);
+    }
+
+    // Uji Teks Ruangan muncul di SVG
+    const btPertama = spec.bidangTeks[0];
+    const cfgTeks = normalisasiLatarMenurutPreset({
+      preset: spec.id,
+      teks: { [btPertama.key]: 'UJI KUSTOM 99' }
+    });
+    const svgTeks = renderPresetBaruSvg(spec.id, cfgTeks, { waktu: 0.4 });
+    assert.ok(svgTeks.includes('UJI KUSTOM 99'), `Teks kustom ${spec.id} harus ikut dirender`);
+  }
+
+  // 4. Uji Acak Dekorasi Cerdas, Reset, Duplikat Properti, & Slot Kursi Dinamis
+  let rngState = 1337;
+  const rngDet = () => {
+    rngState = (rngState * 16807) % 2147483647;
+    return (rngState - 1) / 2147483646;
+  };
+  const cfgAcak = acakDekorasiPresetBaru('warung-kopi-pagi', {}, rngDet);
+  assert.equal(cfgAcak.preset, 'warung-kopi-pagi');
+  const cfgReset = resetDekorasiPresetBaru('warung-kopi-pagi', 'malam');
+  assert.equal(cfgReset.varianWaktu, 'malam');
+
+  const specWarung = ambilSpecPresetBaru('warung-kopi-pagi');
+  const propKursi = specWarung.properti.find((p) => Boolean(p.tempatTokoh));
+  assert.ok(propKursi, 'Warung Kopi harus punya properti tempatTokoh');
+  const cfgGeserKursi = normalisasiLatarMenurutPreset({
+    preset: 'warung-kopi-pagi',
+    properti: {
+      [propKursi.id]: { tampil: true, dx: 36, dy: 0, skala: 1, rotasi: 0, flipH: false }
+    }
+  });
+  const slotDinamis = ambilPetaSlotUntukLatar('warung-kopi-pagi', cfgGeserKursi);
+  assert.ok(slotDinamis[propKursi.tempatTokoh.id].x > propKursi.tempatTokoh.x, 'Slot tokoh di kursi mengikuti pergeseran properti');
+
+  // Duplikat properti kustom menambah jumlah gabungan
+  const cfgKustom = normalisasiLatarMenurutPreset({
+    preset: 'studio-podcast',
+    propertiKustom: [
+      { ...ambilSpecPresetBaru('studio-podcast').properti[10], id: 'kustom_mic_2', indukId: ambilSpecPresetBaru('studio-podcast').properti[10].id, isKustom: true }
+    ]
+  });
+  assert.equal(gabungDaftarProperti(ambilSpecPresetBaru('studio-podcast').properti, cfgKustom).length, ambilSpecPresetBaru('studio-podcast').properti.length + 1);
+
+  // 5. Tata Letak Saya (localStorage), Preferensi Studio Terakhir, & Undo/Redo
+  const storageSebelumnya = globalThis.localStorage;
+  const mem = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+  try {
+    simpanTataLetakPengguna('dapur-nenek', 'Sudut Hangat', cfgReset);
+    const daftarSaved = daftarTataLetakPengguna('dapur-nenek');
+    assert.ok(daftarSaved.some((d) => d.nama === 'Sudut Hangat'));
+    const dimuat = muatTataLetakPengguna('dapur-nenek', 'Sudut Hangat');
+    assert.ok(dimuat);
+    hapusTataLetakPengguna('dapur-nenek', 'Sudut Hangat');
+    assert.equal(daftarTataLetakPengguna('dapur-nenek').some((d) => d.nama === 'Sudut Hangat'), false);
+
+    simpanPreferensiStudioLatar('pendopo-desa', { preset: 'pendopo-desa', varianWaktu: 'malam' });
+    const pref = bacaPreferensiStudioLatar();
+    assert.equal(pref.preset, 'pendopo-desa');
+  } finally {
+    if (storageSebelumnya === undefined) {
+      delete globalThis.localStorage;
+    } else {
+      globalThis.localStorage = storageSebelumnya;
+    }
+  }
+
+  const riwayat = buatRiwayatUndoRedo(10);
+  riwayat.inisialisasi({ v: 1 });
+  riwayat.catat({ v: 2 });
+  riwayat.catat({ v: 3 });
+  assert.equal(riwayat.bisaUndo(), true);
+  assert.deepEqual(riwayat.undo({ v: 3 }), { v: 2 });
+  assert.equal(riwayat.bisaRedo(), true);
+  assert.deepEqual(riwayat.redo({ v: 2 }), { v: 3 });
+
+  // 6. Integrasi Template Satu Klik dengan preset latar baru
+  const tplUji = TEMPLATE_PRESET_SATU_KLIK[0];
+  const sesiBaru = buatSesiAlurSatuKlik(tplUji, {
+    jedaMs: 0,
+    latarOverride: 'rooftop-kafe-senja'
+  });
+  const hasilBaru = await sesiBaru.mulai();
+  assert.equal(hasilBaru.sukses, true);
+  assert.equal(hasilBaru.proyek.scenes[0].latar.preset, 'rooftop-kafe-senja');
+  const svgSceneBaru = buatSvgStringScene(hasilBaru.proyek.scenes[0], hasilBaru.proyek, 0.5);
+  assert.ok(svgSceneBaru.includes('data-latar-preset="rooftop-kafe-senja"'));
+});
+
+
 

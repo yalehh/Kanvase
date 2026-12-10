@@ -1,6 +1,6 @@
 // Logika Generik Alur Satu Klik & Penyesuaian Durasi 100% Lokal di Browser
 // Data template disimpan terpisah di ../data/template-satu-klik.js agar menambah template cukup menambah satu objek data.
-import { TEMPLATE_PRESET_SATU_KLIK } from '../data/template-satu-klik.js';
+import { TEMPLATE_PRESET_SATU_KLIK, PETA_LATAR_PENGGANTI_SEMENTARA } from '../data/template-satu-klik.js';
 import { normalisasiKarakterModular } from './tokoh/preset-karakter.js';
 import { ambilGaya } from './gaya.js';
 import { normalisasiLatarMenurutPreset, ambilPetaSlotUntukLatar } from './latar/preset-adegan.js';
@@ -16,7 +16,12 @@ import {
   isiSuaraTemplateOtomatis
 } from './suara/pustaka-permanen.js';
 
-export { TEMPLATE_PRESET_SATU_KLIK };
+import { PRESET_LATAR } from './latar/preset-latar.js';
+import { ambilSpecPresetBaru } from './latar/mesin-preset-baru.js';
+import { muatTataLetakPengguna } from './latar/tata-letak-pengguna.js';
+import { sesuaikanDurasiGerakanKeAdegan } from './tokoh/animasi-aksi.js';
+
+export { TEMPLATE_PRESET_SATU_KLIK, PETA_LATAR_PENGGANTI_SEMENTARA };
 
 export const EKSPRESI_DASAR_SATU_KLIK = ['netral', 'senang', 'sedih', 'kaget'];
 
@@ -25,6 +30,16 @@ export const FILTER_DURASI_SATU_KLIK = [
   { id: 'pendek', label: 'Pendek (sampai 1 menit)' },
   { id: 'sedang', label: 'Sedang (1,5 sampai 2,5 menit)' },
   { id: 'panjang', label: 'Panjang (3 menit ke atas)' }
+];
+
+export const FILTER_GENRE_SATU_KLIK = [
+  { id: 'semua', label: 'Semua Genre' },
+  { id: 'drama', label: 'Drama' },
+  { id: 'komedi', label: 'Komedi' },
+  { id: 'fantasi', label: 'Fantasi' },
+  { id: 'petualangan', label: 'Petualangan' },
+  { id: 'edukasi', label: 'Edukasi' },
+  { id: 'reflektif', label: 'Reflektif' }
 ];
 
 export function formatDurasiLabel(durasiDetik) {
@@ -44,11 +59,30 @@ export function deskripsiSatuKalimat(tpl) {
   return /[.!?]$/.test(kalimatPertama) ? kalimatPertama : `${kalimatPertama}.`;
 }
 
-export function filterTemplateSatuKlik(daftar = TEMPLATE_PRESET_SATU_KLIK, kategori = 'semua') {
-  const list = Array.isArray(daftar) ? daftar : [];
-  if (kategori === 'pendek') return list.filter((t) => Number(t.durasiDetik) <= 60);
-  if (kategori === 'sedang') return list.filter((t) => Number(t.durasiDetik) >= 90 && Number(t.durasiDetik) <= 150);
-  if (kategori === 'panjang') return list.filter((t) => Number(t.durasiDetik) >= 180);
+export function cocokGenreTemplate(tpl, genreFilter = 'semua') {
+  const g = String(genreFilter || 'semua').trim().toLowerCase();
+  if (!g || g === 'semua') return true;
+  const tplGenre = String(tpl?.genre || '').toLowerCase();
+  if (tplGenre.includes(g)) return true;
+  if (g === 'komedi' && tplGenre.includes('fabel')) return true;
+  return false;
+}
+
+export function filterTemplateSatuKlik(daftar = TEMPLATE_PRESET_SATU_KLIK, kategori = 'semua', genre = 'semua') {
+  let list = Array.isArray(daftar) ? daftar : [];
+  let durasiFilter = kategori;
+  let genreFilter = genre;
+  if (kategori && typeof kategori === 'object') {
+    durasiFilter = kategori.durasi || 'semua';
+    genreFilter = kategori.genre || 'semua';
+  }
+  if (durasiFilter === 'pendek') list = list.filter((t) => Number(t.durasiDetik) <= 60);
+  else if (durasiFilter === 'sedang') list = list.filter((t) => Number(t.durasiDetik) >= 90 && Number(t.durasiDetik) <= 150);
+  else if (durasiFilter === 'panjang') list = list.filter((t) => Number(t.durasiDetik) >= 180);
+
+  if (genreFilter && genreFilter !== 'semua') {
+    list = list.filter((t) => cocokGenreTemplate(t, genreFilter));
+  }
   return list;
 }
 
@@ -253,20 +287,82 @@ function tentukanEkspresiAdegan(teksGabung = '') {
   return 'netral';
 }
 
+export function petakanGayaGerakTemplate(gayaGerakTeks = '', namaTokoh = '') {
+  const raw = String(gayaGerakTeks || '').toLowerCase();
+  const nama = String(namaTokoh || '').toLowerCase();
+  if (!raw) return 'realistis';
+  if (raw.includes('bayangan') && raw.includes('kaku')) {
+    if (nama.includes('bayangan') || nama.includes('gunungan')) return 'kaku-boneka';
+    return 'realistis';
+  }
+  if (raw.includes('kaku') || raw.includes('stop-motion') || raw.includes('boneka')) return 'kaku-boneka';
+  if (raw.includes('kartun') || raw.includes('lentur')) return 'kartun-lentur';
+  if (raw.includes('cepat') || raw.includes('lincah')) return 'cepat-lincah';
+  return 'realistis';
+}
+
+export function cekLatarTersediaDiAplikasi(idLatar = '') {
+  const id = String(idLatar || '').trim().toLowerCase();
+  if (!id) return false;
+  return (
+    PRESET_LATAR.some((p) => p.id === id) ||
+    Boolean(ambilSpecPresetBaru(id)) ||
+    id === 'kafe-santai' ||
+    id === 'ruang-kelas'
+  );
+}
+
+export function petakanLatarTemplateKePreset(idLatar = '') {
+  const id = String(idLatar || '').trim().toLowerCase();
+  if (!id) return null;
+  if (cekLatarTersediaDiAplikasi(id)) return id;
+  if (PETA_LATAR_PENGGANTI_SEMENTARA[id]) return PETA_LATAR_PENGGANTI_SEMENTARA[id];
+  const cocokParsial = Object.entries(PETA_LATAR_PENGGANTI_SEMENTARA).find(([k]) => id.includes(k));
+  if (cocokParsial) return cocokParsial[1];
+  const cocokPreset = PRESET_LATAR.find((p) => id.includes(p.id));
+  return cocokPreset ? cocokPreset.id : null;
+}
+
+export function ambilInfoLatarTemplate(tpl) {
+  const latarPertama = tpl?.rincianAdegan?.[0]?.latar || tpl?.latarBawaan || '';
+  const idPengganti = petakanLatarTemplateKePreset(latarPertama) || 'taman-kota';
+  const presetObj = PRESET_LATAR.find((p) => p.id === idPengganti);
+  const namaPengganti =
+    presetObj?.nama || (idPengganti === 'kafe-santai' ? 'Kafe Santai' : idPengganti);
+  const latarSementara = Boolean(
+    tpl?.latarSementara || (latarPertama && !cekLatarTersediaDiAplikasi(latarPertama))
+  );
+  return {
+    latarSementara,
+    latarDiminta: String(latarPertama || ''),
+    idPengganti,
+    namaPengganti
+  };
+}
+
 function tentukanPoseDanAksi(teksGabung = '', ekspresi = 'netral', adaDialog = false, variasiSeed = 0) {
   const low = teksGabung.toLowerCase();
   if (adaDialog) return { pose: 'bicara', aksi: variasiSeed % 2 === 1 ? 'melambai' : 'bicara' };
-  if (/berjalan|melaju|mengalir|mencari|masuk|berlari|pulang|membajak/.test(low)) {
-    return { pose: 'jalan', aksi: 'jalan' };
+  if (/berlari|berlarian|terbang|meluncur/.test(low)) return { pose: 'lari', aksi: 'lari' };
+  if (/berjalan|melaju|mengalir|mencari|masuk|pulang|membajak|mendorong/.test(low)) {
+    return { pose: 'jalan', aksi: /mendorong/.test(low) ? 'mendorong' : 'jalan' };
   }
-  if (/lompat|jatuh|balapan|kaget|panik/.test(low)) {
+  if (/mengetik|ponsel|hp/.test(low)) return { pose: 'mengetik', aksi: 'mengetik' };
+  if (/membaca|buku/.test(low)) return { pose: 'membaca', aksi: 'membaca' };
+  if (/makan|minum|kuah/.test(low)) return { pose: 'duduk', aksi: 'minum' };
+  if (/mengangguk|hormat/.test(low)) return { pose: 'hormat', aksi: 'mengangguk' };
+  if (/merangkul|memeluk/.test(low)) return { pose: 'siap', aksi: 'memeluk' };
+  if (/tepuk/.test(low)) return { pose: 'tepuk-tangan', aksi: 'tepuk-tangan' };
+  if (/duduk|bangku/.test(low)) return { pose: 'duduk', aksi: 'duduk' };
+  if (/lompat|loncat|jatuh|balapan/.test(low)) {
     return { pose: 'loncat', aksi: 'loncat' };
   }
+  if (/menunjuk|tunjuk/.test(low)) return { pose: 'tunjuk', aksi: 'menunjuk' };
   if (ekspresi === 'senang') {
-    return { pose: variasiSeed % 2 === 1 ? 'jempol' : 'melambai', aksi: 'mengangguk' };
+    return { pose: variasiSeed % 2 === 1 ? 'jempol' : 'melambai', aksi: 'melambai' };
   }
   if (ekspresi === 'sedih') {
-    return { pose: 'berpikir', aksi: 'idle' };
+    return { pose: 'berpikir', aksi: 'menunduk' };
   }
   if (ekspresi === 'kaget') {
     return { pose: 'kaget', aksi: 'kaget' };
@@ -274,26 +370,69 @@ function tentukanPoseDanAksi(teksGabung = '', ekspresi = 'netral', adaDialog = f
   return { pose: 'berdiri', aksi: 'idle' };
 }
 
-function pilihLatarDariVisual(deskripsiVisual = '', palet = {}, idx = 0, total = 1) {
-  const low = deskripsiVisual.toLowerCase();
+function pilihLatarDariVisual(deskripsiVisual = '', palet = {}, idx = 0, total = 1, rincian = null, tpl = null, latarOverride = '') {
+  const low = `${deskripsiVisual || ''} ${tpl?.latarBawaan || ''}`.toLowerCase();
   const rasio = total > 1 ? idx / (total - 1) : 0;
 
   let preset = 'taman-kota';
   let varianWaktu = 'siang';
+  const latarAsliDiminta = String(latarOverride || rincian?.latar || '').trim();
 
-  if (/perempatan|lampu merah|lampu berubah|kota|gang|mobil|motor/.test(low)) {
-    preset = /gang|malam|gelap/.test(low) ? 'kota-malam' : 'kota-malam';
-    varianWaktu = /malam|gelap|lampu hangat/.test(low) ? 'malam' : idx === total - 1 ? 'pagi' : 'sore';
-  } else if (/perpustakaan|rak buku|lemari|rumah|kotak jahit|kamar|jendela/.test(low)) {
+  if (latarOverride) {
+    preset = petakanLatarTemplateKePreset(latarOverride) || latarOverride;
+  } else if (rincian?.latar) {
+    preset = petakanLatarTemplateKePreset(rincian.latar) || 'taman-kota';
+  } else if (/perempatan|lampu merah|lampu berubah|kota|gang|mobil|motor|stasiun/.test(low)) {
+    preset = 'kota-malam';
+  } else if (/perpustakaan|rak buku|lemari|rumah|kotak jahit|kamar|jendela|wayang|batik/.test(low)) {
     preset = 'kamar-belajar-malam';
-    varianWaktu = /pagi|cerah/.test(low) ? 'pagi' : 'malam';
+  } else if (/kelas|papan tulis|bangku sekolah/.test(low)) {
+    preset = 'kelas';
+  } else if (/bulan|bintang|saturnus|teleskop|angkasa/.test(low)) {
+    preset = 'luar-angkasa';
   } else if (/meja makan|nasi|dapur|warung|kafe/.test(low)) {
     preset = 'kafe-santai';
-    varianWaktu = /pagi|hangat/.test(low) ? 'pagi' : 'sore';
-  } else if (/sawah|pematang|padi|kerbau|pipit|kampung|fajar|hujan/.test(low)) {
-    preset = /hujan/.test(low) ? 'halaman-setelah-hujan' : 'taman-kota';
-    varianWaktu = /fajar|pagi/.test(low) ? 'pagi' : /senja|sore/.test(low) ? 'sore' : /malam/.test(low) ? 'malam' : 'siang';
+  } else if (/sawah|pematang|padi|kerbau|pipit|kampung|fajar|hujan|pasar|pantai|rimba|hutan/.test(low)) {
+    preset = 'taman-kota';
   }
+
+  // Tentukan varianWaktu dari latarBawaan dan posisi adegan
+  const bawaanLow = String(tpl?.latarBawaan || '').toLowerCase();
+  if (/pagi\s+(?:lalu|ke)\s+senja/.test(bawaanLow)) {
+    varianWaktu = rasio < 0.35 ? 'pagi' : rasio < 0.72 ? 'siang' : 'sore';
+  } else if (/malam/.test(bawaanLow) || /stasiun-hujan|gang-lampion|panggung-wayang|rimba-kunang|atap-bintang/.test(latarAsliDiminta)) {
+    varianWaktu = 'malam';
+  } else if (/pagi/.test(bawaanLow) || /pasar-pagi|terasering-berkabut|kelas-kayu|pantai-jukung/.test(latarAsliDiminta)) {
+    varianWaktu = rasio > 0.85 && bawaanLow.includes('senja') ? 'sore' : 'pagi';
+  } else if (/senja|sore/.test(bawaanLow)) {
+    varianWaktu = 'sore';
+  } else if (/siang/.test(bawaanLow)) {
+    varianWaktu = 'siang';
+  } else if (/malam|gelap|lampu hangat/.test(low)) {
+    varianWaktu = 'malam';
+  } else if (/fajar|pagi/.test(low)) {
+    varianWaktu = 'pagi';
+  } else if (/senja|sore/.test(low)) {
+    varianWaktu = 'sore';
+  } else if (preset === 'kota-malam') {
+    varianWaktu = idx === total - 1 ? 'pagi' : 'sore';
+  } else if (preset === 'kamar-belajar-malam') {
+    varianWaktu = /pagi|cerah/.test(low) ? 'pagi' : 'malam';
+  }
+
+  // Sesuaikan varianWaktu agar cocok dengan varian yang dimiliki latar pengganti lama (bila bukan 10 preset baru)
+  if (!ambilSpecPresetBaru(preset)) {
+    if (preset === 'taman-kota' && varianWaktu === 'malam') varianWaktu = 'sore';
+    else if (preset === 'kota-malam' && (varianWaktu === 'pagi' || varianWaktu === 'siang')) varianWaktu = 'sore';
+    else if (preset === 'kelas' && (varianWaktu === 'malam' || varianWaktu === 'sore')) varianWaktu = 'pagi';
+    else if (preset === 'kamar-belajar-malam' && varianWaktu === 'siang') varianWaktu = 'pagi';
+    else if (preset === 'luar-angkasa') varianWaktu = 'malam';
+  }
+
+  let cuaca = 'cerah';
+  if (/hujan deras/.test(bawaanLow) || /hujan deras|hujan miring/.test(low)) cuaca = 'hujan-deras';
+  else if (/gerimis|hujan/.test(bawaanLow) || /gerimis/.test(low)) cuaca = 'gerimis';
+  else if (/kabut/.test(bawaanLow) || /berkabut/.test(low)) cuaca = 'kabut';
 
   let warnaDinding = palet.latar;
   if (palet.progresAwal && palet.progresAkhir) {
@@ -303,9 +442,16 @@ function pilihLatarDariVisual(deskripsiVisual = '', palet = {}, idx = 0, total =
     warnaDinding = hijau?.hex || warnaDinding;
   }
 
+  const pakaiSementara = Boolean(
+    !latarOverride && (tpl?.latarSementara || (latarAsliDiminta && !cekLatarTersediaDiAplikasi(latarAsliDiminta)))
+  );
+
   return {
     preset,
+    presetAsli: latarAsliDiminta || preset,
+    latarSementara: pakaiSementara,
     varianWaktu,
+    cuaca,
     warnaUtama: warnaDinding,
     warnaDinding,
     warnaAksen: palet.sorot || '#F6C85F'
@@ -321,7 +467,7 @@ function adalahArahanNarasi(teks = '') {
 
 function bersihkanFrasaArahanPenutup(petunjuk = '') {
   return String(petunjuk || '')
-    .replace(/^(?:penutup satu kalimat tentang|pesan penutup tentang|jawaban penutup tentang|penutup hangat di bawah|penutup hangat tentang|penutup)\s+/i, '')
+    .replace(/^(?:penutup satu kalimat tentang|pesan penutup tentang|jawaban penutup tentang|penutup hangat di bawah|penutup hangat tentang|penutup\s*:?)\s+/i, '')
     .trim();
 }
 
@@ -347,6 +493,21 @@ function buatKalimatNarasiDariRincian({ tpl, rincian, idx, total, daftarTokoh, v
 
   const maksKataTotal = Math.max(4, Math.floor(Number(maksDetikBicara || 4) * 2.5));
 
+  // Deteksi kutipan dialog tokoh langsung seperti "Mimi: kuahnya kurang asin, nih!"
+  const cocokDialogLangsung = petunjuk.match(/^([A-Z][\w\s]{1,22}):\s*(.+)$/);
+  const bukanLabelStruktur =
+    cocokDialogLangsung &&
+    !/^(pembuka|penutup|kenangan|narasi|dialog|pertama|permintaan)/i.test(cocokDialogLangsung[1].trim());
+  if (bukanLabelStruktur) {
+    const pembicara = cocokDialogLangsung[1].trim();
+    const ucapan = cocokDialogLangsung[2].trim();
+    const narasi = `${visual}. ${pembicara} pun bersuara, ${ucapan}`.replace(/\.\.+/g, '.').trim();
+    return {
+      narasi,
+      dialog: [`${pembicara}: ${ucapan}`]
+    };
+  }
+
   // Jika template sudah menyediakan teks narasi panjang siap ucap, pakai langsung
   if (!adalahArahanNarasi(petunjuk)) {
     if (adeganAkhir && !/simpan|bagikan|komentar|coba|tulis/i.test(petunjuk)) {
@@ -358,13 +519,14 @@ function buatKalimatNarasiDariRincian({ tpl, rincian, idx, total, daftarTokoh, v
     return petunjuk.endsWith('.') ? petunjuk : `${petunjuk}.`;
   }
 
-  const butuhDialog = /dialog/i.test(petunjuk) || (idx % 3 === 2 && /dialog/i.test(tpl.gayaNarasi || '') && daftarTokoh.length >= 2);
+  const butuhDialog = /dialog/i.test(petunjuk) || (idx % 3 === 2 && /dialog|percakapan/i.test(tpl.gayaNarasi || '') && daftarTokoh.length >= 2);
   let narasi = '';
+  const petunjukBersih = petunjuk.replace(/^(?:pembuka|penutup|kenangan)\s*:\s*/i, '').trim();
 
   if (adeganAwal) {
-    narasi = `${pembukaVariasi}${visual}. ${petunjuk}.`;
+    narasi = `${pembukaVariasi}${visual}. ${petunjukBersih}.`;
   } else if (adeganAkhir) {
-    const intiPenutup = bersihkanFrasaArahanPenutup(petunjuk);
+    const intiPenutup = bersihkanFrasaArahanPenutup(petunjukBersih);
     const bodyMentah = intiPenutup ? `${visual}. ${intiPenutup}.` : `${visual}.`;
     const ajakanKata = ajakanVariasi.split(/\s+/).filter(Boolean).length;
     const jatahKataBody = Math.max(4, maksKataTotal - ajakanKata);
@@ -373,13 +535,13 @@ function buatKalimatNarasiDariRincian({ tpl, rincian, idx, total, daftarTokoh, v
   } else if (butuhDialog) {
     narasi = `${visual}. ${namaUtama} dan ${namaKedua} bertukar suara dalam momen penuh makna.`;
   } else {
-    narasi = `${visual}. ${petunjuk}.`;
+    narasi = `${visual}. ${petunjukBersih}.`;
   }
 
   const dialog = butuhDialog
     ? [
         `${namaUtama}: ${visual.split(',')[0].slice(0, 48)}.`,
-        `${namaKedua}: ${petunjuk.slice(0, 48)}.`
+        `${namaKedua}: ${petunjukBersih.slice(0, 48)}.`
       ]
     : [];
 
@@ -462,7 +624,7 @@ export function bangunNaskahTemplate(tpl, opsi = {}) {
     const estimasiBicara = estimasiDurasiNarasi(narasi, 1.0);
     const ekspresi = tentukanEkspresiAdegan(`${rincian.deskripsiVisual} ${rincian.narasi}`);
     const { pose, aksi } = tentukanPoseDanAksi(`${rincian.deskripsiVisual} ${rincian.narasi}`, ekspresi, dialog.length > 0, variasiSeed + idx);
-    const latar = pilihLatarDariVisual(rincian.deskripsiVisual, palet, idx, jumlahAdegan);
+    const latar = pilihLatarDariVisual(rincian.deskripsiVisual, palet, idx, jumlahAdegan, rincian, tpl, opsi.latarOverride || '');
 
     const potongLabel = String(rincian.deskripsiVisual || `Adegan ${idx + 1}`)
       .split(/[.,]/)[0]
@@ -547,10 +709,21 @@ export function bangunTokohTemplate(tpl, opsi = {}) {
       badan = 'gempal';
       kulit = '#64748B';
       kategori = 'Hewan';
-    } else if (/burung|pipit|hantu/.test(low)) {
-      kepala = 'kep-burung';
+    } else if (/burung|pipit|hantu|beo|camar|bebek/.test(low)) {
+      kepala = 'kep-bulat';
       badan = 'kecil-anak';
-      kulit = '#D97706';
+      kulit = /beo/.test(low) ? '#16A34A' : /camar/.test(low) ? '#F8FAFC' : '#D97706';
+      kategori = 'Hewan';
+    } else if (/ikan/.test(low)) {
+      kepala = 'kep-bulat';
+      badan = 'bulat';
+      kulit = '#F59E0B';
+      warnaBaju = '#F6C85F';
+      kategori = 'Hewan';
+    } else if (/kepiting/.test(low)) {
+      kepala = 'kep-lebar';
+      badan = 'gempal';
+      kulit = '#E4572E';
       kategori = 'Hewan';
     } else if (/kelinci/.test(low)) {
       kepala = 'kep-oval';
@@ -564,10 +737,14 @@ export function bangunTokohTemplate(tpl, opsi = {}) {
       kulit = '#CBD5E1';
       gayaIdle = 'kedip-led';
       kategori = 'Robot';
+    } else if (/astronot/.test(low)) {
+      rambut = 'helm-astronot';
+      warnaBaju = '#F8FAFC';
+      baju = 'jaket';
     } else if (/tinggi kurus/.test(low)) {
       kepala = 'kep-oval';
       badan = 'tinggi-kurus';
-    } else if (/anak|cucu|\d+\s*tahun/.test(low) && !/55 tahun|60/.test(low)) {
+    } else if (/anak|cucu|\d+\s*tahun|bocah|sma/.test(low) && !/55 tahun|58 tahun|60|70 tahun/.test(low)) {
       badan = 'kecil-anak';
       mata = 'bulat';
       mulut = 'bintik-pipi';
@@ -582,10 +759,11 @@ export function bangunTokohTemplate(tpl, opsi = {}) {
     else if (/peci/.test(low)) rambut = 'peci-hitam';
     else if (/ojek|kurir|helm/.test(low)) rambut = 'helm-ojol';
     else if (/hijab|jilbab/.test(low)) rambut = 'berjilbab';
-    else if (/tua|55 tahun|bapak|pakde|nenek|kakek/.test(low)) {
+    else if (/tua|55 tahun|58 tahun|70 tahun|bapak|pakde|nenek|kakek|mbah/.test(low)) {
       warnaRambut = '#94A3B8';
-      mulut = 'kumis';
+      mulut = /mbah tumi|bu marni|ibu/.test(low) ? 'gaya-dasar' : 'kumis';
     }
+    if (/kacamata/.test(low)) mata = 'kacamata-baca';
 
     // Pakaian & warna baju eksplisit
     if (/jaket hijau|ojek/.test(low)) {
@@ -594,14 +772,27 @@ export function bangunTokohTemplate(tpl, opsi = {}) {
     } else if (/jubah biru malam|jubah/.test(low)) {
       baju = 'jubah-penyihir';
       warnaBaju = '#1E293B';
-    } else if (/petani|sawah/.test(low)) {
-      baju = 'baju-petani';
+    } else if (/petani|sawah|nelayan/.test(low)) {
+      baju = 'kemeja';
       warnaBaju = '#92400E';
+    } else if (/batik|pembatik|dalang/.test(low)) {
+      baju = 'baju-adat';
+      warnaBaju = '#8C4A27';
+    } else if (/dokter/.test(low)) {
+      baju = 'jas-lab';
+      warnaBaju = '#F8FAFC';
+    } else if (/guru|kepala sekolah|karyawati/.test(low)) {
+      baju = 'kemeja';
     } else if (/skuter|ibu/.test(low)) {
       baju = 'jaket';
       warnaBaju = palet.sorot || '#F6C85F';
-    } else if (/apron|celemek/.test(low)) {
+    } else if (/apron|celemek|bakso|cukur/.test(low)) {
       baju = 'apron';
+    }
+
+    if (/bayangan/.test(low)) {
+      kulit = '#1E293B';
+      warnaBaju = '#0F172A';
     }
 
     // Aksesori
@@ -613,8 +804,10 @@ export function bangunTokohTemplate(tpl, opsi = {}) {
     // Ekspresi awal dalam 4 ekspresi dasar (netral, senang, sedih, kaget)
     let ekspresiDefault = 'netral';
     if (/panik|kaget|hilang/.test(low)) ekspresiDefault = 'kaget';
-    else if (/senyum|ramah|geli|tenang/.test(low)) ekspresiDefault = 'senang';
-    else if (/sedih|rindu/.test(low)) ekspresiDefault = 'sedih';
+    else if (/senyum|ramah|geli|tenang|ceria/.test(low)) ekspresiDefault = 'senang';
+    else if (/sedih|rindu|lelah/.test(low)) ekspresiDefault = 'sedih';
+
+    const gayaGerakTokoh = opsi.gayaGerakOverride || petakanGayaGerakTemplate(tpl.gayaGerak, entri.nama);
 
     const tokoh = normalisasiKarakterModular({
       id: `tkh_${tpl.id}_${idx + 1}`,
@@ -624,6 +817,7 @@ export function bangunTokohTemplate(tpl, opsi = {}) {
       kategori,
       skala: badan === 'kecil-anak' ? 1.65 : 1.8,
       gayaIdle,
+      gayaGerak: gayaGerakTokoh,
       ekspresiDefault,
       bagian: {
         kepala,
@@ -706,7 +900,14 @@ export function susunLinimasaTemplate(tpl, hasilNaskah, tokohList, opsi = {}) {
   const efekKameraPool = ['diam', 'zoomMasuk', 'geserKanan', 'zoomKeluar', 'geserKiri'];
 
   const scenes = hasilNaskah.scenesMeta.map((meta, idx) => {
-    const latarNorm = normalisasiLatarMenurutPreset(meta.latar || { preset: 'taman-kota' });
+    let latarMentah = meta.latar || { preset: 'taman-kota' };
+    if (opsi.tataLetakPengguna || opsi.tataLetakNama) {
+      const tlTersimpan = muatTataLetakPengguna(latarMentah.preset, opsi.tataLetakNama);
+      if (tlTersimpan) {
+        latarMentah = { ...tlTersimpan, preset: latarMentah.preset, varianWaktu: latarMentah.varianWaktu || tlTersimpan.varianWaktu };
+      }
+    }
+    const latarNorm = normalisasiLatarMenurutPreset(latarMentah);
     if (latarNorm.preset === 'kamar-belajar-malam' && latarNorm.teks) {
       latarNorm.teks = {
         ...latarNorm.teks,
@@ -720,7 +921,7 @@ export function susunLinimasaTemplate(tpl, hasilNaskah, tokohList, opsi = {}) {
       };
     }
 
-    const petaSlot = ambilPetaSlotUntukLatar(latarNorm.preset);
+    const petaSlot = ambilPetaSlotUntukLatar(latarNorm.preset, latarNorm);
     const jumlahTokoh = Math.min(tokohList.length, meta.dialog?.length ? 2 : tokohList.length >= 2 && idx % 2 === 1 ? 2 : 1);
 
     const penempatan = [];
@@ -733,6 +934,34 @@ export function susunLinimasaTemplate(tpl, hasilNaskah, tokohList, opsi = {}) {
       const ekspresi = EKSPRESI_DASAR_SATU_KLIK.includes(eksKandidat) ? eksKandidat : 'netral';
       const pose = meta.pose?.[0] || 'berdiri';
       const aksi = meta.pose?.[2] || (meta.dialog?.[t] ? 'bicara' : 'idle');
+
+      const timelineAksi = sesuaikanDurasiGerakanKeAdegan(
+        [
+          {
+            id: `klip_${idx}_${t}_1`,
+            aksi,
+            ekspresi,
+            mulai: 0,
+            durasi: Math.max(1.2, meta.durasi * 0.65),
+            kecepatan: 1,
+            ulang: true,
+            propertiTangan: tk.bagian?.aksesori || 'tidak-ada',
+            durasiBlend: 0.3
+          },
+          {
+            id: `klip_${idx}_${t}_2`,
+            aksi: meta.dialog?.[t] ? 'bicara' : aksi === 'jalan' ? 'berhenti-mendadak' : 'idle',
+            ekspresi: ekspresi === 'kaget' ? 'netral' : ekspresi,
+            mulai: Math.max(1.2, meta.durasi * 0.65),
+            durasi: Math.max(0.8, meta.durasi * 0.35),
+            kecepatan: 1,
+            ulang: true,
+            propertiTangan: tk.bagian?.aksesori || 'tidak-ada',
+            durasiBlend: 0.3
+          }
+        ],
+        meta.durasi
+      );
 
       penempatan.push({
         tokohId: tk.id,
@@ -750,7 +979,7 @@ export function susunLinimasaTemplate(tpl, hasilNaskah, tokohList, opsi = {}) {
         teksDialog: meta.dialog?.[t] || '',
         masuk: idx === 0 ? 'diam' : variasiSeed % 2 === 1 ? 'pudar' : 'geser',
         keluar: 'pudar',
-        timelineAksi: []
+        timelineAksi
       });
     }
 
@@ -794,6 +1023,7 @@ export function susunLinimasaTemplate(tpl, hasilNaskah, tokohList, opsi = {}) {
     status: 'siap',
     langkahTerakhir: 5,
     templateSatuKlikId: tpl.id,
+    latarSementara: Boolean(tpl?.latarSementara),
     variasiSeed,
     durasiTarget: Number(tpl.durasiDetik),
     durasiAktual,
@@ -849,6 +1079,8 @@ function pilihMusikDariSuasana(tpl, variasiSeed = 0, audioOverride = {}) {
   if (s.includes('seruling') || s.includes('kendang') || s.includes('gamelan') || s.includes('tradisional')) {
     return 'gamelan-pentatonik-01';
   }
+  if (s.includes('keroncong')) return 'keroncong-01';
+  if (s.includes('lo-fi') || s.includes('lofi')) return 'lo-fi-santai-01';
   if (s.includes('celesta') || s.includes('harpa') || s.includes('ajaib') || s.includes('fantasi')) {
     return 'musik-anak-ceria-01';
   }
@@ -856,8 +1088,12 @@ function pilihMusikDariSuasana(tpl, variasiSeed = 0, audioOverride = {}) {
     return 'musik-komedi-01';
   }
   if (s.includes('tegang')) return 'horor-ringan-01';
-  if (s.includes('piano') || s.includes('sedih') || s.includes('haru')) return 'orkestral-sinematik-01';
-  if (s.includes('ambient') || s.includes('hening') || s.includes('sunyi')) return 'ambient-01';
+  if (s.includes('cello') || s.includes('biola') || s.includes('piano') || s.includes('sedih') || s.includes('haru')) {
+    return 'orkestral-sinematik-01';
+  }
+  if (s.includes('ambient') || s.includes('kalimba') || s.includes('sasando') || s.includes('hening') || s.includes('sunyi')) {
+    return 'ambient-01';
+  }
   return 'pop-akustik-01';
 }
 
@@ -874,14 +1110,15 @@ function pilihSuaraNarator(tpl, audioOverride = {}) {
 
 function pilihSuaraUntukTokoh(tk, idx, tpl) {
   const petaTokoh = tpl?.profilSuaraBawaan?.tokoh || {};
-  for (const [kunciNama, suaraId] of Object.entries(petaTokoh)) {
+  for (const [kunciNama, spec] of Object.entries(petaTokoh)) {
     if (String(tk.nama || '').toLowerCase().includes(kunciNama.toLowerCase())) {
-      return suaraId;
+      if (spec && typeof spec === 'object') return spec;
+      return { presetId: spec, pitchFaktor: 1, rateFaktor: 1 };
     }
   }
   const terpetakan = petakanTokohKeSuara(tk);
-  if (terpetakan) return terpetakan;
-  return idx % 2 === 0 ? 'mas-bayu-santai' : 'mbak-sari-ramah';
+  if (terpetakan) return { presetId: terpetakan, pitchFaktor: 1, rateFaktor: 1 };
+  return { presetId: idx % 2 === 0 ? 'mas-bayu-santai' : 'mbak-sari-ramah', pitchFaktor: 1, rateFaktor: 1 };
 }
 
 // TAHAP 4: Tambahkan narasi/dialog suara alami, musik latar, suasana berlapis, & efek suara + auto-ducking
@@ -894,7 +1131,7 @@ export function pasangAudioTemplate(tpl, drafProyek, opsi = {}) {
   const audioOverride = opsi.audioOverride || {};
   const naratorId = pilihSuaraNarator(tpl, audioOverride);
   const presetNarator = ambilPresetSuara(naratorId);
-  // Pastikan laju bicara tidak pernah dipercepat berlebihan (selalu nyaman ~0.9 - 1.06)
+  // Pastikan laju bicara tidak pernah dipercepat berlebihan (selalu nyaman ~0.88 - 1.06)
   const rateAman = Math.max(0.88, Math.min(1.06, Number(presetNarator.rate || 1)));
 
   const trackId = pilihMusikDariSuasana(tpl, variasiSeed, audioOverride);
@@ -906,15 +1143,17 @@ export function pasangAudioTemplate(tpl, drafProyek, opsi = {}) {
   const suaraTokohPustakaMap = audioOverride?.suaraTokohPustakaMap || {};
 
   const suaraTokoh = (drafProyek.tokoh || []).map((tk, idx) => {
-    const pid = pilihSuaraUntukTokoh(tk, idx, tpl);
-    const pr = ambilPresetSuara(pid);
+    const spec = pilihSuaraUntukTokoh(tk, idx, tpl);
+    const pr = ambilPresetSuara(typeof spec === 'string' ? spec : spec.presetId);
+    const rateFaktor = typeof spec === 'object' ? Number(spec.rateFaktor || 1) : 1;
+    const pitchFaktor = typeof spec === 'object' ? Number(spec.pitchFaktor || 1) : 1;
     const suaraIdTokoh = suaraTokohPustakaMap[tk.id] || suaraTokohPustakaMap[tk.nama] || '';
     return {
       tokohId: tk.id,
       presetId: pr.id,
       suaraId: suaraIdTokoh || undefined,
-      rate: Math.max(0.86, Math.min(1.08, Number(pr.rate || 1))),
-      pitch: pr.pitch,
+      rate: Math.max(0.86, Math.min(1.08, Number((pr.rate * rateFaktor).toFixed(2)))),
+      pitch: Math.max(0.65, Math.min(1.65, Number((pr.pitch * pitchFaktor).toFixed(2)))),
       volume: 1,
       jeda: pr.jeda
     };
@@ -985,7 +1224,7 @@ export function pasangAudioTemplate(tpl, drafProyek, opsi = {}) {
     ...drafProyek,
     pengaturan: {
       ...(drafProyek.pengaturan || {}),
-      gayaBahasa: audioOverride.gayaBahasa || tpl.gayaBahasaBawaan || 'santai'
+      gayaBahasa: audioOverride.gayaBahasa || drafProyek.pengaturan?.gayaBahasa || tpl.gayaBahasaBawaan || 'santai'
     },
     scenes: scenesDenganAudio,
     audio: {
@@ -1022,6 +1261,7 @@ export function pasangAudioTemplate(tpl, drafProyek, opsi = {}) {
   return {
     ...proyekSiap,
     templateSatuKlikId: drafProyek.templateSatuKlikId,
+    latarSementara: Boolean(drafProyek.latarSementara || tpl?.latarSementara),
     variasiSeed: drafProyek.variasiSeed,
     durasiTarget: drafProyek.durasiTarget,
     durasiAktual: drafProyek.durasiAktual,
@@ -1105,10 +1345,14 @@ export function buatSesiAlurSatuKlik(tpl, opsi = {}) {
         if (t === 1) {
           state.naskah = bangunNaskahTemplate(state.template, {
             variasiSeed: state.variasiSeed,
-            gayaBahasa: state.audioOverride.gayaBahasa
+            gayaBahasa: state.audioOverride.gayaBahasa || opsi.gayaBahasaOverride || opsi.gayaBahasa || '',
+            latarOverride: state.audioOverride.latarOverride || opsi.latarOverride || ''
           });
         } else if (t === 2) {
-          state.tokoh = bangunTokohTemplate(state.template, { variasiSeed: state.variasiSeed });
+          state.tokoh = bangunTokohTemplate(state.template, {
+            variasiSeed: state.variasiSeed,
+            gayaGerakOverride: state.audioOverride.gayaGerakOverride || opsi.gayaGerakOverride || ''
+          });
         } else if (t === 3) {
           state.drafLinimasa = susunLinimasaTemplate(state.template, state.naskah, state.tokoh, {
             variasiSeed: state.variasiSeed,
@@ -1118,10 +1362,12 @@ export function buatSesiAlurSatuKlik(tpl, opsi = {}) {
           const tokohIds = (state.drafLinimasa?.tokoh || []).map((tk) => tk.id);
           const suaraTokohDefault = {};
           (state.drafLinimasa?.tokoh || []).forEach((tk, idx) => {
+            const spec = pilihSuaraUntukTokoh(tk, idx, state.template);
+            const defaultPresetId = typeof spec === 'string' ? spec : spec.presetId;
             suaraTokohDefault[tk.id] =
               state.audioOverride?.suaraTokohPustakaMap?.[tk.nama] ||
               state.audioOverride?.suaraTokohPustakaMap?.[tk.id] ||
-              pilihSuaraUntukTokoh(tk, idx, state.template);
+              defaultPresetId;
           });
           const resPustaka = await isiSuaraTemplateOtomatis(
             {

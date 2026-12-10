@@ -11,7 +11,12 @@ import { daftarProyek, simpanProyek, buatId } from '../../lib/proyek.js';
 import { simpanSatu, bacaPengaturan, tulisPengaturan } from '../../lib/storage.js';
 import { bukaModal } from '../../components/modal.js';
 import { tampilkanToast } from '../../components/toast.js';
-import { buatTokohBeruangTosca, buatTimelineContohKamarBelajar } from '../../lib/tokoh/animasi-aksi.js';
+import {
+  buatTokohBeruangTosca,
+  buatTimelineContohKamarBelajar,
+  PUSTAKA_GERAKAN,
+  GAYA_GERAK_PRESETS
+} from '../../lib/tokoh/animasi-aksi.js';
 import { PRESET_KARAKTER_BAWAAN, ambilPresetKarakterBawaan } from '../../lib/tokoh/preset-karakter.js';
 import { buatPanelKarakter } from '../../components/panel-karakter.js';
 import { normalisasiKonfigKamarBelajar, SLOT_KARAKTER_KAMAR } from '../../lib/latar/kamar-belajar/index.js';
@@ -20,6 +25,8 @@ import { buatEditorKamarBelajar } from '../../components/editor-kamar-belajar.js
 import { buatEditorKafeSantai } from '../../components/editor-kafe-santai.js';
 import { buatEditorLatarModular, ambilSpecLatarBaru } from '../../components/editor-latar-modular.js';
 import { buatEditorAksiKarakter } from '../../components/editor-aksi-karakter.js';
+import { ambilPetaSlotUntukLatar } from '../../lib/latar/preset-adegan.js';
+import { bacaPreferensiStudioLatar, simpanPreferensiStudioLatar } from '../../lib/latar/tata-letak-pengguna.js';
 
 export function buatOpsiProyekDariPembuatLatar({
   preset = 'kamar-belajar-malam',
@@ -387,8 +394,38 @@ export function renderToolVisual(kontainer, toolId) {
 
   if (toolId === 'perpustakaan-pose') {
     const katalog = ambilDataSinkron('katalog-tokoh') || [];
-    const contoh = katalog[0] || { nama: 'Contoh', rakitan: {}, warna: {} };
+    const contoh = katalog[0] || buatTokohBeruangTosca();
+    let aksiAktif = PUSTAKA_GERAKAN[2]?.id || 'jalan';
+    let gayaGerakAktif = 'realistis';
+    let speedAktif = 0.5;
+    let putar = false;
+    let waktu = 0;
+    let raf = null;
+    let last = 0;
+
     kontainer.innerHTML = `
+      <section class="kartu" style="margin-bottom:1.25rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+        <div id="pp-slowmo-kanvas" style="width:140px; height:170px; background:var(--warna-permukaan-2); border:2px solid var(--warna-garis); border-radius:12px; display:flex; align-items:center; justify-content:center;"></div>
+        <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:0.55rem;">
+          <h3>🎬 Pratinjau Gerakan (${PUSTAKA_GERAKAN.length} Gerakan & Slow-Mo)</h3>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <select id="pp-aksi" class="select" style="flex:1; min-width:160px;">
+              ${PUSTAKA_GERAKAN.map((g) => `<option value="${g.id}" ${aksiAktif === g.id ? 'selected' : ''}>[${g.kategori}] ${g.nama}</option>`).join('')}
+            </select>
+            <select id="pp-gaya" class="select" style="min-width:150px;">
+              ${GAYA_GERAK_PRESETS.map((gg) => `<option value="${gg.id}" ${gayaGerakAktif === gg.id ? 'selected' : ''}>${gg.nama}</option>`).join('')}
+            </select>
+            <select id="pp-speed" class="select" style="width:auto;">
+              <option value="0.25">0.25x (Lambat)</option>
+              <option value="0.5" selected>0.5x (Slow-Mo)</option>
+              <option value="0.75">0.75x</option>
+              <option value="1">1x (Normal)</option>
+            </select>
+            <button type="button" class="btn btn-utama btn-kecil" id="pp-putar">▶ Putar Gerakan</button>
+          </div>
+          <p class="teks-sekunder" id="pp-ket" style="font-size:0.84rem;"></p>
+        </div>
+      </section>
       <div class="grid-kartu">
         ${POSE_LIST.map(
           (p) => `
@@ -401,6 +438,60 @@ export function renderToolVisual(kontainer, toolId) {
         ).join('')}
       </div>
     `;
+
+    const kanvas = kontainer.querySelector('#pp-slowmo-kanvas');
+    const ket = kontainer.querySelector('#pp-ket');
+    const btnPutar = kontainer.querySelector('#pp-putar');
+    const gambar = () => {
+      const info = PUSTAKA_GERAKAN.find((g) => g.id === aksiAktif) || PUSTAKA_GERAKAN[0];
+      if (ket) ket.textContent = info.deskripsi;
+      if (kanvas) {
+        kanvas.innerHTML = bungkusSvgTokohMandiri(contoh, {
+          aksi: aksiAktif,
+          gayaGerak: gayaGerakAktif,
+          waktu,
+          lebar: 130,
+          tinggi: 160
+        });
+      }
+    };
+    gambar();
+
+    kontainer.querySelector('#pp-aksi').addEventListener('change', (e) => {
+      aksiAktif = e.target.value;
+      waktu = 0;
+      gambar();
+    });
+    kontainer.querySelector('#pp-gaya').addEventListener('change', (e) => {
+      gayaGerakAktif = e.target.value;
+      gambar();
+    });
+    kontainer.querySelector('#pp-speed').addEventListener('change', (e) => {
+      speedAktif = Number(e.target.value) || 0.5;
+    });
+    btnPutar.addEventListener('click', () => {
+      if (putar) {
+        putar = false;
+        cancelAnimationFrame(raf);
+        btnPutar.textContent = '▶ Putar Gerakan';
+        return;
+      }
+      putar = true;
+      btnPutar.textContent = '⏸ Jeda';
+      last = performance.now();
+      const loop = (now) => {
+        if (!putar || !kontainer.isConnected) {
+          putar = false;
+          return;
+        }
+        const dt = Math.min(0.08, (now - last) / 1000);
+        last = now;
+        waktu += dt * speedAktif;
+        gambar();
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+    });
     return;
   }
 
@@ -491,13 +582,19 @@ export function renderToolVisual(kontainer, toolId) {
     return;
   }
 
-  // Pembuat Latar (mendukung penuh semua latar modular 9:16 + Karakter Beruang Tosca + Aksi & Timeline)
-  let preset = 'kamar-belajar-malam';
+  // Pembuat Latar (mendukung penuh 15 preset modular 9:16 + Karakter + Aksi & Timeline)
+  const prefStudio = bacaPreferensiStudioLatar();
+  let preset = PRESET_LATAR.some((p) => p.id === prefStudio.preset) ? prefStudio.preset : 'kamar-belajar-malam';
+  let cariPreset = '';
   let wUtama = '#FBF6EC';
   let wAksen = '#F6C85F';
-  let latarKamar = normalisasiKonfigKamarBelajar();
-  let latarKafe = normalisasiKonfigKafeSantai();
+  let latarKamar = normalisasiKonfigKamarBelajar(prefStudio.stateByPreset?.['kamar-belajar-malam']);
+  let latarKafe = normalisasiKonfigKafeSantai(prefStudio.stateByPreset?.['kafe-santai']);
   const stateLatarBaru = {};
+  for (const [k, v] of Object.entries(prefStudio.stateByPreset || {})) {
+    const sp = ambilSpecLatarBaru(k);
+    if (sp && v) stateLatarBaru[sp.id] = sp.normalisasi(v);
+  }
   const ambilAtauBuatLatarBaru = (pId) => {
     const spec = ambilSpecLatarBaru(pId);
     if (!spec) return null;
@@ -551,17 +648,21 @@ export function renderToolVisual(kontainer, toolId) {
       : specBaru
         ? specBaru.tombolProyek
         : isKamar
-          ? '🎬 Buat Proyek Kamar (15s)'
-          : `🎬 Buat Proyek ${presetMeta?.nama?.split(' ').slice(0, 2).join(' ') || 'Latar'} (15s)`;
+          ? '🏠 Buat Proyek Kamar Belajar (15s)'
+          : `🎬 Buat Proyek ${presetMeta?.nama?.split(' ').slice(0, 3).join(' ') || 'Latar'} (15s)`;
 
     kontainer.innerHTML = `
       <div class="studio-3-kolom" style="align-items:start;">
         <section class="kartu" style="display:flex; flex-direction:column; gap:0.8rem;">
           <h3>Studio Pembuat Latar</h3>
           <div class="bidang">
-            <label class="label-bidang">Preset Latar (${PRESET_LATAR.length} pilihan)</label>
+            <label class="label-bidang" for="pl-cari-preset">Cari Preset Latar</label>
+            <input id="pl-cari-preset" class="input" type="search" value="${cariPreset}" placeholder="Cari dapur, warung, bengkel, rooftop..." style="min-height:40px;" />
+          </div>
+          <div class="bidang">
+            <label class="label-bidang" for="pl-preset">Preset Latar (${PRESET_LATAR.length} pilihan)</label>
             <select id="pl-preset" class="select">
-              ${renderOpsiPresetLatarGrouped(preset)}
+              ${renderOpsiPresetLatarGrouped(preset, cariPreset)}
             </select>
           </div>
 
@@ -651,16 +752,19 @@ export function renderToolVisual(kontainer, toolId) {
 
     let editorKamarRef = null;
     if (isModular) {
-      const slotMap = isKafe ? SLOT_KARAKTER_KAFE : specBaru ? specBaru.slotMap : SLOT_KARAKTER_KAMAR;
+      const ambilSlotMapSaatIni = () =>
+        isKafe ? SLOT_KARAKTER_KAFE : ambilPetaSlotUntukLatar(preset, buatKonfigLatarAktif());
       if (specBaru) {
         editorKamarRef = buatEditorLatarModular({
           presetId: preset,
           getLatar: () => ambilAtauBuatLatarBaru(preset),
           setLatar: (next) => {
             stateLatarBaru[specBaru.id] = next;
+            simpanPreferensiStudioLatar(preset, next);
           },
           getSlotKarakter: () => penempatanDemo.slotKarakter || 'tengah',
           setSlotKarakter: (slotId) => {
+            const slotMap = ambilSlotMapSaatIni();
             if (slotMap[slotId]) {
               penempatanDemo.slotKarakter = slotId;
               penempatanDemo.x = slotMap[slotId].x;
@@ -677,9 +781,11 @@ export function renderToolVisual(kontainer, toolId) {
           setLatar: (next) => {
             if (isKafe) latarKafe = next;
             else latarKamar = next;
+            simpanPreferensiStudioLatar(preset, next);
           },
           getSlotKarakter: () => penempatanDemo.slotKarakter || 'tengah',
           setSlotKarakter: (slotId) => {
+            const slotMap = ambilSlotMapSaatIni();
             if (slotMap[slotId]) {
               penempatanDemo.slotKarakter = slotId;
               penempatanDemo.x = slotMap[slotId].x;
@@ -692,40 +798,52 @@ export function renderToolVisual(kontainer, toolId) {
       }
       kontainer.querySelector('#pl-editor-kamar').appendChild(editorKamarRef.elemen);
 
-      // Drag properti langsung di panggung 9:16
-      previewEl.addEventListener('mousedown', (e) => {
-        const attrSelector = isKafe ? '[data-kafe-prop]' : specBaru ? `[${specBaru.attrProp}]` : '[data-kamar-prop]';
+      // Drag properti langsung di panggung 9:16 (mouse & sentuh)
+      const mulaiDragProperti = (e, clientX, clientY) => {
+        const attrSelector = isKafe ? '[data-kafe-prop]' : '[data-latar-prop], [data-kamar-prop]';
         const propG = e.target.closest?.(attrSelector);
         if (!propG) return;
         const propId = isKafe
           ? propG.dataset.kafeProp
-          : specBaru
-            ? propG.dataset[specBaru.datasetKey]
-            : propG.dataset.kamarProp;
+          : (propG.dataset.latarProp || propG.dataset.kamarProp);
         const terkunci = specBaru ? specBaru.propTerkunci : ['wallpaper', 'dindingBata', 'lantai', 'lantaiKotak', 'vignette'];
         if (terkunci.includes(propId)) return;
         const aktifLatar = isKafe ? latarKafe : specBaru ? ambilAtauBuatLatarBaru(preset) : latarKamar;
         const ps = aktifLatar.properti[propId];
         if (!ps) return;
+        if (e.cancelable) e.preventDefault();
         editorKamarRef?.setPropertiAktif(propId);
-        const sx = e.clientX;
-        const sy = e.clientY;
+        const sx = clientX;
+        const sy = clientY;
         const bdx = ps.dx || 0;
         const bdy = ps.dy || 0;
         const rect = previewEl.getBoundingClientRect();
-        const onMove = (ev) => {
-          ps.dx = Math.round(bdx + ((ev.clientX - sx) / rect.width) * 360);
-          ps.dy = Math.round(bdy + ((ev.clientY - sy) / rect.height) * 640);
+        const geser = (nx, ny) => {
+          ps.dx = Math.round(bdx + ((nx - sx) / Math.max(1, rect.width)) * 360);
+          ps.dy = Math.round(bdy + ((ny - sy) / Math.max(1, rect.height)) * 640);
           gambarLatar();
         };
+        const onMouseMove = (ev) => geser(ev.clientX, ev.clientY);
+        const onTouchMove = (ev) => {
+          if (ev.touches?.[0]) geser(ev.touches[0].clientX, ev.touches[0].clientY);
+        };
         const onUp = () => {
-          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mousemove', onMouseMove);
           window.removeEventListener('mouseup', onUp);
+          window.removeEventListener('touchmove', onTouchMove);
+          window.removeEventListener('touchend', onUp);
+          simpanPreferensiStudioLatar(preset, aktifLatar);
           editorKamarRef?.segarkan();
         };
-        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mousemove', onMouseMove);
         window.addEventListener('mouseup', onUp);
-      });
+        window.addEventListener('touchmove', onTouchMove, { passive: true });
+        window.addEventListener('touchend', onUp);
+      };
+      previewEl.addEventListener('mousedown', (e) => mulaiDragProperti(e, e.clientX, e.clientY));
+      previewEl.addEventListener('touchstart', (e) => {
+        if (e.touches?.[0]) mulaiDragProperti(e, e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
     } else {
       kontainer.querySelector('#pl-w1').addEventListener('input', (e) => { wUtama = e.target.value; gambarLatar(); });
       kontainer.querySelector('#pl-w2').addEventListener('input', (e) => { wAksen = e.target.value; gambarLatar(); });
@@ -739,13 +857,22 @@ export function renderToolVisual(kontainer, toolId) {
     });
     kontainer.querySelector('#pl-editor-aksi').appendChild(editorAksi.elemen);
 
-    kontainer.querySelector('#pl-preset').addEventListener('change', (e) => {
+    const selectPresetEl = kontainer.querySelector('#pl-preset');
+    kontainer.querySelector('#pl-cari-preset')?.addEventListener('input', (e) => {
+      cariPreset = e.target.value;
+      if (selectPresetEl) {
+        selectPresetEl.innerHTML = renderOpsiPresetLatarGrouped(preset, cariPreset);
+      }
+    });
+
+    selectPresetEl.addEventListener('change', (e) => {
       preset = e.target.value;
       const metaBaru = ambilPresetLatar(preset);
       if (metaBaru) {
         wUtama = metaBaru.warnaUtama || wUtama;
         wAksen = metaBaru.warnaAksen || wAksen;
       }
+      simpanPreferensiStudioLatar(preset, buatKonfigLatarAktif());
       renderPembuatLatar();
     });
     kontainer.querySelector('#pl-tampil-tokoh').addEventListener('change', (e) => {

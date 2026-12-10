@@ -8,6 +8,10 @@ import {
   buatWrapperProperti
 } from './model.js';
 import {
+  gabungDaftarProperti,
+  renderPropertiProseduralSvg
+} from '../mesin-properti-prosedural.js';
+import {
   renderWallpaper,
   renderJendela,
   renderLampuHias,
@@ -82,6 +86,23 @@ export function renderZonaAmanKamar(w = 360, h = 640) {
   `;
 }
 
+function renderGarisLantaiKamar(w, h, lantaiY) {
+  const slots = Object.values(SLOT_KARAKTER_KAMAR || {}).slice(0, 6);
+  const titik = slots
+    .map((s) => {
+      const sx = (s.x / 100) * w;
+      const sy = (s.y / 100) * h;
+      return `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5" fill="#F6C85F" stroke="#2A2420" stroke-width="1.8"/><text x="${sx.toFixed(1)}" y="${(sy - 9).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="800" fill="#2A2420">${s.id}</text>`;
+    })
+    .join('');
+  return `
+    <g data-kamar-garis-lantai="true" pointer-events="none">
+      <line x1="0" y1="${lantaiY}" x2="${w}" y2="${lantaiY}" stroke="#F6C85F" stroke-width="2" stroke-dasharray="5 4"/>
+      ${titik}
+    </g>
+  `;
+}
+
 // Render latar Kamar Belajar sebagai grup SVG bertumpuk yang terkalibrasi di kanvas (base 360x640)
 export function renderKamarBelajarSvg(latarCfg, opsi = {}) {
   const cfg = normalisasiKonfigKamarBelajar(latarCfg);
@@ -92,7 +113,7 @@ export function renderKamarBelajarSvg(latarCfg, opsi = {}) {
   const h = 640;
   const lantaiY = Math.round(h * GARIS_LANTAI_KAMAR_RASIO); // 499px
   const waktu = Number(opsi.waktu || 0);
-  const kurangiGerak = Boolean(opsi.kurangiGerak);
+  const kurangiGerak = Boolean(opsi.kurangiGerak || cfg.modeHemat);
   const bagianFilter = opsi.lapisan || 'semua'; // 'semua' | 'latar' (FAR+MID+NEAR) | 'depan' (FOREGROUND)
 
   // Parallax bertingkat (FAR paling lambat -> FOREGROUND paling cepat)
@@ -103,19 +124,25 @@ export function renderKamarBelajarSvg(latarCfg, opsi = {}) {
   const pFg = gelombang * 11.2;
 
   const petaParallax = { FAR: pFar, MID: pMid, NEAR: pNear, FOREGROUND: pFg };
-  const ctx = { w, h, lantaiY, cfg, varian, waktu, kurangiGerak };
+  const ctx = { w, h, lantaiY, cfg, varian: { ...varian, lampuNyala: varian.lampuMejaNyala }, waktu, kurangiGerak };
+  const semuaProp = gabungDaftarProperti(DAFTAR_PROPERTI_KAMAR, cfg);
 
   const renderUrutan = (lapisanTarget) =>
-    DAFTAR_PROPERTI_KAMAR.filter((meta) => lapisanTarget.includes(meta.lapisan))
+    semuaProp
+      .filter((meta) => lapisanTarget.includes(meta.lapisan))
       .map((meta) => {
-        const fn = RENDERER_PROPERTI[meta.id];
-        if (!fn) return '';
         const pCfg = cfg.properti[meta.id];
-        const svgIsi = fn(ctx);
-        if (!meta.dapatDigeser && (!pCfg || (pCfg.dx === 0 && pCfg.dy === 0 && pCfg.skala === 1 && pCfg.rotasi === 0 && !pCfg.flipH))) {
-          return pCfg?.tampil === false ? '' : `<g data-kamar-prop="${meta.id}">${svgIsi}</g>`;
+        if (pCfg && pCfg.tampil === false) return '';
+        const fn = RENDERER_PROPERTI[meta.indukId || meta.id];
+        if (fn) {
+          const propCtx = { ...ctx, kurangiGerak: kurangiGerak || pCfg?.animasiAktif === false };
+          const svgIsi = fn(propCtx);
+          if (!meta.dapatDigeser && (!pCfg || (pCfg.dx === 0 && pCfg.dy === 0 && pCfg.skala === 1 && pCfg.rotasi === 0 && !pCfg.flipH))) {
+            return `<g data-kamar-prop="${meta.id}" data-latar-prop="${meta.id}">${svgIsi}</g>`;
+          }
+          return buatWrapperProperti(meta.id, pCfg, meta.defaultX + 36, meta.defaultY + 36, svgIsi, petaParallax[meta.lapisan] || 0);
         }
-        return buatWrapperProperti(meta.id, pCfg, meta.defaultX + 36, meta.defaultY + 36, svgIsi, petaParallax[meta.lapisan] || 0);
+        return renderPropertiProseduralSvg(meta, pCfg, ctx, petaParallax[meta.lapisan] || 0);
       })
       .join('');
 
@@ -129,6 +156,7 @@ export function renderKamarBelajarSvg(latarCfg, opsi = {}) {
   } else if (bagianFilter === 'depan') {
     hasilSvg = `
       <g data-lapisan="FOREGROUND">${renderUrutan(['FOREGROUND'])}</g>
+      ${cfg.tampilkanGarisLantai || opsi.tampilkanGarisLantai ? renderGarisLantaiKamar(w, h, lantaiY) : ''}
       ${cfg.tampilkanZonaAman || opsi.tampilkanZonaAman ? renderZonaAmanKamar(w, h) : ''}
     `;
   } else {
@@ -137,6 +165,7 @@ export function renderKamarBelajarSvg(latarCfg, opsi = {}) {
       <g data-lapisan="MID">${renderUrutan(['MID'])}</g>
       <g data-lapisan="NEAR">${renderUrutan(['NEAR'])}</g>
       <g data-lapisan="FOREGROUND">${renderUrutan(['FOREGROUND'])}</g>
+      ${cfg.tampilkanGarisLantai || opsi.tampilkanGarisLantai ? renderGarisLantaiKamar(w, h, lantaiY) : ''}
       ${cfg.tampilkanZonaAman || opsi.tampilkanZonaAman ? renderZonaAmanKamar(w, h) : ''}
     `;
   }

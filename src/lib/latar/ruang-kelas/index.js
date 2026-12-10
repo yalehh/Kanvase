@@ -7,6 +7,10 @@ import {
   buatWrapperPropertiKelas
 } from './model.js';
 import {
+  gabungDaftarProperti,
+  renderPropertiProseduralSvg
+} from '../mesin-properti-prosedural.js';
+import {
   renderDindingKelas,
   renderJendelaKelas,
   renderBenderaGaruda,
@@ -81,24 +85,30 @@ export function renderRuangKelasSvg(latarCfg, opsi = {}) {
   const h = 640;
   const lantaiY = Math.round(h * GARIS_LANTAI_KELAS_RASIO);
   const waktu = Number(opsi.waktu || 0);
-  const kurangiGerak = Boolean(opsi.kurangiGerak);
+  const kurangiGerak = Boolean(opsi.kurangiGerak || cfg.modeHemat);
   const bagianFilter = opsi.lapisan || 'semua';
 
   const gelombang = !kurangiGerak && cfg.parallaxAktif ? Math.sin(waktu * 0.45) : 0;
   const petaParallax = { FAR: gelombang * 2.2, MID: gelombang * 5.0, NEAR: gelombang * 7.6, FOREGROUND: gelombang * 11.2 };
   const ctx = { w, h, lantaiY, cfg, varian, waktu, kurangiGerak };
+  const semuaProp = gabungDaftarProperti(DAFTAR_PROPERTI_KELAS, cfg);
 
   const renderUrutan = (lapisanTarget) =>
-    DAFTAR_PROPERTI_KELAS.filter((meta) => lapisanTarget.includes(meta.lapisan))
+    semuaProp
+      .filter((meta) => lapisanTarget.includes(meta.lapisan))
       .map((meta) => {
-        const fn = RENDERER_KELAS[meta.id];
-        if (!fn) return '';
         const pCfg = cfg.properti[meta.id];
-        const svgIsi = fn(ctx);
-        if (!meta.dapatDigeser && (!pCfg || (pCfg.dx === 0 && pCfg.dy === 0 && pCfg.skala === 1 && pCfg.rotasi === 0 && !pCfg.flipH))) {
-          return pCfg?.tampil === false ? '' : `<g data-kelas-prop="${meta.id}">${svgIsi}</g>`;
+        if (pCfg && pCfg.tampil === false) return '';
+        const fn = RENDERER_KELAS[meta.indukId || meta.id];
+        if (fn) {
+          const propCtx = { ...ctx, kurangiGerak: kurangiGerak || pCfg?.animasiAktif === false };
+          const svgIsi = fn(propCtx);
+          if (!meta.dapatDigeser && (!pCfg || (pCfg.dx === 0 && pCfg.dy === 0 && pCfg.skala === 1 && pCfg.rotasi === 0 && !pCfg.flipH))) {
+            return `<g data-kelas-prop="${meta.id}" data-latar-prop="${meta.id}">${svgIsi}</g>`;
+          }
+          return buatWrapperPropertiKelas(meta.id, pCfg, meta.defaultX + 24, meta.defaultY + 24, svgIsi, petaParallax[meta.lapisan] || 0);
         }
-        return buatWrapperPropertiKelas(meta.id, pCfg, meta.defaultX + 24, meta.defaultY + 24, svgIsi, petaParallax[meta.lapisan] || 0);
+        return renderPropertiProseduralSvg(meta, pCfg, ctx, petaParallax[meta.lapisan] || 0);
       })
       .join('');
 

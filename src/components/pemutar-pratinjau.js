@@ -7,7 +7,28 @@ import {
 import { hitungTotalDurasiProyek, pastikanAudioContext } from '../lib/mixer.js';
 import { praMuatAudioProyek, jadwalkanAudioLinimasa } from '../lib/audio-mesin.js';
 import { ucapkanTeks, hentikanUcapan } from '../lib/suara/tts.js';
-import { tulisPengaturan } from '../lib/storage.js';
+import { bacaPengaturan, tulisPengaturan } from '../lib/storage.js';
+import { ambilKonfigAnimasiProyek } from '../lib/tokoh/kurva-easing.js';
+
+function hitungAmplitudoAudioPadaWaktu(asetPreload, scene, waktuDalamScene) {
+  const rekamanId = scene?.audio?.rekamanId;
+  if (!rekamanId || !asetPreload?.rekaman?.has?.(rekamanId)) return null;
+  const buf = asetPreload.rekaman.get(rekamanId);
+  if (!buf || typeof buf.getChannelData !== 'function') return null;
+  const ch = buf.getChannelData(0);
+  const sr = buf.sampleRate || 48000;
+  const pusat = Math.floor(Math.max(0, waktuDalamScene) * sr);
+  const jendela = Math.max(128, Math.floor(sr * 0.03));
+  const awal = Math.max(0, pusat - Math.floor(jendela / 2));
+  const akhir = Math.min(ch.length, awal + jendela);
+  if (akhir <= awal) return 0;
+  let sumSq = 0;
+  for (let i = awal; i < akhir; i++) {
+    sumSq += ch[i] * ch[i];
+  }
+  const rms = Math.sqrt(sumSq / (akhir - awal));
+  return Math.max(0, Math.min(1, rms * 3.8));
+}
 
 export function buatPemutarPratinjau(proyek, opsi = {}) {
   const wadah = document.createElement('div');
@@ -64,6 +85,9 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
   let asetPreload = null;
   let penghitungFrame = 0;
   let awalUkurFps = 0;
+  let frameTerlewat = 0;
+  let hitungFpsRendah = 0;
+  let modeHematOtomatis = false;
 
   cekZona.addEventListener('change', () => {
     zonaEl.hidden = !cekZona.checked;
@@ -86,7 +110,16 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
     const { scene, indeks, lokal } = cariScene(t);
     if (!scene) return;
     labelScene.textContent = `Adegan ${indeks + 1}: ${scene.judul || 'Tanpa Judul'}`;
-    renderScene(scene, proyek, svgIsi, { waktu: lokal, idSuffix: 'pemutar' });
+    const amplitudoAudio = hitungAmplitudoAudioPadaWaktu(asetPreload, scene, lokal);
+    const konfigAnim = ambilKonfigAnimasiProyek(proyek);
+    renderScene(scene, proyek, svgIsi, {
+      waktu: lokal,
+      waktuTotal: t,
+      scenes: proyek?.scenes || [],
+      idSuffix: 'pemutar',
+      amplitudoAudio,
+      modeHemat: Boolean(konfigAnim.modeHemat || modeHematOtomatis)
+    });
 
     const aktif = segmenSub.find((s) => t >= s.mulai && t <= s.selesai);
     if (aktif) {
@@ -184,18 +217,36 @@ export function buatPemutarPratinjau(proyek, opsi = {}) {
     terakhirFrame = performance.now();
     awalUkurFps = terakhirFrame;
     penghitungFrame = 0;
+    frameTerlewat = 0;
+    hitungFpsRendah = 0;
 
     const loop = (now) => {
       if (!sedangPutar) return;
-      const dt = Math.min(0.1, (now - terakhirFrame) / 1000);
+      const dtRaw = (now - terakhirFrame) / 1000;
+      if (dtRaw > 1 / 20) frameTerlewat++;
+      const dt = Math.min(0.1, dtRaw);
       terakhirFrame = now;
       waktuSekarang += dt;
 
       penghitungFrame++;
       if (now - awalUkurFps >= 800) {
         const fps = Math.round((penghitungFrame * 1000) / (now - awalUkurFps));
-        infoFps.textContent = `${fps} fps`;
-        tulisPengaturan('diag-fps-terakhir', { fps, diukur: new Date().toISOString() });
+        if (fps > 0 && fps < 28) {
+          hitungFpsRendah++;
+          if (hitungFpsRendah >= 2) modeHematOtomatis = true;
+        } else {
+          hitungFpsRendah = 0;
+        }
+        const modeDev = bacaPengaturan('mode-pengembang', false) === true;
+        infoFps.textContent = modeDev
+          ? `${fps} fps • terlewat: ${frameTerlewat}${modeHematOtomatis ? ' • Hemat' : ''}`
+          : `${fps} fps`;
+        tulisPengaturan('diag-fps-terakhir', {
+          fps,
+          frameTerlewat,
+          modeHematOtomatis,
+          diukur: new Date().toISOString()
+        });
         awalUkurFps = now;
         penghitungFrame = 0;
       }

@@ -1,9 +1,13 @@
-// Katalog 5 Preset Latar Modular Neo-Brutalist (Kamar Belajar, Kota Malam, Taman Kota, Ruang Kelas, Luar Angkasa)
+// Katalog 15 Preset Latar Modular Neo-Brutalist (5 Preset Lama + 10 Preset Baru dalam 4 Grup)
+import { GRUP_PRESET_LATAR, SPESIFIKASI_10_PRESET_BARU } from '../../data/katalog-studio-latar.js';
 
-const PRESET_MODULAR = [
+export { GRUP_PRESET_LATAR };
+
+const PRESET_MODULAR_LAMA = [
   {
     id: 'kamar-belajar-malam',
     nama: 'Kamar Belajar Malam Hari',
+    grup: 'Rumah',
     kategori: 'Ruangan Modular',
     temaBentuk: 'modular',
     modular: true,
@@ -16,6 +20,7 @@ const PRESET_MODULAR = [
   {
     id: 'kota-malam',
     nama: 'Kota Malam',
+    grup: 'Luar Ruangan',
     kategori: 'Ruangan Modular',
     temaBentuk: 'modular',
     modular: true,
@@ -28,6 +33,7 @@ const PRESET_MODULAR = [
   {
     id: 'taman-kota',
     nama: 'Taman Kota',
+    grup: 'Luar Ruangan',
     kategori: 'Ruangan Modular',
     temaBentuk: 'modular',
     modular: true,
@@ -40,6 +46,7 @@ const PRESET_MODULAR = [
   {
     id: 'kelas',
     nama: 'Ruang Kelas',
+    grup: 'Usaha dan Tempat Kerja',
     kategori: 'Ruangan Modular',
     temaBentuk: 'modular',
     modular: true,
@@ -52,6 +59,7 @@ const PRESET_MODULAR = [
   {
     id: 'luar-angkasa',
     nama: 'Luar Angkasa',
+    grup: 'Luar Ruangan',
     kategori: 'Ruangan Modular',
     temaBentuk: 'modular',
     modular: true,
@@ -63,14 +71,54 @@ const PRESET_MODULAR = [
   }
 ];
 
-export const PRESET_LATAR = [...PRESET_MODULAR];
+const PRESET_MODULAR_BARU = SPESIFIKASI_10_PRESET_BARU.map((spec) => {
+  const v = spec.varianWaktu[spec.varianDefault] || Object.values(spec.varianWaktu)[0];
+  return {
+    id: spec.id,
+    nama: spec.nama,
+    grup: spec.grup,
+    kategori: spec.grup,
+    temaBentuk: 'modular',
+    modular: true,
+    baru: true,
+    warnaUtama: v.dinding,
+    warnaLangitBawah: v.lantai,
+    warnaAksen: v.aksen,
+    warnaBukit: v.sekunder,
+    warnaAwan: v.dinding
+  };
+});
+
+export const PRESET_LATAR = [...PRESET_MODULAR_LAMA, ...PRESET_MODULAR_BARU];
 
 export function ambilPresetLatar(id) {
+  if (id === 'ruang-kelas') return PRESET_LATAR.find((p) => p.id === 'kelas') || PRESET_LATAR[0];
   return PRESET_LATAR.find((p) => p.id === id) || PRESET_LATAR[0];
 }
 
-export function renderOpsiPresetLatarGrouped(terpilihId = 'kamar-belajar-malam') {
-  const adaTerpilih = PRESET_LATAR.some((p) => p.id === terpilihId);
-  const target = adaTerpilih ? terpilihId : PRESET_LATAR[0].id;
-  return PRESET_LATAR.map((l) => `<option value="${l.id}" ${l.id === target ? 'selected' : ''}>${l.nama}</option>`).join('');
+export function cariPresetLatar(kata = '') {
+  const q = String(kata || '').trim().toLowerCase();
+  if (!q) return [...PRESET_LATAR];
+  return PRESET_LATAR.filter(
+    (p) =>
+      p.nama.toLowerCase().includes(q) ||
+      p.id.toLowerCase().includes(q) ||
+      String(p.grup || '').toLowerCase().includes(q)
+  );
+}
+
+export function renderOpsiPresetLatarGrouped(terpilihId = 'kamar-belajar-malam', kataCari = '', opsi = {}) {
+  const daftar = cariPresetLatar(kataCari);
+  const sumber = daftar.length ? daftar : PRESET_LATAR;
+  const adaTerpilih = sumber.some((p) => p.id === terpilihId);
+  const target = opsi?.izinkanKosong && !adaTerpilih ? '' : (adaTerpilih ? terpilihId : sumber[0].id);
+
+  return GRUP_PRESET_LATAR.map((grup) => {
+    const anggota = sumber.filter((p) => p.grup === grup);
+    if (anggota.length === 0) return '';
+    const opsiHtml = anggota
+      .map((l) => `<option value="${l.id}" ${l.id === target ? 'selected' : ''}>${l.nama}</option>`)
+      .join('');
+    return `<optgroup label="${grup} (${anggota.length})">${opsiHtml}</optgroup>`;
+  }).join('');
 }

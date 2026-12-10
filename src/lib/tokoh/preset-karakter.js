@@ -221,6 +221,7 @@ export function normalisasiKarakterModular(input = {}) {
     buatanku: Boolean(input.buatanku),
     skala: Number(input.skala || 1.8),
     gayaIdle: input.gayaIdle || 'napas-telinga',
+    gayaGerak: input.gayaGerak || (input.kategori === 'Robot' ? 'kaku-boneka' : 'realistis'),
     ekspresiDefault: input.ekspresiDefault || 'senang',
     kecepatanGerak: Number(input.kecepatanGerak || 1),
     bagian,
@@ -269,6 +270,7 @@ const DEFINISI_10_PRESET = [
     kategoriTags: ['Hewan', 'Anak'],
     skala: 1.75,
     gayaIdle: 'goyang-ekor',
+    gayaGerak: 'kartun-lentur',
     ekspresiDefault: 'senang',
     bagian: {
       kepala: 'kep-bulat',
@@ -501,6 +503,7 @@ const DEFINISI_10_PRESET = [
     kategoriTags: ['Robot'],
     skala: 1.8,
     gayaIdle: 'kedip-led',
+    gayaGerak: 'kaku-boneka',
     ekspresiDefault: 'semangat',
     bagian: {
       kepala: 'kep-kotak',
@@ -656,7 +659,8 @@ export function eksporPresetKarakterJson(karakterAtauDaftar) {
         bagian: n.bagian,
         warna: n.warna,
         skala: n.skala,
-        gayaIdle: n.gayaIdle
+        gayaIdle: n.gayaIdle,
+        gayaGerak: n.gayaGerak
       };
     })
   };

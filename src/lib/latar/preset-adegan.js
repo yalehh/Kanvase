@@ -6,7 +6,8 @@ import {
 } from '../tokoh/preset-karakter.js';
 import {
   normalisasiKonfigKamarBelajar,
-  SLOT_KARAKTER_KAMAR
+  SLOT_KARAKTER_KAMAR,
+  DAFTAR_PROPERTI_KAMAR
 } from './kamar-belajar/index.js';
 import {
   normalisasiKonfigKafeSantai,
@@ -14,30 +15,41 @@ import {
 } from './kafe-santai/index.js';
 import {
   normalisasiKonfigKotaMalam,
-  SLOT_KARAKTER_KOTA
+  SLOT_KARAKTER_KOTA,
+  DAFTAR_PROPERTI_KOTA
 } from './kota-malam/index.js';
 import {
   normalisasiKonfigTamanKota,
-  SLOT_KARAKTER_TAMAN
+  SLOT_KARAKTER_TAMAN,
+  DAFTAR_PROPERTI_TAMAN
 } from './taman-kota/index.js';
 import {
   normalisasiKonfigRuangKelas,
-  SLOT_KARAKTER_KELAS
+  SLOT_KARAKTER_KELAS,
+  DAFTAR_PROPERTI_KELAS
 } from './ruang-kelas/index.js';
 import {
   normalisasiKonfigLuarAngkasa,
-  SLOT_KARAKTER_ANGKASA
+  SLOT_KARAKTER_ANGKASA,
+  DAFTAR_PROPERTI_ANGKASA
 } from './luar-angkasa/index.js';
+import {
+  ambilSpecPresetBaru,
+  normalisasiKonfigPresetBaru,
+  ambilPetaSlotPresetBaru
+} from './mesin-preset-baru.js';
+import { buatSlotGabungan } from './mesin-properti-prosedural.js';
 
 export const KUNCI_PRESET_ADEGAN_PENGGUNA = 'preset-adegan-pengguna';
 
-export function ambilPetaSlotUntukLatar(presetId) {
+export function ambilPetaSlotUntukLatar(presetId, cfg = {}) {
   if (presetId === 'kafe-santai') return SLOT_KARAKTER_KAFE;
-  if (presetId === 'kota-malam') return SLOT_KARAKTER_KOTA;
-  if (presetId === 'taman-kota') return SLOT_KARAKTER_TAMAN;
-  if (presetId === 'kelas' || presetId === 'ruang-kelas') return SLOT_KARAKTER_KELAS;
-  if (presetId === 'luar-angkasa') return SLOT_KARAKTER_ANGKASA;
-  return SLOT_KARAKTER_KAMAR;
+  if (presetId === 'kota-malam') return buatSlotGabungan(SLOT_KARAKTER_KOTA, DAFTAR_PROPERTI_KOTA, cfg);
+  if (presetId === 'taman-kota') return buatSlotGabungan(SLOT_KARAKTER_TAMAN, DAFTAR_PROPERTI_TAMAN, cfg);
+  if (presetId === 'kelas' || presetId === 'ruang-kelas') return buatSlotGabungan(SLOT_KARAKTER_KELAS, DAFTAR_PROPERTI_KELAS, cfg);
+  if (presetId === 'luar-angkasa') return buatSlotGabungan(SLOT_KARAKTER_ANGKASA, DAFTAR_PROPERTI_ANGKASA, cfg);
+  if (ambilSpecPresetBaru(presetId)) return ambilPetaSlotPresetBaru(presetId, cfg);
+  return buatSlotGabungan(SLOT_KARAKTER_KAMAR, DAFTAR_PROPERTI_KAMAR, cfg);
 }
 
 export function normalisasiLatarMenurutPreset(latar = {}) {
@@ -48,6 +60,7 @@ export function normalisasiLatarMenurutPreset(latar = {}) {
   if (preset === 'taman-kota') return normalisasiKonfigTamanKota(latar);
   if (preset === 'kelas' || preset === 'ruang-kelas') return normalisasiKonfigRuangKelas({ ...latar, preset: 'kelas' });
   if (preset === 'luar-angkasa') return normalisasiKonfigLuarAngkasa(latar);
+  if (ambilSpecPresetBaru(preset)) return normalisasiKonfigPresetBaru(preset, latar);
   return structuredClone(latar);
 }
 
@@ -401,7 +414,7 @@ export function terapkanPresetAdegan(presetIdAtauObj, sceneTarget, proyek) {
   if (!Array.isArray(proyek.audio.suara)) proyek.audio.suara = [];
 
   const latarBaru = normalisasiLatarMenurutPreset(preset.latar);
-  const petaSlot = ambilPetaSlotUntukLatar(latarBaru.preset);
+  const petaSlot = ambilPetaSlotUntukLatar(latarBaru.preset, latarBaru);
   const tokohDitambahkan = [];
 
   const penempatanBaru = (preset.slotDefs || []).slice(0, 3).map((slot, idx) => {

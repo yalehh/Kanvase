@@ -1,7 +1,13 @@
 // Renderer SVG Beranimasi per Scene (dipakai di Pratinjau & Ekspor Frame-demi-Frame)
 import { ambilGaya, buatDefsFilterGaya } from './gaya.js';
 import { renderTokohSvg } from './tokoh/rig.js';
-import { evaluasiBentukMulutLipSync, evaluasiTimelineTokoh } from './tokoh/animasi-aksi.js';
+import {
+  evaluasiBentukMulutLipSync,
+  evaluasiTimelineTokoh,
+  ambilKonfigAnimasiProyek,
+  easeInOutCubic,
+  easeInOutSine
+} from './tokoh/animasi-aksi.js';
 import { renderKamarBelajarSvg, SLOT_KARAKTER_KAMAR } from './latar/kamar-belajar/index.js';
 import { renderKafeSantaiSvg, SLOT_KARAKTER_KAFE } from './latar/kafe-santai/index.js';
 import { renderKotaMalamSvg, SLOT_KARAKTER_KOTA } from './latar/kota-malam/index.js';
@@ -11,7 +17,8 @@ import { renderLuarAngkasaSvg, SLOT_KARAKTER_ANGKASA } from './latar/luar-angkas
 import { bacaPengaturan, bersihkanTeksHtml } from './storage.js';
 import { ambilPenyediaScene } from './scene-provider.js';
 import { PRESET_LATAR, ambilPresetLatar } from './latar/preset-latar.js';
-import { evaluasiDialogAdegan } from './latar/preset-adegan.js';
+import { renderPresetBaruSvg, ambilSpecPresetBaru } from './latar/mesin-preset-baru.js';
+import { evaluasiDialogAdegan, ambilPetaSlotUntukLatar } from './latar/preset-adegan.js';
 
 export { PRESET_LATAR, ambilPresetLatar };
 
@@ -97,14 +104,16 @@ function cekKurangiGerak(opsi) {
 
 function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null, opsi = {}) {
   const preset = latar?.preset || 'rumah';
+  const kurangi = cekKurangiGerak(opsi) || Boolean(latar?.modeHemat);
   if (preset === 'kamar-belajar-malam') {
     return renderKamarBelajarSvg(latar, {
       w,
       h,
       waktu,
-      kurangiGerak: cekKurangiGerak(opsi),
+      kurangiGerak: kurangi,
       lapisan: opsi.lapisanKamar || 'semua',
-      tampilkanZonaAman: opsi.tampilkanZonaAman
+      tampilkanZonaAman: opsi.tampilkanZonaAman,
+      tampilkanGarisLantai: opsi.tampilkanGarisLantai
     });
   }
   if (preset === 'kafe-santai') {
@@ -112,7 +121,7 @@ function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null, opsi = {}) 
       w,
       h,
       waktu,
-      kurangiGerak: cekKurangiGerak(opsi),
+      kurangiGerak: kurangi,
       lapisan: opsi.lapisanKamar || 'semua',
       tampilkanZonaAman: opsi.tampilkanZonaAman,
       tampilkanGarisLantai: opsi.tampilkanGarisLantai
@@ -123,7 +132,7 @@ function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null, opsi = {}) 
       w,
       h,
       waktu,
-      kurangiGerak: cekKurangiGerak(opsi),
+      kurangiGerak: kurangi,
       lapisan: opsi.lapisanKamar || 'semua',
       tampilkanZonaAman: opsi.tampilkanZonaAman,
       tampilkanGarisLantai: opsi.tampilkanGarisLantai
@@ -134,7 +143,7 @@ function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null, opsi = {}) 
       w,
       h,
       waktu,
-      kurangiGerak: cekKurangiGerak(opsi),
+      kurangiGerak: kurangi,
       lapisan: opsi.lapisanKamar || 'semua',
       tampilkanZonaAman: opsi.tampilkanZonaAman,
       tampilkanGarisLantai: opsi.tampilkanGarisLantai
@@ -145,7 +154,7 @@ function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null, opsi = {}) 
       w,
       h,
       waktu,
-      kurangiGerak: cekKurangiGerak(opsi),
+      kurangiGerak: kurangi,
       lapisan: opsi.lapisanKamar || 'semua',
       tampilkanZonaAman: opsi.tampilkanZonaAman,
       tampilkanGarisLantai: opsi.tampilkanGarisLantai
@@ -156,10 +165,22 @@ function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null, opsi = {}) 
       w,
       h,
       waktu,
-      kurangiGerak: cekKurangiGerak(opsi),
+      kurangiGerak: kurangi,
       lapisan: opsi.lapisanKamar || 'semua',
       tampilkanZonaAman: opsi.tampilkanZonaAman,
       tampilkanGarisLantai: opsi.tampilkanGarisLantai
+    });
+  }
+  if (ambilSpecPresetBaru(preset)) {
+    return renderPresetBaruSvg(preset, latar, {
+      w,
+      h,
+      waktu,
+      kurangiGerak: kurangi,
+      lapisan: opsi.lapisanKamar || 'semua',
+      tampilkanZonaAman: opsi.tampilkanZonaAman,
+      tampilkanGarisLantai: opsi.tampilkanGarisLantai,
+      idSuffix: opsi.idSuffix
     });
   }
 
@@ -336,19 +357,28 @@ function gambarLatarParallax(latar, gaya, w, h, waktu, scene = null, opsi = {}) 
   `;
 }
 
-function hitungTransformKamera(efek, progres, w, h) {
+function hitungTransformKamera(efek, progres, w, h, fokus = null) {
+  const pHalus = easeInOutSine(Math.max(0, Math.min(1, progres)));
   let skala = 1;
   let tx = 0;
   let ty = 0;
-  if (efek === 'zoomMasuk') skala = 1 + progres * 0.12;
-  else if (efek === 'zoomKeluar') skala = 1.12 - progres * 0.12;
-  else if (efek === 'geserKiri') tx = (0.5 - progres) * 28;
-  else if (efek === 'geserKanan') tx = (progres - 0.5) * 28;
+  if (efek === 'zoomMasuk') skala = 1 + pHalus * 0.12;
+  else if (efek === 'zoomKeluar') skala = 1.12 - pHalus * 0.12;
+  else if (efek === 'geserKiri') tx = (0.5 - pHalus) * 28;
+  else if (efek === 'geserKanan') tx = (pHalus - 0.5) * 28;
   else if (efek === 'goyang') ty = Math.sin(progres * Math.PI * 6) * 4;
+  else if (efek === 'ikutiTokoh' && fokus) {
+    const masuk = easeInOutCubic(Math.min(1, progres * 2.4));
+    const dxTarget = Math.max(-w * 0.14, Math.min(w * 0.14, w * 0.5 - fokus.px));
+    const dyTarget = Math.max(-h * 0.08, Math.min(h * 0.08, h * 0.56 - fokus.py));
+    skala = 1 + masuk * 0.08;
+    tx = dxTarget * 0.55 * masuk;
+    ty = dyTarget * 0.45 * masuk;
+  }
 
   const cx = w / 2;
   const cy = h / 2;
-  return `translate(${cx + tx}, ${cy + ty}) scale(${skala.toFixed(3)}) translate(${-cx}, ${-cy})`;
+  return `translate(${(cx + tx).toFixed(2)}, ${(cy + ty).toFixed(2)}) scale(${skala.toFixed(3)}) translate(${-cx}, ${-cy})`;
 }
 
 export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}) {
@@ -360,31 +390,31 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
   const modeRingan = opsi.modeRingan ?? bacaPengaturan('mode-ringan', false) === true;
   const idSuffix = opsi.idSuffix || 'kanvas';
   const kurangiGerak = cekKurangiGerak(opsi);
+  const kehalusan = ambilKonfigAnimasiProyek(proyek, {
+    ...opsi,
+    modeHemat: opsi.modeRingan ? false : opsi.modeHemat
+  });
 
   const filterDefs = buatDefsFilterGaya(gaya, modeRingan, idSuffix);
-  const camTf = hitungTransformKamera(scene?.efekKamera || 'diam', progres, w, h);
 
   const daftarTokohProyek = proyek?.tokoh || [];
   const penempatan = Array.isArray(scene?.penempatan) ? scene.penempatan : [];
   const presetAktif = scene?.latar?.preset || 'rumah';
   const isKamarBelajar = presetAktif === 'kamar-belajar-malam';
-  const isLatarModular = [
-    'kamar-belajar-malam',
-    'kafe-santai',
-    'kota-malam',
-    'taman-kota',
-    'kelas',
-    'ruang-kelas',
-    'luar-angkasa'
-  ].includes(presetAktif);
-  const petaSlot =
-    presetAktif === 'kafe-santai' ? SLOT_KARAKTER_KAFE
-      : presetAktif === 'kota-malam' ? SLOT_KARAKTER_KOTA
-        : presetAktif === 'taman-kota' ? SLOT_KARAKTER_TAMAN
-          : presetAktif === 'kelas' || presetAktif === 'ruang-kelas' ? SLOT_KARAKTER_KELAS
-            : presetAktif === 'luar-angkasa' ? SLOT_KARAKTER_ANGKASA
-              : isLatarModular ? SLOT_KARAKTER_KAMAR
-                : SLOT_KARAKTER_UMUM;
+  const isLatarModular =
+    Boolean(ambilSpecPresetBaru(presetAktif)) ||
+    [
+      'kamar-belajar-malam',
+      'kafe-santai',
+      'kota-malam',
+      'taman-kota',
+      'kelas',
+      'ruang-kelas',
+      'luar-angkasa'
+    ].includes(presetAktif);
+  const petaSlot = isLatarModular
+    ? ambilPetaSlotUntukLatar(presetAktif, scene?.latar)
+    : SLOT_KARAKTER_UMUM;
 
   // Evaluasi dialog bergantian (turn-taking) atau fallback ke scene.narasi
   const evalDialog = evaluasiDialogAdegan(scene, waktuDalamScene, daftarTokohProyek);
@@ -401,6 +431,8 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
     }))
     .sort((a, b) => (a.urutanLapis - b.urutanLapis) || (a.origIdx - b.origIdx));
 
+  let fokusKamera = null;
+
   const tokohLayers = penempatanTerurut
     .map(({ p, origIdx, urutanLapis }) => {
       const tokoh = daftarTokohProyek.find((t) => t.id === p.tokohId) || daftarTokohProyek[origIdx];
@@ -410,7 +442,17 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
       let py = ((slotCfg ? slotCfg.y : p.y ?? (isLatarModular ? 66.5 : 64)) / 100) * h;
       const skala = p.skala || (isLatarModular ? 1.8 : 1.4);
 
-      const evTl = evaluasiTimelineTokoh(p, waktuDalamScene, tokoh.kecepatanGerak || 1);
+      const kecGlobal = Number(kehalusan?.kecepatanGlobal || 1);
+      const evTl = evaluasiTimelineTokoh(
+        p,
+        waktuDalamScene,
+        (tokoh.kecepatanGerak || 1) * kecGlobal,
+        {
+          blendDetik: kehalusan?.blendDetik ?? 0.3,
+          durasiScene: durasi,
+          autoFit: true
+        }
+      );
       let hadapAktif = slotCfg && !p.hadapManual ? slotCfg.hadap : p.hadap || 'kanan';
 
       // Interaksi otomatis: saat mengetik di Kamar Belajar, tokoh mendekat ke meja/laptop
@@ -420,10 +462,10 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
         hadapAktif = 'kanan';
       }
 
-      // Animasi masuk 0.45 detik pertama
+      // Animasi masuk 0.45 detik pertama dengan kurva halus
       let op = 1;
       if (waktuDalamScene < 0.45 && !opsi.tanpaMasuk && !kurangiGerak) {
-        const f = waktuDalamScene / 0.45;
+        const f = easeInOutCubic(waktuDalamScene / 0.45);
         if (p.masuk === 'geser') px -= (1 - f) * 90;
         else if (p.masuk === 'jatuh') py -= (1 - f) * 110;
         else if (p.masuk === 'pudar') op = f;
@@ -435,6 +477,10 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
       // Lip-sync hanya untuk pembicara aktif pada detik ini
       const infoBicaraSlot = aktifDialogMap.get(origIdx) || null;
       const isPembicaraAktif = Boolean(infoBicaraSlot) && scene?.audio?.sumber !== 'senyap';
+      if (isPembicaraAktif || !fokusKamera) {
+        fokusKamera = { px, py };
+      }
+
       const durBicaraSlot = infoBicaraSlot
         ? Math.max(0.5, Number(infoBicaraSlot.selesai - infoBicaraSlot.mulai) || durNarasiGlobal)
         : durNarasiGlobal;
@@ -467,6 +513,22 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
         bentukMulut,
         hadap: hadapAktif,
         gaya,
+        gayaGerak: p.gayaGerak || tokoh.gayaGerak || 'realistis',
+        kehalusan,
+        modeHemat: Boolean(kehalusan?.modeHemat),
+        modeRingan,
+        seedTokoh: origIdx + 1,
+        kurvaEasing: evTl.kurvaEasing,
+        progresKlip: evTl.progresKlip,
+        aksiSebelumnya: evTl.aksiSebelumnya,
+        poseSebelumnya: evTl.poseSebelumnya,
+        waktuLokalSebelumnya: evTl.waktuLokalSebelumnya,
+        blendFaktor: evTl.blendFaktor,
+        ekspresiSebelumnya: evTl.ekspresiSebelumnya,
+        teksNarasi: teksLipSync,
+        waktuNarasi: waktuBicaraLokal,
+        durasiNarasi: durBicaraSlot,
+        amplitudoAudio: isPembicaraAktif ? opsi.amplitudoAudio ?? null : 0,
         kurangiGerak: kurangiGerak || hematGerakKarakterDiam,
         tebalTarget: isLatarModular ? 3.5 : 0,
         skalaPenempatan: skala,
@@ -476,6 +538,8 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
       return `<g data-penempatan-idx="${origIdx}" data-urutan-lapis="${urutanLapis}" opacity="${op.toFixed(2)}" transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) scale(${skala})">${konten}</g>`;
     })
     .join('');
+
+  const camTf = hitungTransformKamera(scene?.efekKamera || 'diam', progres, w, h, fokusKamera);
 
   // Jika scene bersumber dari tool visual Tahap 7 (slideshow, komik, logo, karusel, potongan)
   let kontenInti = '';
@@ -574,10 +638,104 @@ export function buatSvgStringScene(scene, proyek, waktuDalamScene = 0, opsi = {}
   `;
 }
 
+export function evaluasiTransisiAntarScene(scenes = [], waktuTotal = 0, durasiTransisi = 0.5) {
+  const daftar = Array.isArray(scenes) ? scenes : [];
+  if (daftar.length === 0) {
+    return { scene: null, indeks: 0, waktuDalamScene: 0, transisiAktif: null };
+  }
+  let kursor = 0;
+  let scene = daftar[0];
+  let indeks = 0;
+  let lokal = 0;
+  for (let i = 0; i < daftar.length; i++) {
+    const dur = Math.max(1, Number(daftar[i].durasi || 5));
+    if (waktuTotal < kursor + dur || i === daftar.length - 1) {
+      scene = daftar[i];
+      indeks = i;
+      lokal = Math.max(0, waktuTotal - kursor);
+      break;
+    }
+    kursor += dur;
+  }
+
+  const jenis = scene?.transisi || 'potong';
+  const durTr = Math.max(0.2, Math.min(1.0, Number(durasiTransisi || 0.5)));
+  if (indeks > 0 && jenis && jenis !== 'potong' && lokal < durTr) {
+    const prev = daftar[indeks - 1];
+    const durPrev = Math.max(1, Number(prev?.durasi || 5));
+    return {
+      scene,
+      indeks,
+      waktuDalamScene: lokal,
+      transisiAktif: {
+        jenis,
+        progres: easeInOutCubic(Math.max(0, Math.min(1, lokal / durTr))),
+        sceneSebelumnya: prev,
+        waktuSebelumnya: Math.max(0, durPrev - 0.05)
+      }
+    };
+  }
+  return { scene, indeks, waktuDalamScene: lokal, transisiAktif: null };
+}
+
+export function buatSvgStringTransisiScene(proyek, scenes, waktuTotal = 0, opsi = {}) {
+  const ev = evaluasiTransisiAntarScene(scenes, waktuTotal, opsi.durasiTransisi ?? 0.5);
+  if (!ev.scene) return '';
+  if (!ev.transisiAktif || cekKurangiGerak(opsi)) {
+    return buatSvgStringScene(ev.scene, proyek, ev.waktuDalamScene, opsi);
+  }
+
+  const { jenis, progres, sceneSebelumnya, waktuSebelumnya } = ev.transisiAktif;
+  const rasio = proyek?.pengaturan?.rasio || '9:16';
+  const { w, h } = dimensiUntukRasio(rasio);
+  const svgLama = buatSvgStringScene(sceneSebelumnya, proyek, waktuSebelumnya, {
+    ...opsi,
+    idSuffix: `${opsi.idSuffix || 'tr'}-lama`
+  });
+  const svgBaru = buatSvgStringScene(ev.scene, proyek, ev.waktuDalamScene, {
+    ...opsi,
+    idSuffix: `${opsi.idSuffix || 'tr'}-baru`
+  });
+
+  const attrW = opsi.lebarPx ? Number(opsi.lebarPx) : '100%';
+  const attrH = opsi.tinggiPx ? Number(opsi.tinggiPx) : '100%';
+
+  if (jenis === 'geser') {
+    const xLama = (-progres * w).toFixed(2);
+    const xBaru = ((1 - progres) * w).toFixed(2);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${attrW}" height="${attrH}" data-transisi="geser">
+      <g transform="translate(${xLama}, 0)">${svgLama}</g>
+      <g transform="translate(${xBaru}, 0)">${svgBaru}</g>
+    </svg>`;
+  }
+  if (jenis === 'lipat') {
+    const sLama = Math.max(0.02, 1 - progres * 2);
+    const sBaru = Math.max(0.02, (progres - 0.5) * 2);
+    const tampilBaru = progres >= 0.5;
+    const cx = w / 2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${attrW}" height="${attrH}" data-transisi="lipat">
+      ${
+        tampilBaru
+          ? `<g transform="translate(${cx}, 0) scale(${sBaru.toFixed(3)}, 1) translate(${-cx}, 0)">${svgBaru}</g>`
+          : `<g transform="translate(${cx}, 0) scale(${sLama.toFixed(3)}, 1) translate(${-cx}, 0)">${svgLama}</g>`
+      }
+    </svg>`;
+  }
+
+  // pudar / fade
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${attrW}" height="${attrH}" data-transisi="pudar">
+    <g opacity="${(1 - progres).toFixed(3)}">${svgLama}</g>
+    <g opacity="${progres.toFixed(3)}">${svgBaru}</g>
+  </svg>`;
+}
+
 export function renderScene(scene, proyek, wadah, opsi = {}) {
   if (!wadah) return;
   const waktu = opsi.waktu || 0;
-  const svgBaru = buatSvgStringScene(scene, proyek, waktu, opsi);
+  const svgBaru =
+    Array.isArray(opsi.scenes) && typeof opsi.waktuTotal === 'number'
+      ? buatSvgStringTransisiScene(proyek, opsi.scenes, opsi.waktuTotal, opsi)
+      : buatSvgStringScene(scene, proyek, waktu, opsi);
 
   if (opsi.transisiHalus && !cekKurangiGerak(opsi) && wadah.firstElementChild) {
     const lama = wadah.firstElementChild.cloneNode(true);
@@ -602,10 +760,11 @@ export function renderScene(scene, proyek, wadah, opsi = {}) {
 }
 
 // Konversi SVG scene menjadi Canvas 2D untuk ekspor frame video & PNG (skala vektor penuh di semua resolusi)
-export async function gambarSceneKeCanvas(scene, proyek, waktuDalamScene, ctx, lebar, tinggi) {
+export async function gambarSceneKeCanvas(scene, proyek, waktuDalamScene, ctx, lebar, tinggi, opsi = {}) {
   const svgTeks = buatSvgStringScene(scene, proyek, waktuDalamScene, {
     modeRingan: true,
-    idSuffix: 'ekspor',
+    modeHemat: false,
+    idSuffix: opsi.idSuffix || 'ekspor',
     lebarPx: lebar,
     tinggiPx: tinggi
   });
@@ -627,4 +786,49 @@ export async function gambarSceneKeCanvas(scene, proyek, waktuDalamScene, ctx, l
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+export async function gambarSceneDenganTransisiKeCanvas(proyek, scenes, waktuTotal, ctx, lebar, tinggi) {
+  const ev = evaluasiTransisiAntarScene(scenes, waktuTotal, 0.5);
+  if (!ev.scene) return;
+  if (!ev.transisiAktif) {
+    await gambarSceneKeCanvas(ev.scene, proyek, ev.waktuDalamScene, ctx, lebar, tinggi);
+    return;
+  }
+
+  const { jenis, progres, sceneSebelumnya, waktuSebelumnya } = ev.transisiAktif;
+  const cLama = document.createElement('canvas');
+  cLama.width = lebar;
+  cLama.height = tinggi;
+  const cBaru = document.createElement('canvas');
+  cBaru.width = lebar;
+  cBaru.height = tinggi;
+
+  await Promise.all([
+    gambarSceneKeCanvas(sceneSebelumnya, proyek, waktuSebelumnya, cLama.getContext('2d'), lebar, tinggi, { idSuffix: 'ekspor-lama' }),
+    gambarSceneKeCanvas(ev.scene, proyek, ev.waktuDalamScene, cBaru.getContext('2d'), lebar, tinggi, { idSuffix: 'ekspor-baru' })
+  ]);
+
+  ctx.save();
+  ctx.clearRect(0, 0, lebar, tinggi);
+  if (jenis === 'geser') {
+    ctx.drawImage(cLama, -progres * lebar, 0, lebar, tinggi);
+    ctx.drawImage(cBaru, (1 - progres) * lebar, 0, lebar, tinggi);
+  } else if (jenis === 'lipat') {
+    const tampilBaru = progres >= 0.5;
+    const sx = tampilBaru ? Math.max(0.02, (progres - 0.5) * 2) : Math.max(0.02, 1 - progres * 2);
+    ctx.translate(lebar / 2, 0);
+    ctx.scale(sx, 1);
+    ctx.drawImage(tampilBaru ? cBaru : cLama, -lebar / 2, 0, lebar, tinggi);
+  } else {
+    ctx.globalAlpha = 1 - progres;
+    ctx.drawImage(cLama, 0, 0, lebar, tinggi);
+    ctx.globalAlpha = progres;
+    ctx.drawImage(cBaru, 0, 0, lebar, tinggi);
+  }
+  ctx.restore();
+  cLama.width = 0;
+  cLama.height = 0;
+  cBaru.width = 0;
+  cBaru.height = 0;
 }

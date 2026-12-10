@@ -1,24 +1,33 @@
 // Lapisan FAR (Dinding Belakang): Wallpaper, Jendela + Awan/Bintang/Tirai, Poster, Jam Dinding, Papan Gabus, Lampu Hias
 import { OUTLINE_KAMAR, escTeksSvg } from './model.js';
+import { buatPatternPermukaanSvg } from '../mesin-properti-prosedural.js';
 
 export function renderWallpaper({ w, lantaiY, cfg, varian }) {
   const garisHalus = cfg.warnaDinding === '#FBF6EC' ? '#EADBC0' : varian.dindingBayang;
   let polaSvg = '';
+  let defsPola = '';
+  let fillDinding = cfg.warnaDinding;
+
   if (cfg.polaWallpaper === 'garis') {
     for (let x = 16; x < w; x += 26) {
       polaSvg += `<line x1="${x}" y1="0" x2="${x}" y2="${lantaiY}" stroke="${garisHalus}" stroke-width="2" opacity="0.55"/>`;
     }
-  } else {
+  } else if (cfg.polaWallpaper === 'bintik' || !cfg.polaWallpaper) {
     for (let y = 22; y < lantaiY - 12; y += 28) {
       const offset = (Math.floor(y / 28) % 2) * 14;
       for (let x = 18 + offset; x < w - 10; x += 28) {
         polaSvg += `<circle cx="${x}" cy="${y}" r="2.1" fill="${garisHalus}" opacity="0.72"/>`;
       }
     }
+  } else {
+    const pat = buatPatternPermukaanSvg(cfg.polaWallpaper, cfg.warnaDinding, cfg.warnaAksen || '#F6C85F', 'kamar');
+    defsPola = `<defs>${pat.defsSvg}</defs>`;
+    fillDinding = `url(#${pat.patternId})`;
   }
   return `
     <g class="kamar-transisi">
-      <rect x="0" y="0" width="${w}" height="${lantaiY}" fill="${cfg.warnaDinding}" style="transition: fill 1s ease;"/>
+      ${defsPola}
+      <rect x="0" y="0" width="${w}" height="${lantaiY}" fill="${fillDinding}" style="transition: fill 1s ease;"/>
       ${polaSvg}
       <!-- List kayu bawah dinding -->
       <rect x="0" y="${lantaiY - 14}" width="${w}" height="14" fill="#E3C8A4" stroke="${OUTLINE_KAMAR}" stroke-width="3.2"/>
@@ -57,27 +66,34 @@ export function renderJendela({ cfg, varian, waktu, kurangiGerak }) {
   const awanX1 = ((wEfektif * 6) % 72) - 18;
   const awanX2 = ((wEfektif * 4.2 + 30) % 76) - 22;
 
-  // Bulan sabit (malam) atau matahari (pagi/sore)
-  const bendaLangit =
-    cfg.varianWaktu === 'malam'
+  // Bulan sabit (malam) atau matahari (pagi/siang/sore), atau hujan di luar jendela
+  const bendaLangit = varian.hujan
+    ? `<g data-efek-hujan="true" opacity="0.82">
+         ${[0, 1, 2, 3, 4, 5, 6].map((i) => {
+           const rx = x + 14 + i * 15;
+           const ry = y + 12 + ((i * 23 + (kurangiGerak ? 0 : wEfektif * 95)) % (jh - 26));
+           return `<line x1="${rx}" y1="${ry.toFixed(1)}" x2="${(rx - 3).toFixed(1)}" y2="${(ry + 11).toFixed(1)}" stroke="#BAE6FD" stroke-width="1.8" stroke-linecap="round"/>`;
+         }).join('')}
+       </g>`
+    : cfg.varianWaktu === 'malam'
       ? `<g transform="translate(198, 92)">
            <circle cx="0" cy="0" r="13" fill="#FDE68A" stroke="${OUTLINE_KAMAR}" stroke-width="2.2"/>
            <circle cx="6" cy="-3" r="10" fill="${varian.langitAtas}"/>
          </g>`
-      : `<g transform="translate(${cfg.varianWaktu === 'pagi' ? '194, 92' : '152, 138'})">
-           <circle cx="0" cy="0" r="14" fill="${cfg.varianWaktu === 'pagi' ? '#FFE169' : '#FF8C42'}" stroke="${OUTLINE_KAMAR}" stroke-width="2.5"/>
+      : `<g transform="translate(${cfg.varianWaktu === 'pagi' || cfg.varianWaktu === 'siang' ? '194, 92' : '152, 138'})">
+           <circle cx="0" cy="0" r="14" fill="${cfg.varianWaktu === 'sore' ? '#FF8C42' : '#FFE169'}" stroke="${OUTLINE_KAMAR}" stroke-width="2.5"/>
          </g>`;
 
   // Siluet gedung kota jauh
   const gedung = `
-    <g fill="${cfg.varianWaktu === 'malam' ? '#0D1731' : cfg.varianWaktu === 'sore' ? '#582C3E' : '#8BAFD4'}" stroke="${OUTLINE_KAMAR}" stroke-width="1.8">
+    <g fill="${cfg.varianWaktu === 'malam' ? '#0D1731' : cfg.varianWaktu === 'sore' ? '#582C3E' : varian.hujan ? '#334155' : '#8BAFD4'}" stroke="${OUTLINE_KAMAR}" stroke-width="1.8">
       <rect x="${x + 4}" y="${y + jh - 38}" width="18" height="38"/>
       <rect x="${x + 22}" y="${y + jh - 52}" width="22" height="52"/>
       <rect x="${x + 44}" y="${y + jh - 30}" width="18" height="30"/>
       <rect x="${x + 62}" y="${y + jh - 46}" width="24" height="46"/>
       <rect x="${x + 86}" y="${y + jh - 34}" width="28" height="34"/>
     </g>
-    <g fill="#F6C85F" opacity="${cfg.varianWaktu === 'malam' ? 0.85 : 0.2}">
+    <g fill="#F6C85F" opacity="${cfg.varianWaktu === 'malam' || varian.hujan ? 0.85 : 0.2}">
       <rect x="${x + 27}" y="${y + jh - 44}" width="4" height="5"/>
       <rect x="${x + 35}" y="${y + jh - 36}" width="4" height="5"/>
       <rect x="${x + 68}" y="${y + jh - 38}" width="4" height="5"/>

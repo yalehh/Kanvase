@@ -1,6 +1,6 @@
 // Mesin Ekspor Video (MP4 1080x1920 & WebM), Gambar, Naskah, Subtitle, Audio, dan Paket Proyek .zip
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
-import { gambarSceneKeCanvas } from '../renderer.js';
+import { gambarSceneKeCanvas, gambarSceneDenganTransisiKeCanvas } from '../renderer.js';
 import {
   kumpulkanSemuaSegmenProyek,
   eksporKeSrt,
@@ -434,8 +434,7 @@ async function eksporMp4WebCodecs({
     if (encodeError) throw encodeError;
 
     const t = frame / fps;
-    const { scene, waktuDalamScene } = cariScenePadaWaktu(scenesTerpilih, t);
-    await gambarSceneKeCanvas(scene, proyekRentang, waktuDalamScene, ctx, w, h);
+    await gambarSceneDenganTransisiKeCanvas(proyekRentang, scenesTerpilih, t, ctx, w, h);
     gambarSubtitleKeCanvas(ctx, segmenSub, t, proyekRentang, w, h);
 
     // Hitung timestamp mikrodetik tanpa akumulasi pembulatan agar durasi video tepat pada fps berapa pun
@@ -664,8 +663,7 @@ export async function eksporVideoProyek(proyek, opsi = {}, onProgress, signal) {
         }
 
         const t = frame / fps;
-        const { scene, waktuDalamScene } = cariScenePadaWaktu(scenesTerpilih, t);
-        await gambarSceneKeCanvas(scene, proyekRentang, waktuDalamScene, ctx, w, h);
+        await gambarSceneDenganTransisiKeCanvas(proyekRentang, scenesTerpilih, t, ctx, w, h);
         gambarSubtitleKeCanvas(ctx, segmenSub, t, proyekRentang, w, h);
         if (punyaRequestFrame) {
           try { videoTrack.requestFrame(); } catch {}

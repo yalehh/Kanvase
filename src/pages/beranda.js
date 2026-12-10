@@ -13,6 +13,7 @@ import { buatOpsiProyekDemoNgobrol } from '../lib/latar/preset-adegan.js';
 import {
   TEMPLATE_PRESET_SATU_KLIK,
   FILTER_DURASI_SATU_KLIK,
+  FILTER_GENRE_SATU_KLIK,
   filterTemplateSatuKlik,
   formatDurasiLabel,
   deskripsiSatuKalimat,
@@ -178,14 +179,22 @@ export async function renderBeranda(kontainer) {
     <section id="bagian-template-satu-klik" class="bagian-beranda" aria-labelledby="judul-template-siap-pakai">
       <div class="kepala-bagian">
         <div>
-          <h2 id="judul-template-siap-pakai">Template Siap Pakai</h2>
+          <h2 id="judul-template-siap-pakai">Template Siap Pakai (${TEMPLATE_PRESET_SATU_KLIK.length})</h2>
           <span class="teks-sekunder" style="font-size:0.875rem;">Pilih satu template dan tekan Buat Sekarang untuk langsung menghasilkan animasi utuh.</span>
         </div>
-        <div id="filter-durasi-satu-klik" class="daftar-chip" role="group" aria-label="Filter durasi template siap pakai">
-          ${FILTER_DURASI_SATU_KLIK.map(
-            (f, idx) =>
-              `<button type="button" class="chip-filter" data-filter-durasi="${f.id}" aria-pressed="${idx === 0 ? 'true' : 'false'}" style="min-height:44px;">${bersihkanTeksHtml(f.label)}</button>`
-          ).join('')}
+        <div style="display:flex; flex-direction:column; gap:0.45rem; align-items:flex-end;">
+          <div id="filter-durasi-satu-klik" class="daftar-chip" role="group" aria-label="Filter durasi template siap pakai">
+            ${FILTER_DURASI_SATU_KLIK.map(
+              (f, idx) =>
+                `<button type="button" class="chip-filter" data-filter-durasi="${f.id}" aria-pressed="${idx === 0 ? 'true' : 'false'}" style="min-height:40px;">${bersihkanTeksHtml(f.label)}</button>`
+            ).join('')}
+          </div>
+          <div id="filter-genre-satu-klik" class="daftar-chip" role="group" aria-label="Filter genre template siap pakai">
+            ${FILTER_GENRE_SATU_KLIK.map(
+              (g, idx) =>
+                `<button type="button" class="chip-filter" data-filter-genre="${g.id}" aria-pressed="${idx === 0 ? 'true' : 'false'}" style="min-height:38px;">${bersihkanTeksHtml(g.label)}</button>`
+            ).join('')}
+          </div>
         </div>
       </div>
       <div id="wadah-bilah-kualitas-global"></div>
@@ -243,17 +252,23 @@ export async function renderBeranda(kontainer) {
     navigasiKe(`#/proyek/${p.id}/langkah/3`);
   });
 
-  // Galeri Template Siap Pakai (Satu Klik) + Filter Durasi + Preset Kualitas Video
+  // Galeri Template Siap Pakai (Satu Klik) + Filter Durasi & Genre + Preset Kualitas Video
   let filterDurasiAktif = 'semua';
+  let filterGenreAktif = 'semua';
   const gridSatuKlik = kontainer.querySelector('#grid-template-satu-klik');
   const filterWrap = kontainer.querySelector('#filter-durasi-satu-klik');
+  const filterGenreWrap = kontainer.querySelector('#filter-genre-satu-klik');
   const wadahBilahKualitas = kontainer.querySelector('#wadah-bilah-kualitas-global');
   const infoPerangkat = deteksiKemampuanPerangkat();
 
   let segarkanKaryaSaya = () => {};
 
   const renderGaleriSatuKlik = () => {
-    const daftarTerfilter = filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, filterDurasiAktif);
+    const daftarTerfilter = filterTemplateSatuKlik(TEMPLATE_PRESET_SATU_KLIK, filterDurasiAktif, filterGenreAktif);
+    if (daftarTerfilter.length === 0) {
+      gridSatuKlik.innerHTML = `<div class="keadaan-kosong" style="grid-column:1 / -1;"><p class="teks-sekunder">Belum ada template yang cocok dengan kombinasi durasi dan genre tersebut.</p></div>`;
+      return;
+    }
     gridSatuKlik.innerHTML = daftarTerfilter
       .map((tpl) => {
         const kualitas = ambilKualitasEfektifTemplate(tpl);
@@ -348,6 +363,16 @@ export async function renderBeranda(kontainer) {
     chip.addEventListener('click', () => {
       filterDurasiAktif = chip.dataset.filterDurasi;
       filterWrap.querySelectorAll('[data-filter-durasi]').forEach((c) => {
+        c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+      });
+      renderGaleriSatuKlik();
+    });
+  });
+
+  filterGenreWrap?.querySelectorAll('[data-filter-genre]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      filterGenreAktif = chip.dataset.filterGenre;
+      filterGenreWrap.querySelectorAll('[data-filter-genre]').forEach((c) => {
         c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
       });
       renderGaleriSatuKlik();

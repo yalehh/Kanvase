@@ -1,10 +1,13 @@
 // Lapisan NEAR & FOREGROUND "Luar Angkasa"
 import { OUTLINE_ANGKASA, SLOT_KARAKTER_ANGKASA, escTeksAngkasa } from './model.js';
+import { buatPatternPermukaanSvg } from '../mesin-properti-prosedural.js';
 
 export function renderPermukaanBulan({ w, h, lantaiY, cfg }) {
+  const pat = buatPatternPermukaanSvg(cfg.polaWallpaper || 'bintang', cfg.warnaLantai || '#D8D3E8', cfg.warnaAksen || '#4ADE80', 'angkasa-bulan');
   return `
     <g>
-      <path d="M0,${lantaiY + 6} Q90,${lantaiY - 12} 180,${lantaiY + 2} T360,${lantaiY - 4} L${w},${h} L0,${h} Z" fill="${cfg.warnaLantai}" stroke="${OUTLINE_ANGKASA}" stroke-width="3.6"/>
+      <defs>${pat.defsSvg}</defs>
+      <path d="M0,${lantaiY + 6} Q90,${lantaiY - 12} 180,${lantaiY + 2} T360,${lantaiY - 4} L${w},${h} L0,${h} Z" fill="url(#${pat.patternId})" stroke="${OUTLINE_ANGKASA}" stroke-width="3.6"/>
       <!-- Kawah permukaan bulan -->
       <ellipse cx="96" cy="${lantaiY + 46}" rx="28" ry="10" fill="#94A3B8" stroke="${OUTLINE_ANGKASA}" stroke-width="2.6"/>
       <ellipse cx="220" cy="${lantaiY + 72}" rx="34" ry="11" fill="#94A3B8" stroke="${OUTLINE_ANGKASA}" stroke-width="2.6"/>

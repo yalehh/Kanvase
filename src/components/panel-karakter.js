@@ -19,6 +19,7 @@ import {
   imporPresetKarakterJson
 } from '../lib/tokoh/preset-karakter.js';
 import { bersihkanTeksHtml } from '../lib/storage.js';
+import { GAYA_GERAK_PRESETS } from '../lib/tokoh/kurva-easing.js';
 import { tampilkanToast } from './toast.js';
 
 const EKSPRESI_CEPAT = [
@@ -243,7 +244,7 @@ export function buatPanelKarakter({
       `
           : `
         <div style="display:flex; flex-direction:column; gap:0.75rem;">
-          <div class="grid-2" style="gap:0.6rem;">
+          <div class="grid-3" style="gap:0.6rem;">
             <div class="bidang">
               <label class="label-bidang" for="pk-nama">Nama Karakter</label>
               <input id="pk-nama" class="input" value="${bersihkanTeksHtml(karakter.nama)}" style="min-height:44px;" />
@@ -254,6 +255,15 @@ export function buatPanelKarakter({
                 ${GAYA_IDLE_LIST.map(
                   (g) =>
                     `<option value="${g.id}" ${karakter.gayaIdle === g.id ? 'selected' : ''}>${bersihkanTeksHtml(g.nama)}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="bidang">
+              <label class="label-bidang" for="pk-gaya-gerak">Gaya Gerak</label>
+              <select id="pk-gaya-gerak" class="select" style="min-height:44px;">
+                ${GAYA_GERAK_PRESETS.map(
+                  (gg) =>
+                    `<option value="${gg.id}" ${(karakter.gayaGerak || 'realistis') === gg.id ? 'selected' : ''}>${bersihkanTeksHtml(gg.nama)}</option>`
                 ).join('')}
               </select>
             </div>
@@ -422,6 +432,12 @@ export function buatPanelKarakter({
 
       root.querySelector('#pk-idle')?.addEventListener('change', (e) => {
         karakter.gayaIdle = e.target.value;
+        beritahu();
+        renderPreview();
+      });
+
+      root.querySelector('#pk-gaya-gerak')?.addEventListener('change', (e) => {
+        karakter.gayaGerak = e.target.value;
         beritahu();
         renderPreview();
       });

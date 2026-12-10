@@ -11,8 +11,13 @@ import {
   formatDurasiLabel,
   parseDaftarTokohTeks,
   parsePaletWarna,
-  buatSesiAlurSatuKlik
+  buatSesiAlurSatuKlik,
+  petakanGayaGerakTemplate,
+  petakanLatarTemplateKePreset,
+  ambilInfoLatarTemplate
 } from '../lib/template-satu-klik.js';
+import { GAYA_GERAK_PRESETS } from '../lib/tokoh/kurva-easing.js';
+import { PRESET_LATAR, renderOpsiPresetLatarGrouped } from '../lib/latar/preset-latar.js';
 import { buatPanelPemilihKualitas } from './pemilih-kualitas.js';
 import {
   normalisasiKualitasVideo,
@@ -43,6 +48,7 @@ export function bukaDetailTemplateSatuKlik(tpl, { kualitasAwal, onKualitasUbah, 
   const tokohList = parseDaftarTokohTeks(tpl.tokoh);
   const palet = parsePaletWarna(tpl.paletWarna);
   const rincian = Array.isArray(tpl.rincianAdegan) ? tpl.rincianAdegan : [];
+  const infoLatar = ambilInfoLatarTemplate(tpl);
 
   box.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -87,8 +93,29 @@ export function bukaDetailTemplateSatuKlik(tpl, { kualitasAwal, onKualitasUbah, 
         </div>
         <div>
           <div class="label-bidang" style="font-size:0.78rem; color:var(--warna-teks-sekunder);">Gaya Narasi</div>
-          <div style="font-size:0.86rem; font-weight:600;">${bersihkanTeksHtml(tpl.gayaNarasi)}</div>
+          <div style="font-size:0.86rem; font-weight:600;">${bersihkanTeksHtml(tpl.gayaNarasi || tpl.gayaBahasaBawaan || 'Santai')}</div>
         </div>
+        ${
+          tpl.latarBawaan
+            ? `<div>
+                 <div class="label-bidang" style="font-size:0.78rem; color:var(--warna-teks-sekunder);">Latar Bawaan</div>
+                 <div style="font-size:0.86rem; font-weight:600;">${bersihkanTeksHtml(tpl.latarBawaan)}</div>
+                 ${
+                   infoLatar.latarSementara
+                     ? `<div class="teks-sekunder" style="font-size:0.76rem; margin-top:0.15rem;">Pengganti sementara: <strong>${bersihkanTeksHtml(infoLatar.namaPengganti)}</strong></div>`
+                     : ''
+                 }
+               </div>`
+            : ''
+        }
+        ${
+          tpl.gayaGerak
+            ? `<div>
+                 <div class="label-bidang" style="font-size:0.78rem; color:var(--warna-teks-sekunder);">Gaya Gerak Karakter</div>
+                 <div style="font-size:0.86rem; font-weight:600;">${bersihkanTeksHtml(tpl.gayaGerak)}</div>
+               </div>`
+            : ''
+        }
       </div>
 
       <div>
@@ -99,7 +126,7 @@ export function bukaDetailTemplateSatuKlik(tpl, { kualitasAwal, onKualitasUbah, 
               (ad) => `
               <li style="background:var(--warna-permukaan); border:1.5px solid var(--warna-garis); border-radius:8px; padding:0.5rem 0.65rem; font-size:0.82rem;">
                 <div style="display:flex; justify-content:space-between; gap:0.5rem; margin-bottom:0.2rem;">
-                  <strong>Adegan ${Number(ad.nomor)}</strong>
+                  <strong>Adegan ${Number(ad.nomor)}${ad.latar ? ` · ${bersihkanTeksHtml(ad.latar)}` : ''}</strong>
                   <span class="tabular" style="font-weight:700; color:var(--warna-aksen-2);">${Number(ad.durasiDetik)} detik</span>
                 </div>
                 <div style="line-height:1.4;">${bersihkanTeksHtml(ad.deskripsiVisual)}</div>
@@ -115,9 +142,23 @@ export function bukaDetailTemplateSatuKlik(tpl, { kualitasAwal, onKualitasUbah, 
     <div id="wadah-pemilih-kualitas-detail"></div>
 
     <details id="detail-atur-suara-musik" style="border:var(--tebal-garis) solid var(--warna-garis); border-radius:var(--radius-sm); padding:0.75rem 0.9rem; background:var(--warna-permukaan-2);">
-      <summary style="font-weight:800; font-size:0.9rem; cursor:pointer;">🎙️ Atur Suara & Musik (Pustaka Suara & Gaya)</summary>
+      <summary style="font-weight:800; font-size:0.9rem; cursor:pointer;">🎙️ Atur Latar, Gaya Gerak, Suara & Musik</summary>
       <div id="sk-info-pengganti-suara" style="display:none; margin-top:0.65rem; padding:0.55rem 0.7rem; border:1.5px solid #D97706; border-radius:8px; background:#FEF3C7; color:#78350F; font-size:0.8rem;"></div>
       <div class="grid-2" style="gap:0.65rem; margin-top:0.75rem;">
+        <div class="bidang">
+          <label class="label-bidang" for="sk-latar-bawaan">Latar Utama (Opsional Ganti)</label>
+          <select id="sk-latar-bawaan" class="select">
+            <option value="">Otomatis (${bersihkanTeksHtml(infoLatar.latarSementara ? `sementara: ${infoLatar.namaPengganti}` : (tpl.latarBawaan || 'Sesuai adegan template'))})</option>
+            ${renderOpsiPresetLatarGrouped('', '', { izinkanKosong: true })}
+          </select>
+        </div>
+        <div class="bidang">
+          <label class="label-bidang" for="sk-gaya-gerak">Gaya Gerak Animasi</label>
+          <select id="sk-gaya-gerak" class="select">
+            <option value="">Bawaan Template (${bersihkanTeksHtml(tpl.gayaGerak || 'Realistis')})</option>
+            ${GAYA_GERAK_PRESETS.map((g) => `<option value="${g.id}">${bersihkanTeksHtml(g.nama)}</option>`).join('')}
+          </select>
+        </div>
         <div class="bidang">
           <label class="label-bidang" for="sk-gaya-bahasa">Gaya Bahasa Naskah</label>
           <select id="sk-gaya-bahasa" class="select">
@@ -258,6 +299,8 @@ export function bukaDetailTemplateSatuKlik(tpl, { kualitasAwal, onKualitasUbah, 
       }
     });
     const audioOverride = {
+      latarOverride: box.querySelector('#sk-latar-bawaan')?.value || '',
+      gayaGerakOverride: box.querySelector('#sk-gaya-gerak')?.value || '',
       gayaBahasa: box.querySelector('#sk-gaya-bahasa')?.value || tpl.gayaBahasaBawaan || 'santai',
       suaraNaratorId: idPustakaSet.has(naratorDipilih) ? tpl.profilSuaraBawaan?.narator : naratorDipilih,
       naratorSuaraPustakaId: idPustakaSet.has(naratorDipilih) ? naratorDipilih : '',

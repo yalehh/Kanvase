@@ -6,6 +6,10 @@ import {
   normalisasiKonfigTamanKota,
   buatWrapperPropertiTaman
 } from './model.js';
+import {
+  gabungDaftarProperti,
+  renderPropertiProseduralSvg
+} from '../mesin-properti-prosedural.js';
 import { renderLangitTaman, renderBalonUdara, renderBukitGedung } from './komponen-far.js';
 import {
   renderPohonBesar,
@@ -60,6 +64,17 @@ export function renderZonaAmanTaman(w = 360, h = 640) {
   `;
 }
 
+function renderHujanTaman(w, h, waktu, kurangiGerak) {
+  if (kurangiGerak) return `<rect x="0" y="0" width="${w}" height="${h}" fill="#475569" opacity="0.16" pointer-events="none"/>`;
+  let garis = '';
+  for (let i = 0; i < 20; i++) {
+    const x = (i * 23 + 9) % w;
+    const y = ((i * 41 + waktu * 250) % (h + 40)) - 20;
+    garis += `<line x1="${x}" y1="${y.toFixed(1)}" x2="${(x - 5).toFixed(1)}" y2="${(y + 18).toFixed(1)}" stroke="#BAE6FD" stroke-width="1.6" opacity="0.55"/>`;
+  }
+  return `<g data-efek-hujan="true" pointer-events="none">${garis}</g>`;
+}
+
 export function renderTamanKotaSvg(latarCfg, opsi = {}) {
   const cfg = normalisasiKonfigTamanKota(latarCfg);
   const varian = VARIAN_WAKTU_TAMAN[cfg.varianWaktu] || VARIAN_WAKTU_TAMAN.siang;
@@ -69,34 +84,41 @@ export function renderTamanKotaSvg(latarCfg, opsi = {}) {
   const h = 640;
   const lantaiY = Math.round(h * GARIS_LANTAI_TAMAN_RASIO);
   const waktu = Number(opsi.waktu || 0);
-  const kurangiGerak = Boolean(opsi.kurangiGerak);
+  const kurangiGerak = Boolean(opsi.kurangiGerak || cfg.modeHemat);
   const bagianFilter = opsi.lapisan || 'semua';
 
   const gelombang = !kurangiGerak && cfg.parallaxAktif ? Math.sin(waktu * 0.45) : 0;
   const petaParallax = { FAR: gelombang * 2.2, MID: gelombang * 5.0, NEAR: gelombang * 7.6, FOREGROUND: gelombang * 11.2 };
   const ctx = { w, h, lantaiY, cfg, varian, waktu, kurangiGerak };
+  const semuaProp = gabungDaftarProperti(DAFTAR_PROPERTI_TAMAN, cfg);
 
   const renderUrutan = (lapisanTarget) =>
-    DAFTAR_PROPERTI_TAMAN.filter((meta) => lapisanTarget.includes(meta.lapisan))
+    semuaProp
+      .filter((meta) => lapisanTarget.includes(meta.lapisan))
       .map((meta) => {
-        const fn = RENDERER_TAMAN[meta.id];
-        if (!fn) return '';
         const pCfg = cfg.properti[meta.id];
-        const svgIsi = fn(ctx);
-        if (!meta.dapatDigeser && (!pCfg || (pCfg.dx === 0 && pCfg.dy === 0 && pCfg.skala === 1 && pCfg.rotasi === 0 && !pCfg.flipH))) {
-          return pCfg?.tampil === false ? '' : `<g data-taman-prop="${meta.id}">${svgIsi}</g>`;
+        if (pCfg && pCfg.tampil === false) return '';
+        const fn = RENDERER_TAMAN[meta.indukId || meta.id];
+        if (fn) {
+          const propCtx = { ...ctx, kurangiGerak: kurangiGerak || pCfg?.animasiAktif === false };
+          const svgIsi = fn(propCtx);
+          if (!meta.dapatDigeser && (!pCfg || (pCfg.dx === 0 && pCfg.dy === 0 && pCfg.skala === 1 && pCfg.rotasi === 0 && !pCfg.flipH))) {
+            return `<g data-taman-prop="${meta.id}" data-latar-prop="${meta.id}">${svgIsi}</g>`;
+          }
+          return buatWrapperPropertiTaman(meta.id, pCfg, meta.defaultX + 24, meta.defaultY + 24, svgIsi, petaParallax[meta.lapisan] || 0);
         }
-        return buatWrapperPropertiTaman(meta.id, pCfg, meta.defaultX + 24, meta.defaultY + 24, svgIsi, petaParallax[meta.lapisan] || 0);
+        return renderPropertiProseduralSvg(meta, pCfg, ctx, petaParallax[meta.lapisan] || 0);
       })
       .join('');
 
+  const hujanSvg = varian.hujan ? renderHujanTaman(w, h, waktu, kurangiGerak) : '';
   let hasilSvg = '';
   if (bagianFilter === 'latar') {
     hasilSvg = `<g data-lapisan="FAR">${renderUrutan(['FAR'])}</g><g data-lapisan="MID">${renderUrutan(['MID'])}</g><g data-lapisan="NEAR">${renderUrutan(['NEAR'])}</g>`;
   } else if (bagianFilter === 'depan') {
-    hasilSvg = `<g data-lapisan="FOREGROUND">${renderUrutan(['FOREGROUND'])}</g>${cfg.tampilkanGarisLantai || opsi.tampilkanGarisLantai ? renderGarisLantaiTaman(w, h, lantaiY) : ''}${cfg.tampilkanZonaAman || opsi.tampilkanZonaAman ? renderZonaAmanTaman(w, h) : ''}`;
+    hasilSvg = `<g data-lapisan="FOREGROUND">${renderUrutan(['FOREGROUND'])}${hujanSvg}</g>${cfg.tampilkanGarisLantai || opsi.tampilkanGarisLantai ? renderGarisLantaiTaman(w, h, lantaiY) : ''}${cfg.tampilkanZonaAman || opsi.tampilkanZonaAman ? renderZonaAmanTaman(w, h) : ''}`;
   } else {
-    hasilSvg = `<g data-lapisan="FAR">${renderUrutan(['FAR'])}</g><g data-lapisan="MID">${renderUrutan(['MID'])}</g><g data-lapisan="NEAR">${renderUrutan(['NEAR'])}</g><g data-lapisan="FOREGROUND">${renderUrutan(['FOREGROUND'])}</g>${cfg.tampilkanGarisLantai || opsi.tampilkanGarisLantai ? renderGarisLantaiTaman(w, h, lantaiY) : ''}${cfg.tampilkanZonaAman || opsi.tampilkanZonaAman ? renderZonaAmanTaman(w, h) : ''}`;
+    hasilSvg = `<g data-lapisan="FAR">${renderUrutan(['FAR'])}</g><g data-lapisan="MID">${renderUrutan(['MID'])}</g><g data-lapisan="NEAR">${renderUrutan(['NEAR'])}</g><g data-lapisan="FOREGROUND">${renderUrutan(['FOREGROUND'])}${hujanSvg}</g>${cfg.tampilkanGarisLantai || opsi.tampilkanGarisLantai ? renderGarisLantaiTaman(w, h, lantaiY) : ''}${cfg.tampilkanZonaAman || opsi.tampilkanZonaAman ? renderZonaAmanTaman(w, h) : ''}`;
   }
 
   if (wTarget === w && hTarget === h) {

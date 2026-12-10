@@ -1,12 +1,15 @@
 // Lapisan NEAR & FOREGROUND Taman Kota: Jalan Setapak Batu, Rumput & Bunga Warna-Warni, Burung Merpati, Kupu-Kupu, Rumput Tinggi, Ranting Atas & Daun Jatuh
 import { OUTLINE_TAMAN, SLOT_KARAKTER_TAMAN } from './model.js';
+import { buatPatternPermukaanSvg } from '../mesin-properti-prosedural.js';
 
 export function renderJalanSetapak({ w, h, lantaiY, cfg }) {
   const papanH = h - lantaiY;
   const warnaJalan = cfg.warnaLantai || '#F2C58A';
+  const pat = buatPatternPermukaanSvg(cfg.polaWallpaper || 'rumput-sintetis', '#52B788', cfg.warnaAksen || '#F6C85F', 'taman-rumput');
   return `
     <g>
-      <rect x="0" y="${lantaiY}" width="${w}" height="${papanH}" fill="#52B788" stroke="${OUTLINE_TAMAN}" stroke-width="3.6"/>
+      <defs>${pat.defsSvg}</defs>
+      <rect x="0" y="${lantaiY}" width="${w}" height="${papanH}" fill="url(#${pat.patternId})" stroke="${OUTLINE_TAMAN}" stroke-width="3.6"/>
       <!-- Jalan setapak batu melengkung di tengah -->
       <path d="M94,${lantaiY} Q116,${lantaiY + 70} 70,${h} L292,${h} Q254,${lantaiY + 70} 266,${lantaiY} Z" fill="${warnaJalan}" stroke="${OUTLINE_TAMAN}" stroke-width="3.4" style="transition: fill 1s ease;"/>
       <!-- Batu pijakan -->

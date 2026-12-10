@@ -11,6 +11,11 @@ import { bahasaAktif, aturBahasaAktif } from '../lib/i18n.js';
 import { ambilTemaSaatIni, terapkanTema, renderTopbar } from '../components/topbar.js';
 import { bukaTurPengenalan } from './beranda.js';
 import { tampilkanToast } from '../components/toast.js';
+import {
+  TINGKAT_KEHALUSAN_LIST,
+  bacaKonfigAnimasiGlobal,
+  simpanKonfigAnimasiGlobal
+} from '../lib/tokoh/kurva-easing.js';
 
 export const VERSI_APLIKASI = '1.0.0';
 
@@ -36,6 +41,8 @@ export function renderPengaturan(kontainer) {
   const diagFps = bacaPengaturan('diag-fps-terakhir', null);
   const diagEkspor = bacaPengaturan('diag-ekspor-terakhir', null);
   const logs = ambilLogError();
+  const konfigAnim = bacaKonfigAnimasiGlobal();
+  const modePengembang = bacaPengaturan('mode-pengembang', false) === true;
 
   kontainer.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.5rem;">
@@ -83,6 +90,23 @@ export function renderPengaturan(kontainer) {
           <input type="checkbox" id="cek-mode-ringan" ${cfg.modeRingan ? 'checked' : ''} />
           <span><strong>Mode Ringan SVG</strong> <span class="teks-sekunder" style="font-size:0.82rem;">(Matikan filter tekstur berat agar hemat daya)</span></span>
         </label>
+
+        <label style="display:flex; align-items:center; gap:0.65rem; cursor:pointer;">
+          <input type="checkbox" id="cek-mode-hemat-anim" ${konfigAnim.modeHemat ? 'checked' : ''} />
+          <span><strong>Mode Hemat Animasi (HP)</strong> <span class="teks-sekunder" style="font-size:0.82rem;">(Sederhanakan partikel & gerak sekunder agar tetap 60 fps di perangkat ringan)</span></span>
+        </label>
+
+        <label style="display:flex; align-items:center; gap:0.65rem; cursor:pointer;">
+          <input type="checkbox" id="cek-mode-pengembang" ${modePengembang ? 'checked' : ''} />
+          <span><strong>Mode Pengembang (HUD FPS)</strong> <span class="teks-sekunder" style="font-size:0.82rem;">(Tampilkan pembacaan FPS & frame terlewat pada pemutar pratinjau)</span></span>
+        </label>
+
+        <div class="bidang">
+          <label class="label-bidang" for="set-tingkat-animasi">Tingkat Kehalusan Animasi Karakter Bawaan</label>
+          <select id="set-tingkat-animasi" class="select">
+            ${TINGKAT_KEHALUSAN_LIST.map((t) => `<option value="${t.id}" ${konfigAnim.tingkatKehalusan === t.id ? 'selected' : ''}>${t.nama}</option>`).join('')}
+          </select>
+        </div>
 
         <div class="grid-2">
           <div class="bidang">
@@ -231,6 +255,21 @@ export function renderPengaturan(kontainer) {
   kontainer.querySelector('#cek-mode-ringan').addEventListener('change', (e) => {
     tulisPengaturan('mode-ringan', e.target.checked);
     tampilkanToast(e.target.checked ? 'Mode Ringan diaktifkan.' : 'Mode Ringan dimatikan.');
+  });
+
+  kontainer.querySelector('#cek-mode-hemat-anim').addEventListener('change', (e) => {
+    const baru = simpanKonfigAnimasiGlobal({ ...bacaKonfigAnimasiGlobal(), modeHemat: e.target.checked });
+    tampilkanToast(baru.modeHemat ? 'Mode Hemat Animasi aktif.' : 'Mode Hemat Animasi nonaktif.');
+  });
+
+  kontainer.querySelector('#cek-mode-pengembang').addEventListener('change', (e) => {
+    tulisPengaturan('mode-pengembang', e.target.checked);
+    tampilkanToast(e.target.checked ? 'HUD FPS Pengembang aktif.' : 'HUD FPS Pengembang nonaktif.');
+  });
+
+  kontainer.querySelector('#set-tingkat-animasi').addEventListener('change', (e) => {
+    simpanKonfigAnimasiGlobal({ ...bacaKonfigAnimasiGlobal(), tingkatKehalusan: e.target.value });
+    tampilkanToast(`Kehalusan animasi bawaan diatur ke ${e.target.value}.`);
   });
 
   kontainer.querySelector('#set-bahasa').addEventListener('change', (e) => {

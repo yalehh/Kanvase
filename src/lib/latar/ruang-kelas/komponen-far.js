@@ -1,10 +1,13 @@
 // Lapisan FAR "Ruang Kelas": Dinding, Jendela Luar (pohon & burung lewat), Bendera/Lambang, Jam, Poster, Peta, Papan Tulis Hijau
 import { OUTLINE_KELAS, escTeksKelas } from './model.js';
+import { buatPatternPermukaanSvg } from '../mesin-properti-prosedural.js';
 
 export function renderDindingKelas({ w, h, lantaiY, cfg }) {
+  const pat = buatPatternPermukaanSvg(cfg.polaWallpaper || 'keramik-putih', cfg.warnaDinding, cfg.warnaAksen || '#F6C85F', 'kelas-dinding');
   return `
     <g>
-      <rect x="0" y="0" width="${w}" height="${lantaiY}" fill="${cfg.warnaDinding}"/>
+      <defs>${pat.defsSvg}</defs>
+      <rect x="0" y="0" width="${w}" height="${lantaiY}" fill="url(#${pat.patternId})"/>
       <rect x="0" y="0" width="${w}" height="16" fill="#D98245" stroke="${OUTLINE_KELAS}" stroke-width="3"/>
       <!-- Tekstur titik/ubin dinding tipis -->
       ${[70, 140, 210, 280, 340]
@@ -38,15 +41,21 @@ export function renderJendelaKelas({ cfg, varian, waktu, kurangiGerak }) {
       <rect x="14" y="62" width="82" height="146" rx="5" fill="#D98245" stroke="${OUTLINE_KELAS}" stroke-width="3.5"/>
       <rect x="20" y="68" width="70" height="134" rx="3" fill="url(#kls-langit)" stroke="${OUTLINE_KELAS}" stroke-width="2.5"/>
       <g clip-path="url(#kls-clip-jendela)">
-        <!-- Matahari & awan luar -->
-        <circle cx="72" cy="90" r="10" fill="#FFE14D" stroke="${OUTLINE_KELAS}" stroke-width="2"/>
-        <ellipse cx="40" cy="96" rx="14" ry="7" fill="#FFFFFF" stroke="${OUTLINE_KELAS}" stroke-width="1.8"/>
+        <!-- Matahari / Bulan & awan luar -->
+        <circle cx="72" cy="90" r="10" fill="${cfg.varianWaktu === 'malam' ? '#FDE68A' : varian.hujan ? '#94A3B8' : '#FFE14D'}" stroke="${OUTLINE_KELAS}" stroke-width="2"/>
+        <ellipse cx="40" cy="96" rx="14" ry="7" fill="${varian.hujan ? '#CBD5E1' : '#FFFFFF'}" stroke="${OUTLINE_KELAS}" stroke-width="1.8"/>
         <!-- Pohon luar -->
         <rect x="34" y="168" width="9" height="36" fill="#8B5A2B" stroke="${OUTLINE_KELAS}" stroke-width="2"/>
         <g transform="translate(${goyangPohon.toFixed(1)}, 0)">
           <circle cx="38" cy="156" r="20" fill="#3FA36B" stroke="${OUTLINE_KELAS}" stroke-width="2.4"/>
           <circle cx="74" cy="170" r="18" fill="#52B788" stroke="${OUTLINE_KELAS}" stroke-width="2.2"/>
         </g>
+        <!-- Hujan di luar jendela bila varian hujan -->
+        ${varian.hujan ? [0, 1, 2, 3, 4].map((i) => {
+          const rx = 25 + i * 14;
+          const ry = 76 + ((i * 21 + (kurangiGerak ? 0 : waktu * 85)) % 110);
+          return `<line x1="${rx}" y1="${ry.toFixed(1)}" x2="${(rx - 3).toFixed(1)}" y2="${(ry + 10).toFixed(1)}" stroke="#BAE6FD" stroke-width="1.6"/>`;
+        }).join('') : ''}
         <!-- Burung melintas -->
         <path d="M ${(20 + burungX).toFixed(1)},124 Q ${(26 + burungX).toFixed(1)},${(118 + kepak).toFixed(1)} ${(31 + burungX).toFixed(1)},124 Q ${(36 + burungX).toFixed(1)},${(118 + kepak).toFixed(1)} ${(42 + burungX).toFixed(1)},124" fill="none" stroke="${OUTLINE_KELAS}" stroke-width="2.2"/>
       </g>

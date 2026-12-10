@@ -1,19 +1,22 @@
 // Lapisan NEAR & FOREGROUND Kota Malam: Trotoar bergaris + Zebra Cross, Genangan Air Pantulan Lampu, Kucing Jalan,
 // Kabel Listrik Melintang, Pagar Rendah, Daun Sudut, Kunang-Kunang/Debu Cahaya, & Garis Lantai Slot
 import { OUTLINE_KOTA, SLOT_KARAKTER_KOTA } from './model.js';
+import { buatPatternPermukaanSvg } from '../mesin-properti-prosedural.js';
 
 export function renderTrotoar({ w, h, lantaiY, cfg }) {
   const warnaTrotoar = cfg.warnaLantai || '#38344B';
   const papanH = h - lantaiY;
+  const pat = buatPatternPermukaanSvg(cfg.polaWallpaper || 'aspal', warnaTrotoar, cfg.warnaAksen || '#F6C85F', 'kota-trotoar');
   return `
     <g>
+      <defs>${pat.defsSvg}</defs>
       <!-- Jalan aspal belakang trotoar & zebra cross -->
       <rect x="0" y="${lantaiY - 22}" width="${w}" height="24" fill="#1E2030" stroke="${OUTLINE_KOTA}" stroke-width="3"/>
       ${[20, 62, 104, 146, 188, 230, 272, 314]
         .map((zx) => `<polygon points="${zx},${lantaiY - 20} ${zx + 22},${lantaiY - 20} ${zx + 16},${lantaiY} ${zx - 6},${lantaiY}" fill="#F8FAFC" opacity="0.88" stroke="${OUTLINE_KOTA}" stroke-width="1.6"/>`)
         .join('')}
       <!-- Trotoar utama -->
-      <rect x="0" y="${lantaiY}" width="${w}" height="${papanH}" fill="${warnaTrotoar}" stroke="${OUTLINE_KOTA}" stroke-width="3.6" style="transition: fill 1s ease;"/>
+      <rect x="0" y="${lantaiY}" width="${w}" height="${papanH}" fill="url(#${pat.patternId})" stroke="${OUTLINE_KOTA}" stroke-width="3.6" style="transition: fill 1s ease;"/>
       <!-- Garis tepi trotoar kuning-hitam & sambungan blok -->
       <rect x="0" y="${lantaiY}" width="${w}" height="10" fill="#64748B" stroke="${OUTLINE_KOTA}" stroke-width="3"/>
       <line x1="0" y1="${lantaiY + 48}" x2="${w}" y2="${lantaiY + 48}" stroke="#1E1B2E" stroke-width="2.2"/>

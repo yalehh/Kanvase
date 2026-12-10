@@ -1,6 +1,7 @@
 // Model data proyek, migrasi antar-tahap, CRUD, riwayat undo/redo, dan autosave
 import { ambilSemua, ambilSatu, simpanSatu, hapusSatu } from './storage.js';
 import { batasiFps } from './preset-kualitas.js';
+import { normalisasiKonfigAnimasi, bacaKonfigAnimasiGlobal } from './tokoh/kurva-easing.js';
 
 export function buatId(awalan = 'pry') {
   return `${awalan}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -202,6 +203,7 @@ export function migrasiProyek(p) {
       ...(p.subtitle || {})
     },
     timeline: p.timeline || null,
+    animasi: normalisasiKonfigAnimasi(p.animasi || bacaKonfigAnimasiGlobal()),
     brand: p.brand || null,
     ekspor: {
       preset: 'shorts-1080',
